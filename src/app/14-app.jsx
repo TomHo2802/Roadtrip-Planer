@@ -2318,6 +2318,16 @@ Quelle: ${lt.url}` : '') }] } });
                       <div className="mt-2 h-2 rounded-full bg-white overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label="Budget verbraucht"><div className={`h-full ${rest < 0 ? 'bg-red-600' : 'bg-sky-600'}`} style={{ width: pct + '%' }} /></div>
                       <p className="mt-1 text-xs text-slate-700 m-0">{pct} % des Budgets sind eingeplant. Das Budget änderst du unter Planen → Reise & Zeitraum ändern.</p>
                     </div>); })()}
+                  {(() => { const m = tripData.meta || {}, km = rtTripKm(tripData), nights = (tripData.stages || []).reduce((a, s) => a + Math.max(0, parseInt(s.nights, 10) || 0), 0), people = Math.max(1, (tripData.participants || []).length); const L100 = Number(m.fuelL100) || 0, price = Number(m.fuelPrice) || 0, nf = Number(m.nightFee) || 0; const fuel = km * L100 / 100 * price, fees = nights * nf, est = fuel + fees, prog = financeSummary.totalNew + est; const setM = (k, v) => setTripData({ ...tripData, meta: { ...m, [k]: v === '' ? null : Number(v) } });
+                    return (<div data-fuel-est className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">
+                      <div className="font-bold text-slate-900 text-sm">Sprit und Nebenkosten (Schätzung)</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                        <label className="font-semibold">Verbrauch (l pro 100 km)<input data-fuel-l100 type="number" min="0" step="0.1" value={m.fuelL100 ?? ''} onChange={(e) => setM('fuelL100', e.target.value)} placeholder="z. B. 8" className="mt-1 w-full px-2 py-1.5 rounded border border-slate-300" /></label>
+                        <label className="font-semibold">Spritpreis (€ pro Liter)<input data-fuel-price type="number" min="0" step="0.01" value={m.fuelPrice ?? ''} onChange={(e) => setM('fuelPrice', e.target.value)} placeholder="z. B. 0,95 (USA)" className="mt-1 w-full px-2 py-1.5 rounded border border-slate-300" /></label>
+                        <label className="font-semibold">Nebenkosten pro Nacht (€)<input data-night-fee type="number" min="0" step="0.01" value={m.nightFee ?? ''} onChange={(e) => setM('nightFee', e.target.value)} placeholder="z. B. Resort Fee, Parken" className="mt-1 w-full px-2 py-1.5 rounded border border-slate-300" /></label>
+                      </div>
+                      {est > 0 ? <p data-fuel-result className="text-xs text-slate-800 m-0">{fuel > 0 ? <>Sprit ca. <b>{formatEur(Math.round(fuel))}</b> ({km.toLocaleString('de-DE')} km{L100 ? `, ${Math.round(km * L100 / 100)} l` : ''}). </> : null}{fees > 0 ? <>Nebenkosten ca. <b>{formatEur(Math.round(fees))}</b> ({nights} Nächte). </> : null}Prognose mit Schätzung: <b>{formatEur(Math.round(prog))}</b>{people > 1 ? <>, ca. <b>{formatEur(Math.round(prog / people))}</b> pro Person</> : null}{Number(m.budget) > 0 ? (prog > Number(m.budget) ? <span className="text-red-800 font-bold"> · {formatEur(Math.round(prog - Number(m.budget)))} über dem Budget</span> : <span> · {formatEur(Math.round(Number(m.budget) - prog))} unter dem Budget</span>) : null}.</p> : <p className="text-xs text-slate-600 m-0">Trage Verbrauch und Spritpreis ein, dann rechnet die App die Spritkosten aus der Gesamtstrecke aus. Die Schätzung ist nicht in der Gesamtsumme oben enthalten.</p>}
+                    </div>); })()}
                 </section>
 
                 {/* 2. TEILNEHMER-VERWALTUNG & KOSTENAUFTEILUNG PRO PERSON */}
@@ -2887,6 +2897,7 @@ Quelle: ${lt.url}` : '') }] } });
                         +
                       </button>
                     </div>
+                    <button type="button" data-prep-add className="v18-btn sm v18-edit-only" onClick={() => { const have = new Set((tripData.checklist || []).map((c) => c.text)); const add = rtPrepItems(tripData).filter((x) => !have.has(x.text)).map((x, k) => ({ id: `chk-${Date.now()}-${k}`, text: x.text, done: false, due: x.due })); if (!add.length) { showToast('Alle Vorschläge stehen schon in der Liste.'); return; } saveTripData({ ...tripData, checklist: [...(tripData.checklist || []), ...add] }, `${add.length} Vorbereitungspunkte mit Fristen ergänzt`); }}>Vorbereitung vorschlagen (mit Fristen)</button>
                     <div className="space-y-2 max-h-64 overflow-y-auto">
                       {(tripData.checklist || []).map((item) => (
                         <div
@@ -2906,6 +2917,7 @@ Quelle: ${lt.url}` : '') }] } });
                               className="w-4 h-4 rounded"
                             />
                             <span>{item.text}</span>
+                            {item.due && !item.done && (() => { const dd = rtDaysTo(item.due); return <span data-chk-due className={`ml-auto shrink-0 px-2 py-0.5 rounded-full border text-[11px] no-underline ${dd < 0 ? 'bg-red-50 border-red-400 text-red-900' : dd <= 14 ? 'bg-amber-50 border-amber-500 text-amber-950' : 'bg-white border-slate-300 text-slate-700'}`}>{dd < 0 ? 'überfällig seit ' : 'bis '}{rtDm(item.due).slice(0, 6)}</span>; })()}
                           </label>
                           <button
                             onClick={() => {

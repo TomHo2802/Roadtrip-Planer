@@ -622,3 +622,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v140
 - Paket 4: Aktionen haben neue Felder Dauer, Priorität (Muss/Kann) und „Reservierung nötig bis“; sie erscheinen als Hinweise in Planen und im Tagesplan. Tagesplan zeigt bei Aktionen mit Dauer die Gesamtbelastung (Fahrt + Stopps + Aktionen) und warnt ab 11 Stunden. Planungsstand: offene Reservierungen (Warnung ab 14 Tagen vorher) und Hinweis auf 4 oder mehr Fahrtage in Folge. Den Tagesplan mit Fahrzeit, Regenplan und Fahrzeit-Warnung gab es schon.
+
+## v141
+- Paket 5: Reise-Checkliste: Knopf „Vorbereitung vorschlagen (mit Fristen)“ (Pass, ESTA, Versicherung, Führerschein, Kreditkarte, Parkplatz, eSIM, Bargeld, Check-in …) mit Fristdatum relativ zum Reisebeginn, Fristen als Hinweis am Punkt. Planungsstand: „Nächste Fristen“ (Storno Hotel/Mietwagen, Reservierungen, Vorbereitungspunkte). Kalenderexport enthält jetzt Reservierungs- und Vorbereitungsfristen. Kosten: „Sprit und Nebenkosten (Schätzung)“ mit Verbrauch, Spritpreis, Nebenkosten pro Nacht, Prognose inkl. pro Person; nicht in der Gesamtsumme. Budget, Wer-schuldet-wem, Kalenderexport mit Storno-Fristen und Packliste gab es schon.

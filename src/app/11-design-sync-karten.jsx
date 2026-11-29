@@ -804,6 +804,21 @@
       const short = !st.length ? '' : hOk < hN ? `${hOk} von ${hN} Etappen mit Hotel` : rOk < rN ? `${rOk} von ${rN} Strecken ermittelt` : (!datesOk || !nightsOk) ? 'Zeitraum prüfen' : aOk < aN ? `${aOk} von ${aN} Etappen mit Aktivitäten` : 'Alles Wichtige ist eingetragen';
       return { rows, hN, hOk, rN, rOk, aN, aOk, datesOk, days, sum, nightsOk, open, short, flights: ((trip && trip.flights) || []).length, cars: ((trip && trip.rentalCars) || []).length };
     };
+    /* ===== v141: Vorbereitungs-Vorschläge mit Fristen und „Nächste Fristen“ ===== */
+    const rtPrepItems = (trip) => {
+      const meta = (trip && trip.meta) || {}, iso = wzOk(meta.startDate) ? meta.startDate : '';
+      const all = [meta.title, meta.destination, meta.subtitle, ...((trip && trip.stages) || []).map((s) => `${s.toCity || ''} ${s.fromCity || ''}`)].join(' ').toLowerCase();
+      const usa = /usa|florida|kalifornien|california|texas|new york|miami|orlando|las vegas|arizona|nevada|utah|colorado|hawaii|seattle|portland|chicago|boston/.test(all), fly = ((trip && trip.flights) || []).some(rtFlightFilled) || usa;
+      const L = [['Reisepass prüfen (mind. 6 Monate über das Reiseende gültig)', -90, fly], ['ESTA beantragen und Bestätigung ausdrucken', -60, usa], ['Auslandskranken- und Reiserücktrittsversicherung abschließen', -60, true], ['Führerschein prüfen, bei Bedarf internationalen Führerschein besorgen', -45, fly], ['Kreditkarte für die Mietwagen-Kaution und das Limit prüfen', -30, fly], ['Parkplatz am Abflughafen buchen', -30, fly], ['Mobilfunk klären (eSIM oder Roaming-Paket)', -14, fly], ['Bargeld und Dollar besorgen', -14, usa], ['Medikamente und Reiseapotheke prüfen', -14, true], ['Haus versorgen (Post, Pflanzen, Mülltonnen)', -7, true], ['Reisemappe auf dem Handy prüfen und Daten sichern', -3, true], ['Online-Check-in (meist 24 Stunden vor Abflug)', -1, fly]];
+      return L.filter((x) => x[2]).map((x) => ({ text: x[0], due: iso ? isoAdd(iso, x[1]) : '' }));
+    };
+    const rtDeadlines = (trip) => {
+      const L = [], fmt = (i) => `${+i.slice(8, 10)}. ${RT_MO[+i.slice(5, 7) - 1]}`; const add = (k, iso, t, go) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return; const d = rtDaysTo(iso); L.push({ k, iso, d, t, fmt: fmt(iso), go }); };
+      ((trip && trip.stages) || []).forEach((s) => { const h = s.hotel || {}; if (h.name && h.cancelUntil) { const st = rtStorno(h); if (st && !st.past) add('hs-' + s.id, st.iso, `Storno-Frist Hotel ${h.name}`, { stage: s.id, step: 'hotel' }); } (s.localAttractions || []).forEach((a) => { if (a.resBy && !rtActDone(a)) add('res-' + a.id, a.resBy, `Reservierung „${a.name}“`, { stage: s.id, step: 'do' }); }); });
+      ((trip && trip.rentalCars) || []).filter(rtCarFilled).forEach((c, i) => { const st = rtStorno(c); if (st && !st.past) add('cs-' + i, st.iso, `Storno-Frist Mietwagen ${c.provider || ''}`.trim(), 'basics'); });
+      ((trip && trip.checklist) || []).forEach((c) => { if (c.due && !c.done) add('ck-' + c.id, c.due, c.text, 'ustools'); });
+      return L.sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0)).slice(0, 6);
+    };
     /* ===== v139: Stimmigkeits-Hinweise (Flug, Mietwagen, Anreise-Ablauf, Zeitverschiebung) ===== */
     const rtDayDiff = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5);
     const rtPlanChecks = (trip) => {
@@ -853,7 +868,7 @@
         { k: 'car', ok: S.cars > 0, t: S.cars > 0 ? 'Mietwagen eingetragen' : 'Kein Mietwagen eingetragen', fix: () => goTab('basics'), opt: true },
       ];
       const pct = Math.round(100 * (S.hOk + S.rOk) / Math.max(1, S.hN + S.rN));
-      const C = rtPlanChecks(trip); const goC = (g) => { if (g === 'basics') goTab('basics'); else if (g && g.stage) jump(g.stage, g.step); else if (g) window.dispatchEvent(new CustomEvent('rt-stage-open', { detail: { stageId: g } })); };
+      const C = rtPlanChecks(trip); const D = rtDeadlines(trip); const goC = (g) => { if (g === 'basics' || g === 'ustools') goTab(g); else if (g && g.stage) jump(g.stage, g.step); else if (g) window.dispatchEvent(new CustomEvent('rt-stage-open', { detail: { stageId: g } })); };
       return (
         <section data-plan-status className="no-print rounded-2xl border border-[#BCCDE6] bg-[#F5F8FC] p-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -867,6 +882,8 @@
           <ul className="flex flex-wrap gap-2" data-status-general>
             {gen.map((g) => <li key={g.k}><button type="button" data-readonly-allow data-status-gen={g.k} data-state={g.ok ? 'ok' : g.opt ? 'hint' : 'todo'} onClick={g.fix} className={`min-h-[36px] px-3 rounded-full border text-xs ${g.ok ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : g.opt ? 'border-slate-300 bg-white text-slate-700' : 'border-amber-500 bg-amber-50 text-amber-950 font-semibold'}`}>{g.ok ? 'Erledigt: ' : g.opt ? 'Offen (falls nötig): ' : 'Fehlt: '}{g.t}</button></li>)}
           </ul>
+          {D.length > 0 && <div data-status-deadlines className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5"><h3 className="text-sm font-bold text-slate-900">Nächste Fristen</h3>
+            <ul className="space-y-1.5">{D.map((x) => <li key={x.k}><button type="button" data-readonly-allow data-deadline={x.k} data-level={x.d <= 7 ? 'warn' : 'info'} onClick={() => goC(x.go)} className={`w-full text-left min-h-[36px] px-3 py-1.5 rounded-xl border text-sm ${x.d <= 7 ? 'border-amber-500 bg-amber-50 text-amber-950 font-semibold' : 'border-slate-200 bg-slate-50 text-slate-800'}`}><b>{x.fmt}</b> · {x.t} · {x.d < 0 ? `seit ${-x.d} ${x.d === -1 ? 'Tag' : 'Tagen'} überfällig` : x.d === 0 ? 'heute' : `in ${x.d} ${x.d === 1 ? 'Tag' : 'Tagen'}`}</button></li>)}</ul></div>}
           {C.length > 0 && <div data-status-checks className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5"><h3 className="text-sm font-bold text-slate-900">Hinweise zur Stimmigkeit</h3>
             <ul className="space-y-1.5">{C.map((c) => <li key={c.k}><button type="button" data-readonly-allow data-status-check={c.k} data-level={c.warn ? 'warn' : 'info'} disabled={!c.go} onClick={() => goC(c.go)} className={`w-full text-left min-h-[36px] px-3 py-1.5 rounded-xl border text-sm ${c.warn ? 'border-amber-500 bg-amber-50 text-amber-950 font-semibold' : 'border-slate-200 bg-slate-50 text-slate-800'}`}>{c.warn ? '⚠ ' : 'ℹ '}{c.t}</button></li>)}</ul></div>}
           <details data-status-list open={S.rows.some((r) => r.open > 0)}>

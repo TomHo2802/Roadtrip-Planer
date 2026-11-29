@@ -43,9 +43,11 @@
         const r = ranges[i]; if (!r) return; const h = s.hotel || {};
         if (h.name && r.end > r.start) ev.push({ uid: 'h-' + s.id, iso: r.start, end: r.end, allDay: true, title: `Hotel: ${h.name}`, desc: [`Etappe ${i + 1}: ${s.fromCity || ''} → ${s.toCity || ''}`, h.checkIn && `Check-in ${h.checkIn}`, h.checkOut && `Check-out ${h.checkOut}`, rtBooked('hotel', h) ? 'gebucht' : 'noch nicht gebucht'].filter(Boolean).join('\n'), loc: h.address });
         const st = rtStorno(h); if (h.name && st && !st.past) ev.push({ uid: 'hs-' + s.id, iso: st.iso, allDay: true, title: `Storno-Frist: ${h.name}`, desc: 'Letzter Tag für eine kostenlose Stornierung.', alarm: true });
+        (s.localAttractions || []).forEach((a) => { if (a.name && /^\d{4}-\d{2}-\d{2}$/.test(a.resBy || '') && !rtActDone(a) && rtDaysTo(a.resBy) >= 0) ev.push({ uid: 'res-' + a.id, iso: a.resBy, allDay: true, title: `Reservierung nötig: ${a.name}`, desc: `Etappe ${i + 1}: ${s.toCity || ''}`, alarm: true }); });
         const nc = Math.max(1, parseInt(s.nights, 10) || 1);
         (s.localAttractions || []).forEach((a, k) => { const hm = rtHm(a.time); if (!hm || !a.name) return; const d = Math.min(nc, Math.max(1, a.day ? parseInt(a.day, 10) || 1 : (k % nc) + 1)); ev.push({ uid: 'a-' + (a.id || s.id + '-' + k), iso: isoAdd(r.start, d - 1), hm, min: 120, title: a.name, desc: [a.category, a.booked && `Buchung: ${a.booked}`, a.notes].filter(Boolean).join('\n'), loc: a.address }); });
       });
+      (trip.checklist || []).forEach((c) => { if (c.due && !c.done && rtDaysTo(c.due) >= 0) ev.push({ uid: 'chk-' + c.id, iso: c.due, allDay: true, title: `Vorbereitung: ${c.text}`, alarm: true }); });
       return ev;
     }
     function rtIcsText(trip) {
