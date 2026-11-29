@@ -145,6 +145,7 @@
     function rtTripGeo(trip) {
       const route = [], spots = [], add = (L, g) => { const p = parseGps(String(g || '')); if (p) L.push(p); };
       (trip.stages || []).forEach((s) => { const g = rtStageGps(s) || parseGps(String((s.hotel || {}).gps || '')); if (g) route.push(g); add(spots, (s.hotel || {}).gps); ((s.routeToHotel || {}).stopsOnWay || []).forEach((x) => add(spots, x.gps)); (s.localAttractions || []).forEach((x) => add(spots, x.gps)); });
+      try { ['out', 'back'].forEach((k) => rtTravelMapPts(trip, k).pts.forEach((q) => spots.push(q.g))); } catch (e) {} /* v137: Anreise/Rückreise ab Landung */
       return { route, spots };
     }
     function rtTileSet(route, spots, line) {
@@ -161,13 +162,16 @@
       route.concat(spots).forEach((p) => { for (let z = 13; z <= 14; z++) { const x = tX(p[1], z), y = tY(p[0], z), r = z === 13 ? 1 : 1; for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) set.add(`${z}/${x + dx}/${y + dy}`); } });
       return set;
     }
-    const TILE_MAX = 4000;
+    const TILE_MAX = 4000, TILE_SIG = 'rt_tiles_sig_v1';
+    const rtGeoSig = (g) => { const f = (L) => L.map((p) => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(';'); const t = f(g.route) + '|' + f(g.spots); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h) + ':' + g.route.length + ':' + g.spots.length; };
     function RtOfflineMaps({ trip }) {
       const [have, setHave] = useState(null); const [st, setSt] = useState(''); const [prog, setProg] = useState(null); const stop = useRef(false);
       const geo = useMemo(() => rtTripGeo(trip), [trip]);
       const est = useMemo(() => rtTileSet(geo.route, geo.spots, null).size, [geo]);
       const count = async () => { try { if (!window.caches) { setHave(-1); return; } const c = await caches.open(TILE_CACHE); setHave((await c.keys()).length); } catch (e) { setHave(-1); } };
       useEffect(() => { count(); }, []);
+      const sig = useMemo(() => rtGeoSig(geo), [geo]); const lastSig = (() => { try { return localStorage.getItem(TILE_SIG) || ''; } catch (e) { return ''; } })();
+      const stale = have > 0 && !prog && lastSig !== sig; /* v137 */
       const run = async () => {
         if (!navigator.onLine) { setSt('Dafür ist Internet nötig, am besten WLAN.'); return; }
         stop.current = false; setSt('Strecke wird ermittelt …'); setProg({ done: 0, total: 0 });
@@ -181,6 +185,7 @@
         const work = async () => { while (i < todo.length && !stop.current) { const k = todo[i++]; try { const r = await fetch(tUrl(k), { mode: 'cors', credentials: 'omit' }); if (r.ok) await c.put(tUrl(k), r); else fail++; } catch (e) { fail++; } done++; if (done % 10 === 0 || done === keys.length) setProg({ done, total: keys.length }); if (fail > 40 && fail > done / 3) { stop.current = true; } } };
         await Promise.all([work(), work()]);
         setProg({ done, total: keys.length }); await count();
+        if (!stop.current && fail <= 40) { try { localStorage.setItem(TILE_SIG, sig); } catch (e) {} }
         setSt(stop.current ? (fail > 40 ? 'Abgebrochen: Der Kartendienst antwortet gerade nicht. Später noch einmal versuchen.' : 'Angehalten. Bereits geladene Karten bleiben gespeichert.') : `Fertig. ${keys.length - fail} Kartenausschnitte sind offline verfügbar${fail ? `, ${fail} fehlgeschlagen` : ''}.`);
       };
       const clear = async () => { if (!(await window.rtAsk('Gespeicherte Karten löschen?'))) return; try { await caches.delete(TILE_CACHE); } catch (e) {} setProg(null); setSt('Gespeicherte Karten gelöscht.'); count(); };
@@ -190,6 +195,7 @@
           <div className="sp3-line"><span className="sp3-acc"><RtI n="map" s={22} /></span><span className="sp3-grow"><h2 className="sp3-h2">Karten für unterwegs</h2><span className="sp3-mute">{have > 0 ? `${have} Kartenausschnitte gespeichert (ca. ${Math.max(1, Math.round(have * 0.02))} MB)` : have === -1 ? 'In diesem Browser nicht möglich.' : 'Noch keine Karten offline gespeichert.'}</span></span></div>
           <p className="sp3-txt">Lädt die Karte entlang deiner Route vorab, damit sie auch ohne Empfang angezeigt wird: Überblick, Strecke bis Zoomstufe 12, Orte, Hotels und Aktionen bis Zoomstufe 14. Etwa {est} Ausschnitte, ungefähr {Math.max(1, Math.round(est * 0.02))} MB. Am besten im WLAN.</p>
           {prog && prog.total > 0 && <div className="sp3-prog" role="progressbar" aria-valuemin={0} aria-valuemax={prog.total} aria-valuenow={prog.done}><span style={{ width: `${Math.round(prog.done / prog.total * 100)}%` }} /></div>}
+          {stale && <p role="status" data-offline-stale className="sp3-hint" style={{ color: '#9a5b00', fontWeight: 700 }}>Die Route hat sich seit dem letzten Laden geändert. Bitte „Karten aktualisieren“ tippen, damit neue Orte offline sichtbar sind.</p>}
           {st && <p role="status" data-offline-status className="sp3-mute">{st}{prog && prog.total ? ` (${prog.done} von ${prog.total})` : ''}</p>}
           <div className="sp3-acts">
             {!busy && <button type="button" data-readonly-allow data-offline-run disabled={!geo.route.length || have === -1} className="sp3-btn pri" onClick={run}>{have > 0 ? 'Karten aktualisieren' : 'Karten laden'}</button>}
@@ -198,6 +204,23 @@
           </div>
           {!geo.route.length && <p className="sp3-hint">Noch keine Etappenorte mit Koordinaten. Sobald die Etappen Orte haben, geht es los.</p>}
           <p className="sp3-hint">Kartendaten © OpenStreetMap-Mitwirkende. Geladen wird nur, was die Route braucht, höchstens Zoomstufe 14, wie es die Nutzungsregeln verlangen. Näher heranzoomen geht offline nicht.</p>
+        </div></section>
+      );
+    }
+
+    // ===== v137: frühere Stände (ein Schnappschuss pro Tag) =====
+    function RtSnapList() {
+      const [list, setList] = useState([]);
+      const load = () => { try { const a = JSON.parse(localStorage.getItem(RT_SNAP_KEY) || '[]'); setList(Array.isArray(a) ? a : []); } catch (e) { setList([]); } };
+      useEffect(() => { load(); window.addEventListener('rt-snap', load); return () => window.removeEventListener('rt-snap', load); }, []);
+      if (IS_READ_ONLY_COPY || getDeviceMode() === 'readonly') return null;
+      const lab = (x) => { const d = new Date(x.day + 'T12:00:00'); return d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' }); };
+      return (
+        <section data-snap-list aria-label="Frühere Stände" className="sp3"><div className="sp3-card">
+          <h2 className="sp3-h2">Frühere Stände auf diesem Gerät</h2>
+          <p className="sp3-txt">Die App merkt sich automatisch den Stand vom Vorabend, bis zu 7 Tage. So holst du eine Reise zurück, wenn etwas versehentlich gelöscht oder verändert wurde.</p>
+          {!list.length && <p className="sp3-hint">Noch keine Schnappschüsse. Der erste entsteht bei der ersten Änderung eines Tages.</p>}
+          {list.map((x) => <div key={x.day} data-snap-row className="sp3-line"><span className="sp3-grow"><b>Stand vor {lab(x)}</b><span className="sp3-mute"> · {(x.data.stages || []).length} Etappen</span></span><button type="button" className="sp3-btn" data-snap-restore onClick={() => window.dispatchEvent(new CustomEvent('rt-snap-restore', { detail: { data: x.data, label: 'Stand vor ' + lab(x) } }))}>Ansehen</button></div>)}
         </div></section>
       );
     }

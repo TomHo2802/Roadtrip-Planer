@@ -5,6 +5,7 @@
     const DRIVE_SETTINGS_KEY = 'roadtrip_planner_cloud_config_v1';
     const OFFLINE_CACHE_STATUS_KEY = 'roadtrip_offline_cache_status_v1';
     const BACKUP_KEY = 'roadtrip_rolling_backups_v1';
+    const RT_SNAP_KEY = 'roadtrip_daily_snaps_v1'; /* v137: ein Schnappschuss pro Tag, 7 Tage */
     const SCHEMA_VERSION = 2;
     try { if (localStorage.getItem('roadtrip_device_mode_v1') === 'readonly') document.documentElement.setAttribute('data-roadtrip-readonly', 'true'); } catch (e) {}
     const IS_READ_ONLY_COPY = document.documentElement.hasAttribute('data-roadtrip-readonly');

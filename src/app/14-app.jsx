@@ -141,6 +141,11 @@ function App() {
             backups.unshift({ savedAt: new Date().toISOString(), data: JSON.parse(previous) });
             localStorage.setItem(BACKUP_KEY, JSON.stringify(backups.slice(0,5)));
           }
+          try { /* v137: Tages-Schnappschuss = Stand vor der ersten Änderung des Tages */
+            const dd = new Date(), day = `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
+            let sn = []; try { sn = JSON.parse(localStorage.getItem(RT_SNAP_KEY) || '[]'); } catch (_) {}
+            if (previous && !sn.some((x) => x.day === day)) { const base = JSON.parse(previous); if (base && (base.stages || []).length) { sn.unshift({ day, savedAt: dd.toISOString(), data: base }); localStorage.setItem(RT_SNAP_KEY, JSON.stringify(sn.slice(0, 7))); try { window.dispatchEvent(new Event('rt-snap')); } catch (_) {} } }
+          } catch (_) {}
           localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(normalized)); setStorageError(''); fsSync.queueWrite(normalized);
         } catch (e) { const msg = 'Speichern fehlgeschlagen (Speicher voll oder gesperrt). Bitte JSON-Backup exportieren. ' + (e?.message || ''); setStorageError(msg); console.error(msg,e); }
       }, [tripData, isReadOnly]);
@@ -405,6 +410,7 @@ function App() {
         reader.readAsText(file); e.target.value='';
       };
       const confirmImport = () => { if(!importPreview) return; try { const backups=JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]'); backups.unshift({savedAt:new Date().toISOString(),data:tripData}); localStorage.setItem(BACKUP_KEY,JSON.stringify(backups.slice(0,5))); tripDataRef.current=importPreview.data; saveTripData(importPreview.data,'Import abgeschlossen; vorherige Version gesichert.'); if(window.__pendingDocs){ replaceDocs(window.__pendingDocs); window.__pendingDocs=null; } setImportPreview(null); } catch(e) { setImportError('Sicherungsbackup fehlgeschlagen, Import nicht ausgeführt: '+e.message); } };
+      useEffect(() => { const h = (e) => { const d = e.detail || {}; if (d.data) setImportPreview({ data: normalizeTrip(d.data), filename: d.label || 'Früherer Stand' }); }; window.addEventListener('rt-snap-restore', h); return () => window.removeEventListener('rt-snap-restore', h); }, []);
       const restoreRollingBackup = () => { try { const backups=JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]'); if(!backups.length) { setImportError('Kein lokales Rolling-Backup vorhanden.'); return; } const b=backups[0]; setImportPreview({data:normalizeTrip(b.data),filename:'Lokales Rolling-Backup ('+new Date(b.savedAt).toLocaleString('de-DE')+')'}); } catch(e) { setImportError('Rolling-Backup kann nicht gelesen werden: '+e.message); } };
 
       // Available Credit Card Names for Dropdowns
@@ -2934,6 +2940,7 @@ Quelle: ${lt.url}` : '') }] } });
                 <div data-ro-ok className="sp3"><div className="sp3-card"><h2 className="sp3-h2">Termine in den Kalender</h2><p className="sp3-txt">Flüge, Mietwagen, Hotels (Anreise bis Abreise), Aktionen mit Uhrzeit und Storno-Fristen mit Erinnerung als .ics-Datei. Die Uhrzeiten gelten als Ortszeit.</p><div className="sp3-acts"><RtIcsButton trip={tripData} className="sp3-btn pri" /></div></div></div>
                 <RtGroupHead title="Daten & Sicherung" sub="Deine Reise als Datei sichern oder mit Drive verbinden." />
                 <DeviceDataCard trip={tripData} />
+                <RtSnapList />
                 <RtGroupHead title="Routen" sub="Wie Strecken und Fahrzeiten berechnet werden." />
                 <RtRouteBar />
                 <RtGroupHead title="Darstellung" sub="Handy-, Tablet- oder Laptop-Ansicht." />

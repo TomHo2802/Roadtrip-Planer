@@ -610,3 +610,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v136
 - Klassische Ansicht („Bisherig“) entfernt: Umschalter weg, gespeicherte Einstellung wird beim Start gelöscht, es gibt nur noch die aufgeräumte Ansicht. Alter Code der klassischen Zweige bleibt vorerst inaktiv im Quelltext.
+
+## v137
+- Paket 1 (Sicherheit): Offline-Karten laden jetzt auch die Anreise-/Rückreisepunkte ab Landung und zeigen einen Hinweis, wenn sich die Route seit dem letzten Laden geändert hat. Neu: automatischer Tages-Schnappschuss (7 Tage) mit Liste unter Optionen > Daten & Sicherung; „Ansehen“ öffnet die bekannte Importvorschau zum Wiederherstellen. Sicherungs-Erinnerung, Dateiverbindung und gekürzte Kartennummern (letzte 4 Stellen) gab es schon.
