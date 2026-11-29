@@ -631,3 +631,4 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v143
 - Paket 7 (Teil 1): Hotel hat Felder „Zimmer und Betten“ und „Wer schläft wo“ (Anzeige in Planen und Heute). Packliste: Bereich „Koffergewicht“ mit Limit und Gewicht je Person und Warnung bei Übergewicht. Zusammenführen mehrerer Geräte und Reisetagebuch bewusst nicht umgesetzt. Reiseplan drucken gab es schon.
+- Paket 7 (Teil 2): toter Code der klassischen Ansicht aus der Hauptdatei entfernt (ca. 600 Zeilen), Verhalten der neuen Ansicht unverändert.
