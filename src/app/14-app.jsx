@@ -1,5 +1,6 @@
 function App() {
       const [tripData, setTripData] = useState(getInitialData);
+      RT_RANGE = (tripData && tripData.meta) || {};
       const tripDataRef = useRef(tripData);
       useEffect(() => { tripDataRef.current = tripData; }, [tripData]);
       // Tabs: 'stages' | 'basics' | 'cards' | 'finance' | 'navi' | 'ustools' | 'cloud'

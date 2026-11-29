@@ -62,6 +62,7 @@
     };
     const isoDay = (start,index) => new Date(Date.parse(start+'T00:00:00Z')+index*86400000).toISOString().slice(0,10);
     const dateInputValue = value => { if (isDate(value)) return value; if (typeof value === 'string') { const iso = value.match(/\d{4}-\d{2}-\d{2}/); if (iso && isDate(iso[0])) return iso[0]; const de = value.match(/(?:^|\D)(\d{2})\.(\d{2})\.(\d{4})(?:$|\D)/); if (de) { const candidate = `${de[3]}-${de[2]}-${de[1]}`; if (isDate(candidate)) return candidate; } } return ''; };
+    let RT_RANGE = {};
     const tripDateProps = (trip, extra = {}) => ({ min: trip?.meta?.startDate || undefined, max: trip?.meta?.endDate || undefined, ...extra });
     const validateTripDateValues = (data, previousData = null) => {
       const start=data?.meta?.startDate||'', end=data?.meta?.endDate||'';

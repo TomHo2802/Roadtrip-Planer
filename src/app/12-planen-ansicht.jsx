@@ -211,8 +211,20 @@
     }
 
     // kleines Formularfeld (ungesteuert, wird beim Speichern ausgelesen)
-    function SpF({ label, name, value, type, place, ph, rows, wide, opts }) {
+    function SpF({ label, name, value, type, place, ph, rows, wide, opts, suffix }) {
       const id = useRef('spf-' + Math.random().toString(36).slice(2)).current;
+      if (type === 'time') {
+        const raw = String(value || '').trim(); const t = rtTimesIn(raw)[0] || '';
+        const simple = raw === '' || (RT_T30.includes(t) && /^\d{1,2}(:\d{2})?\s*(Uhr)?$/.test(raw));
+        const cur = raw === '' ? '' : (simple ? t + (suffix || '') : raw);
+        return (<label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span>
+          <select id={id} name={name} data-time30 defaultValue={cur}><option value="">— Uhrzeit —</option>{!simple && <option value={raw}>{raw} (bisher)</option>}{RT_T30.map((x) => <option key={x} value={x + (suffix || '')}>{x}</option>)}</select></label>);
+      }
+      if (type === 'date') {
+        const iso = rtDeIso(value); const out = iso && RT_RANGE.endDate && iso > RT_RANGE.endDate;
+        return (<label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span>
+          <input id={id} name={name} type="date" defaultValue={iso} max={out ? undefined : (RT_RANGE.endDate || undefined)} /></label>);
+      }
       return (
         <label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span>
           {opts ? <select id={id} name={name} defaultValue={value == null ? '' : String(value)}>{opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
@@ -396,7 +408,7 @@
       const form = (i) => { const st = i == null ? { type: 'other' } : steps[i]; return (
         <SpForm title={i == null ? 'Schritt hinzufügen' : 'Schritt bearbeiten'} onSave={(v) => saveStep(i, v)} onCancel={() => setEdit(null)} onDelete={i == null ? null : () => delStep(i)}>
           <SpF label="Schritt" name="type" value={st.type} opts={types} wide />
-          <SpF label="Uhrzeit" name="time" value={st.time} ph="z. B. 08:30" />
+          <SpF label="Uhrzeit" name="time" type="time" value={st.time} />
           <SpF label="Ort" name="place" value={st.place} place="addr" ph={out ? 'z. B. Flughafen München' : 'z. B. Flughafen Frankfurt'} wide />
           <SpF label="Adresse (für die Navigation)" name="address" value={st.address} place="addr" wide />
           <SpF label="GPS" name="gps" value={st.gps} ph="GPS-Koordinaten (z. B. 48.35, 11.79)" wide />
@@ -560,7 +572,7 @@
           <SpF label="Name" name="name" value={a.name} wide />
           <SpF label="Kategorie" name="category" value={a.category} ph="z. B. Museum, Strand" />
           {nightsC >= 2 ? <SpF label="Tag" name="day" value={a.day || ''} opts={[['', 'automatisch']].concat(Array.from({ length: nightsC }, (_, k) => [String(k + 1), `Tag ${k + 1}`]))} /> : <input type="hidden" name="day" value="" />}
-          <SpF label="Uhrzeit" name="time" value={a.time} ph="z. B. 10:00 oder Vormittag" />
+          <SpF label="Uhrzeit" name="time" type="time" value={a.time} />
           <SpF label="Preis €" name="priceEur" value={a.priceEur || ''} type="number" />
           <SpF label="Gebucht" name="booked" value={a.booked} ph="z. B. ja, Vor Ort, Code" />
           <SpF label="Dauer" name="duration" value={a.duration || ''} ph="z. B. 2 Std. oder 90 Min." />
@@ -647,9 +659,9 @@
                   <SpF label="Adresse" name="address" value={h && h.address} place="addr" wide />
                   <SpF label="GPS" name="gps" value={h && h.gps} ph="GPS-Koordinaten (z. B. 47.27, 11.40)" />
                   <SpF label="Preis € (gesamt)" name="priceNewEur" value={h && h.priceNewEur} type="number" />
-                  <SpF label="Check-in" name="checkIn" value={h && h.checkIn} ph="z. B. 15 Uhr" />
-                  <SpF label="Check-out" name="checkOut" value={h && h.checkOut} ph="z. B. 11 Uhr" />
-                  <SpF label="Kostenlos stornierbar bis" name="cancelUntil" value={h && h.cancelUntil} ph="TT.MM.JJJJ" />
+                  <SpF label="Check-in" name="checkIn" type="time" suffix=" Uhr" value={h && h.checkIn} />
+                  <SpF label="Check-out" name="checkOut" type="time" suffix=" Uhr" value={h && h.checkOut} />
+                  <SpF label="Kostenlos stornierbar bis" name="cancelUntil" type="date" value={h && h.cancelUntil} />
                   <SpF label="Zimmer und Betten" name="rooms" value={h && h.rooms} ph="z. B. 2 Doppelzimmer, 1 Zustellbett" wide />
                   <SpF label="Wer schläft wo" name="roomPlan" value={h && h.roomPlan} ph="z. B. Zimmer 1: Anna und Ben, Zimmer 2: Chris und Dana" rows={2} wide />
                   <SpF label="Bemerkungen" name="remarks" value={h && h.remarks} rows={3} wide />
@@ -665,7 +677,7 @@
                 <dl className="sp3-dl">
                   {(h.checkIn || h.checkOut) && <div><dt>Check-in / -out</dt><dd>{[h.checkIn, h.checkOut].filter(Boolean).join(' / ')}</dd></div>}
                   {rtNum(h.priceNewEur) > 0 && <div><dt>Preis</dt><dd>{formatEur(h.priceNewEur)}{h.priceUsd ? ` · $${h.priceUsd}` : ''}</dd></div>}
-                  {h.cancelUntil && <div><dt>Storno bis</dt><dd>{h.cancelUntil}</dd></div>}
+                  {h.cancelUntil && <div><dt>Storno bis</dt><dd>{(() => { const i = rtDeIso(h.cancelUntil); return i ? `${i.slice(8)}.${i.slice(5, 7)}.${i.slice(0, 4)}` : h.cancelUntil; })()}</dd></div>}
                   {h.rooms && <div data-hotel-rooms><dt>Zimmer</dt><dd>{h.rooms}</dd></div>}
                   {h.roomPlan && <div data-hotel-roomplan><dt>Wer schläft wo</dt><dd>{h.roomPlan}</dd></div>}
                   {h.creditCard && <div><dt>Karte</dt><dd><RtCardChip name={h.creditCard} cards={trip.creditCards} /></dd></div>}
