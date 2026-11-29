@@ -409,6 +409,15 @@
             </section>
           )}
 
+          {(() => { const todays = day.dayInStage ? attractionsForDay(stage, day.dayInStage) : []; const nc = Math.max(1, parseInt(stage.nights, 10) || 1); const canMove = day.dayInStage != null && day.dayInStage < nc && !IS_READ_ONLY_COPY; if (!isToday || todays.length < 2) return null;
+            const rank = (a) => (a.prio === 'can' ? 0 : a.prio === 'must' ? 2 : 1); const L = todays.slice().sort((a, b) => rank(a) - rank(b));
+            const mv = (a) => { const list = (stage.localAttractions || []).map((x, k) => ({ ...x, day: String(Math.min(nc, Math.max(1, x.day ? parseInt(x.day, 10) : (k % nc) + 1))) })); const j = list.findIndex((x) => x.id === a.id); if (j < 0) return; list[j] = { ...list[j], day: String(day.dayInStage + 1) }; onSave({ ...trip, stages: (trip.stages || []).map((st) => (st.id === stage.id ? { ...st, localAttractions: list } : st)) }, `„${a.name}“ auf morgen verschoben`); };
+            return (<section data-tight-day className="rt3-left rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
+              <h3 className="text-sm font-bold text-slate-900">Wenn es knapp wird</h3>
+              <p className="text-xs text-slate-600 m-0">Aktionen mit Priorität „Kann“ stehen oben. {canMove ? 'Du kannst sie auf morgen verschieben, sie landen dann im Tagesplan von morgen.' : 'Heute ist der letzte Tag in diesem Ort, hier lässt sich nichts verschieben.'}</p>
+              <ul className="space-y-1.5">{L.map((a) => <li key={a.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1"><b>{a.name}</b><span className="text-xs text-slate-600"> {rtActTags(a).join(' · ')}</span></span>{canMove && a.prio !== 'must' && <button type="button" data-tight-move className="v18-btn sm" onClick={() => mv(a)}>Auf morgen</button>}</li>)}</ul>
+            </section>); })()}
+
           <div className="rt3-right space-y-3">
           <details key={day.iso} data-day-sched open className="rt-sched">
             <summary className="min-h-[48px] flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 cursor-pointer">Tagesplan {isToday ? 'heute' : fmtDayShort(day.iso)}<span className="text-xs font-semibold text-slate-500">auf-/zuklappen</span></summary>
@@ -557,9 +566,9 @@
     }
 
     function variantMetrics(stages) {
-      let km = 0, min = 0, cost = 0, stops = 0, acts = 0;
-      stages.forEach((s) => { const rt = s.routeToHotel || {}; const k = toNum(rt.distanceKm); if (Number.isFinite(k)) km += k; const d = parseDurMin(rt.duration); if (d != null) min += d; cost += Number(s.hotel && (s.hotel.priceNewEur || s.hotel.priceOldEur)) || 0; stops += (rt.stopsOnWay || []).length; acts += (s.localAttractions || []).length; });
-      return { km, min, cost, stops, acts };
+      let km = 0, min = 0, cost = 0, stops = 0, acts = 0, nights = 0, longest = 0, actCost = 0, driveDays = 0;
+      stages.forEach((s) => { const rt = s.routeToHotel || {}; nights += Math.max(0, parseInt(s.nights, 10) || 0); const dd = parseDurMin(rt.duration); if (dd != null && dd > longest) longest = dd; if (String(s.fromCity || '').trim().toLowerCase() !== String(s.toCity || '').trim().toLowerCase()) driveDays++; (s.localAttractions || []).forEach((a) => { actCost += Number(a.priceEur) || 0; }); const k = toNum(rt.distanceKm); if (Number.isFinite(k)) km += k; const d = parseDurMin(rt.duration); if (d != null) min += d; cost += Number(s.hotel && (s.hotel.priceNewEur || s.hotel.priceOldEur)) || 0; stops += (rt.stopsOnWay || []).length; acts += (s.localAttractions || []).length; });
+      return { km, min, cost, stops, acts, nights, longest, actCost, driveDays };
     }
     function CompareView({ trip, onSave }) {
       const vars = trip.variants || []; const [name, setName] = useState(''); const [a, setA] = useState('current'); const [b, setB] = useState(vars[0] ? vars[0].id : 'current');
@@ -593,6 +602,10 @@
                 {row('Hotelkosten', ma.cost, mb.cost, (v) => formatEur(v), true)}
                 {row('Stopps unterwegs', ma.stops, mb.stops, (v) => String(v), false)}
                 {row('Aktionen vor Ort', ma.acts, mb.acts, (v) => String(v), false)}
+                {row('Übernachtungen', ma.nights, mb.nights, (v) => String(v), false)}
+                {row('Etappen mit Ortswechsel', ma.driveDays, mb.driveDays, (v) => String(v), true)}
+                {row('Längste Etappe', ma.longest, mb.longest, (v) => fmtDurMin(v), true)}
+                {row('Kosten Aktionen', ma.actCost, mb.actCost, (v) => formatEur(v), true)}
               </tbody></table></div>
               <p className="text-[11px] text-slate-500">Grün = besser, rot = schlechter (weniger Strecke, Zeit und Kosten gelten als besser). Die Werte stammen aus den eingetragenen Etappendaten.</p>
               <div className="space-y-2">

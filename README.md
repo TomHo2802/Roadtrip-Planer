@@ -625,3 +625,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v141
 - Paket 5: Reise-Checkliste: Knopf „Vorbereitung vorschlagen (mit Fristen)“ (Pass, ESTA, Versicherung, Führerschein, Kreditkarte, Parkplatz, eSIM, Bargeld, Check-in …) mit Fristdatum relativ zum Reisebeginn, Fristen als Hinweis am Punkt. Planungsstand: „Nächste Fristen“ (Storno Hotel/Mietwagen, Reservierungen, Vorbereitungspunkte). Kalenderexport enthält jetzt Reservierungs- und Vorbereitungsfristen. Kosten: „Sprit und Nebenkosten (Schätzung)“ mit Verbrauch, Spritpreis, Nebenkosten pro Nacht, Prognose inkl. pro Person; nicht in der Gesamtsumme. Budget, Wer-schuldet-wem, Kalenderexport mit Storno-Fristen und Packliste gab es schon.
+
+## v142
+- Paket 6: Routenvergleich um Übernachtungen, Etappen mit Ortswechsel, längste Etappe und Kosten der Aktionen erweitert. „Heute“: Bereich „Wenn es knapp wird“ (nur am heutigen Reisetag mit 2 oder mehr Aktionen), Aktionen mit Priorität „Kann“ zuerst, Knopf „Auf morgen“ verschiebt eine Aktion auf den nächsten Tag derselben Etappe (nicht bei „Muss“). „Heute“, Wetter und Routen-Varianten gab es schon.
