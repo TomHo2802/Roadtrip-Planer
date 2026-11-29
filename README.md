@@ -628,3 +628,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v142
 - Paket 6: Routenvergleich um Übernachtungen, Etappen mit Ortswechsel, längste Etappe und Kosten der Aktionen erweitert. „Heute“: Bereich „Wenn es knapp wird“ (nur am heutigen Reisetag mit 2 oder mehr Aktionen), Aktionen mit Priorität „Kann“ zuerst, Knopf „Auf morgen“ verschiebt eine Aktion auf den nächsten Tag derselben Etappe (nicht bei „Muss“). „Heute“, Wetter und Routen-Varianten gab es schon.
+
+## v143
+- Paket 7 (Teil 1): Hotel hat Felder „Zimmer und Betten“ und „Wer schläft wo“ (Anzeige in Planen und Heute). Packliste: Bereich „Koffergewicht“ mit Limit und Gewicht je Person und Warnung bei Übergewicht. Zusammenführen mehrerer Geräte und Reisetagebuch bewusst nicht umgesetzt. Reiseplan drucken gab es schon.

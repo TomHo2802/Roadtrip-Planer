@@ -532,7 +532,7 @@
       const moveStop_unused = (i, d) => { const j = i + d; if (j < 0 || j >= stops.length) return; put((s) => { const L = [...((s.routeToHotel || {}).stopsOnWay || [])]; const t = L[i]; L[i] = L[j]; L[j] = t; return { routeToHotel: { ...(s.routeToHotel || {}), stopsOnWay: L } }; }, 'Reihenfolge geändert'); setOpenRow('stop:' + j); };
       // --- Hotel
       const hotelBase = () => ({ name: '', rating: '', address: '', gps: '', checkIn: '', checkOut: '', breakfast: '', parking: '', cancelUntil: '', priceOldEur: '', priceNewEur: '', priceUsd: '', prepaid: '', creditCard: '', paidBy: '', splitAmong: [], parkingGarageName: '', parkingGarageAddress: '', parkingGarageGps: '', remarks: '', chargeAnnounced: '', cardCharged: '' });
-      const saveHotel = (v) => { put((s) => ({ hotel: { ...hotelBase(), ...(s.hotel || {}), name: v.name, address: v.address, gps: v.gps, checkIn: v.checkIn, checkOut: v.checkOut, priceNewEur: v.priceNewEur === '' ? '' : rtNum(v.priceNewEur), cancelUntil: v.cancelUntil, remarks: v.remarks } }), `Hotel „${v.name || 'ohne Namen'}“ gespeichert`); setEdit(null); };
+      const saveHotel = (v) => { put((s) => ({ hotel: { ...hotelBase(), ...(s.hotel || {}), name: v.name, address: v.address, gps: v.gps, checkIn: v.checkIn, checkOut: v.checkOut, priceNewEur: v.priceNewEur === '' ? '' : rtNum(v.priceNewEur), cancelUntil: v.cancelUntil, rooms: v.rooms || '', roomPlan: v.roomPlan || '', remarks: v.remarks } }), `Hotel „${v.name || 'ohne Namen'}“ gespeichert`); setEdit(null); };
       const toggleHotel = (k) => put((s) => ({ hotel: { ...(s.hotel || {}), [k]: isPositiveValue((s.hotel || {})[k]) ? 'nein' : 'ja' } }), '');
       const delHotel = () => { const nm = h && h.name; put(() => ({ hotel: null }), '', `Hotel „${nm || 'ohne Namen'}“ entfernt`); setEdit(null); };
       // --- Aktionen
@@ -650,6 +650,8 @@
                   <SpF label="Check-in" name="checkIn" value={h && h.checkIn} ph="z. B. 15 Uhr" />
                   <SpF label="Check-out" name="checkOut" value={h && h.checkOut} ph="z. B. 11 Uhr" />
                   <SpF label="Kostenlos stornierbar bis" name="cancelUntil" value={h && h.cancelUntil} ph="TT.MM.JJJJ" />
+                  <SpF label="Zimmer und Betten" name="rooms" value={h && h.rooms} ph="z. B. 2 Doppelzimmer, 1 Zustellbett" wide />
+                  <SpF label="Wer schläft wo" name="roomPlan" value={h && h.roomPlan} ph="z. B. Zimmer 1: Anna und Ben, Zimmer 2: Chris und Dana" rows={2} wide />
                   <SpF label="Bemerkungen" name="remarks" value={h && h.remarks} rows={3} wide />
                   <p className="sp3-hint wide">Gebucht schaltest du im Hotel mit einem Tipp auf den Status um. Kreditkarte, Parkhaus und weitere Preise unter „Alle Felder“.</p>
                 </SpForm>
@@ -664,6 +666,8 @@
                   {(h.checkIn || h.checkOut) && <div><dt>Check-in / -out</dt><dd>{[h.checkIn, h.checkOut].filter(Boolean).join(' / ')}</dd></div>}
                   {rtNum(h.priceNewEur) > 0 && <div><dt>Preis</dt><dd>{formatEur(h.priceNewEur)}{h.priceUsd ? ` · $${h.priceUsd}` : ''}</dd></div>}
                   {h.cancelUntil && <div><dt>Storno bis</dt><dd>{h.cancelUntil}</dd></div>}
+                  {h.rooms && <div data-hotel-rooms><dt>Zimmer</dt><dd>{h.rooms}</dd></div>}
+                  {h.roomPlan && <div data-hotel-roomplan><dt>Wer schläft wo</dt><dd>{h.roomPlan}</dd></div>}
                   {h.creditCard && <div><dt>Karte</dt><dd><RtCardChip name={h.creditCard} cards={trip.creditCards} /></dd></div>}
                   {h.parkingGarageName && <div><dt>Parken</dt><dd>{h.parkingGarageName}</dd></div>}
                 </dl>

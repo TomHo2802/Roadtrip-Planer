@@ -368,6 +368,7 @@
               {h.address && <div><Ic n="pin" />{h.address}</div>}
               <div>Check-in: <b>{h.checkIn || '—'}</b> · Check-out: <b>{h.checkOut || '—'}</b>{h.cancelUntil ? ` · Storno bis ${h.cancelUntil}` : ''}</div>
               {h.bookingCode && <div>Buchungscode: {h.bookingCode}</div>}
+              {(h.rooms || h.roomPlan) && <div data-today-rooms>Zimmer: {[h.rooms, h.roomPlan].filter(Boolean).join(' · ')}</div>}
               <RtHotelFacts h={h} />
               {h.remarks && <div className="text-xs text-slate-500">{h.remarks}</div>}
             </div>
@@ -439,6 +440,26 @@
       'Auto / Roadtrip': ['Snacks und Getränke', 'Kühltasche', 'Müllbeutel', 'Feuchttücher', 'Reiseapotheke', 'Sonnenblende', 'Kleingeld für Maut'],
       'Kleidung': ['Unterwäsche', 'Socken', 'T-Shirts', 'Kurze Hosen', 'Lange Hose', 'Leichte Jacke / Regenjacke', 'Bequeme Schuhe', 'Schlafsachen']
     };
+    /* v143: Gepäckgewicht je Person gegen das Freigepäck prüfen */
+    function RtBaggage({ trip, onSave }) {
+      const people = trip.participants || []; const bag = trip.baggage || {}; const ro = IS_READ_ONLY_COPY;
+      if (!people.length) return null;
+      const set = (id, k, v) => { const cur = bag[id] || {}; onSave({ ...trip, baggage: { ...bag, [id]: { ...cur, [k]: v === '' ? '' : Number(v) } } }, ''); };
+      const fl = (trip.flights || []).filter(rtFlightFilled).length > 0;
+      return (
+        <section data-baggage className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
+          <h3 className="text-base font-bold text-slate-900">Koffergewicht</h3>
+          <p className="text-xs text-slate-600 m-0">{fl ? 'Trage das Freigepäck der Airline und das gewogene Gewicht ein, die App warnt bei Übergewicht.' : 'Nur nötig bei Flugreisen. Freigepäck steht in der Buchungsbestätigung der Airline.'}</p>
+          <ul className="space-y-1.5">{people.map((p) => { const b = bag[p.id] || {}; const lim = Number(b.limit) || 0, kg = Number(b.kg) || 0; const over = lim > 0 && kg > lim; return (
+            <li key={p.id} data-baggage-row={p.id} className={`flex flex-wrap items-center gap-2 rounded-xl border p-2 text-sm ${over ? 'border-red-400 bg-red-50' : 'border-slate-200 bg-slate-50'}`}>
+              <b className="min-w-[90px] flex-1">{p.name}</b>
+              <label className="text-xs">Limit kg <input data-bag-limit disabled={ro} type="number" min="0" step="0.5" value={b.limit ?? ''} placeholder="23" onChange={(e) => set(p.id, 'limit', e.target.value)} className="ml-1 w-16 px-2 py-1 rounded border border-slate-300" /></label>
+              <label className="text-xs">Gewicht kg <input data-bag-kg disabled={ro} type="number" min="0" step="0.5" value={b.kg ?? ''} onChange={(e) => set(p.id, 'kg', e.target.value)} className="ml-1 w-16 px-2 py-1 rounded border border-slate-300" /></label>
+              {lim > 0 && kg > 0 && <span data-bag-state className={`text-xs font-bold ${over ? 'text-red-800' : 'text-emerald-800'}`}>{over ? `${(kg - lim).toLocaleString('de-DE')} kg zu schwer` : `${(lim - kg).toLocaleString('de-DE')} kg frei`}</span>}
+            </li>); })}</ul>
+        </section>
+      );
+    }
     function PackView({ trip, onSave }) {
       const people = trip.participants || []; const items = (trip.packing && trip.packing.items) || [];
       const [who, setWho] = useState('shared'); const [text, setText] = useState(''); const [pinfo, setPinfo] = useState('');
@@ -624,7 +645,7 @@
       return (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-1.5">{tabs.map(([id, l]) => <button key={id} type="button" onClick={() => setSub(id)} className={`min-h-[44px] px-3 rounded-lg text-sm font-semibold border ${sub === id ? 'bg-[#1F4E8C] text-white border-[#1F4E8C]' : 'bg-white text-slate-700 border-slate-300'}`}>{l}</button>)}</div>
-          {sub === 'pack' && <PackView trip={trip} onSave={onSave} />}
+          {sub === 'pack' && <><RtBaggage trip={trip} onSave={onSave} /><PackView trip={trip} onSave={onSave} /></>}
           {sub === 'docs' && <DocsView trip={trip} onSave={onSave} />}
           {sub === 'share' && <SharePanel trip={trip} />}
           {sub === 'cmp' && <CompareView trip={trip} onSave={onSave} />}
