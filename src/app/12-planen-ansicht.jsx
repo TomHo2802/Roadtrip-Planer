@@ -251,8 +251,8 @@
 
     // ===== v125: Anreise und Rückreise als eigene Etappen mit Einzelschritten, Koordinaten und Navigation =====
     const RT_TD = {
-      out: { home: 'Losfahren von zu Hause', park: 'Parkhaus am Abflughafen', apt: 'Ankunft am Abflughafen', dep: 'Abflug', layA: 'Umstieg: Ankunft', layD: 'Umstieg: Abflug', land: 'Landung am Zielflughafen', car: 'Mietwagen übernehmen', hotel: 'Weiterfahrt zum Hotel', arr: 'Ankunft im Hotel', other: 'Eigener Schritt' },
-      back: { hotel: 'Abfahrt vom Hotel', car: 'Mietwagen zurückgeben', apt: 'Ankunft am Abflughafen', dep: 'Abflug', layA: 'Umstieg: Ankunft', layD: 'Umstieg: Abflug', land: 'Landung am Heimatflughafen', park: 'Parkhaus: Auto abholen', home: 'Ankunft zu Hause', other: 'Eigener Schritt' },
+      out: { home: 'Losfahren von zu Hause', chk: 'Online-Check-in', park: 'Parkhaus am Abflughafen', apt: 'Ankunft am Abflughafen', bag: 'Gepäckabgabe und Sicherheitskontrolle', dep: 'Abflug', layA: 'Umstieg: Ankunft', layD: 'Umstieg: Abflug', land: 'Landung am Zielflughafen', car: 'Mietwagen übernehmen', dmg: 'Fahrzeugcheck mit Fotos', hotel: 'Weiterfahrt zum Hotel', arr: 'Ankunft im Hotel', other: 'Eigener Schritt' },
+      back: { hotel: 'Abfahrt vom Hotel', fuel: 'Tanken vor der Rückgabe', car: 'Mietwagen zurückgeben', apt: 'Ankunft am Abflughafen', bag: 'Gepäckabgabe und Sicherheitskontrolle', dep: 'Abflug', layA: 'Umstieg: Ankunft', layD: 'Umstieg: Abflug', land: 'Landung am Heimatflughafen', park: 'Parkhaus: Auto abholen', home: 'Ankunft zu Hause', other: 'Eigener Schritt' },
     };
     const RT_TRAVEL_ID = { out: 'travel-out', back: 'travel-back' };
     const rtIsTravelId = (id) => id === 'travel-out' || id === 'travel-back';
@@ -262,7 +262,45 @@
     const rtTdHotel = (trip, kind) => { const st = trip.stages || []; const has = (x) => String(((x || {}).hotel || {}).name || '').trim(); const s0 = kind === 'out' ? (has(st[0]) ? st[0] : st.find(has)) : [...st].reverse().find(has); return s0 ? s0.hotel : null; };
     const rtTdLinked = (kind, st) => (kind === 'out' ? (st.type === 'hotel' || st.type === 'arr') : st.type === 'hotel') && !st.manual;
     const rtTdRaw = (trip, kind) => { const t = (trip.travelDays || {})[kind]; if (Array.isArray(t)) return t; const st = trip.stages || []; const s = kind === 'out' ? st[0] : st.find((x, i) => rtIsRet(st, i)); return s && Array.isArray(s.travelSteps) ? s.travelSteps : []; };
-    const rtTdSteps = (trip, kind) => { const raw = rtTdRaw(trip, kind); const h = rtTdHotel(trip, kind); if (!h) return raw; return raw.map((x) => (rtTdLinked(kind, x) ? { ...x, place: h.name || x.place || '', address: h.address || x.address || '', gps: h.gps || x.gps || '' } : x)); };
+    /* v138: Flug- und Mietwagenschritte (lk) übernehmen live die Daten aus „Buchen“, solange sie nicht von Hand geändert wurden */
+    const RT_TD_SRC = ['apt', 'dep', 'layA', 'layD', 'land', 'car'];
+    const rtTdSrcFor = (trip, kind, raw) => { const need = raw.some((x) => x.lk && !x.manual && RT_TD_SRC.includes(x.type)); if (!need) return null; let tpl = []; try { tpl = rtTdTemplate(trip, kind, 'fly'); } catch (e) { return null; } const by = {}; tpl.forEach((x) => { (by[x.type] = by[x.type] || []).push(x); }); const seen = {}; return raw.map((x) => { const n = seen[x.type] = (seen[x.type] || 0) + 1; return RT_TD_SRC.includes(x.type) ? ((by[x.type] || [])[n - 1] || null) : null; }); };
+    const rtTdSteps = (trip, kind) => {
+      const raw = rtTdRaw(trip, kind); const h = rtTdHotel(trip, kind); const src = rtTdSrcFor(trip, kind, raw);
+      return raw.map((x, i) => {
+        let o = x;
+        if (h && rtTdLinked(kind, x)) o = { ...o, place: h.name || o.place || '', address: h.address || o.address || '', gps: h.gps || o.gps || '' };
+        const q = src && src[i]; if (q && x.lk && !x.manual) o = { ...o, time: q.time || o.time || '', place: q.place || o.place || '', note: o.note || q.note || '', fromBooking: true };
+        return o;
+      });
+    };
+    const rtTdMin = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+    const rtTdFmt = (m) => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+    const rtTdDrive = (a, b) => { const A = parseGps(String((a || {}).gps || '')), B = parseGps(String((b || {}).gps || '')); return A && B ? Math.max(10, Math.round(haversineM(A, B) / 1000 * 1.3 / 65 * 60 / 5) * 5) : null; };
+    /* v138: leere Uhrzeiten aus den bekannten Zeiten ableiten (Puffer: 150 min vor Abflug am Flughafen, 60 min Mietwagenübernahme nach Landung) */
+    const rtTdSuggest = (kind, steps) => {
+      const L = steps.map((x) => ({ ...x })); let n = 0; const T = (x) => rtTdMin(x.time); const set = (i, m, note) => { if (L[i] && !L[i].time && m != null) { L[i].time = rtTdFmt(m); n++; } };
+      const ix = (t, from) => L.findIndex((x, i) => x.type === t && i >= (from || 0));
+      if (kind === 'out') {
+        const d = ix('dep'), a = ix('apt'), h = ix('home'), p = ix('park'), c = ix('chk'), b = ix('bag');
+        if (d >= 0 && T(L[d]) != null) { const dm = T(L[d]); set(a, dm - 150); if (a >= 0 && T(L[a]) != null) { const am = T(L[a]); set(b, am + 20); set(p, am - 25); const from = p >= 0 ? L[p] : L[a]; const dr = rtTdDrive(L[h], from); set(h, am - (p >= 0 ? 25 : 0) - (dr || 45)); } }
+        const lnd = L.map((x) => x.type).lastIndexOf('land'), cr = ix('car', Math.max(lnd, 0)), dm2 = ix('dmg', Math.max(lnd, 0)), ht = L.findIndex((x, i) => x.type === 'hotel' && i > Math.max(cr, lnd));
+        if (lnd >= 0 && T(L[lnd]) != null) { const lm = T(L[lnd]); set(cr, lm + 60); const cm = T(L[cr]) != null ? T(L[cr]) : null; if (cm != null) { set(dm2, cm + 10); set(ht, cm + (dm2 >= 0 ? 25 : 15)); } }
+      } else {
+        const d = ix('dep'), a = ix('apt'), cr = ix('car'), fu = ix('fuel'), h = ix('hotel'), b = ix('bag');
+        if (d >= 0 && T(L[d]) != null) { const dm = T(L[d]); set(a, dm - 150); if (a >= 0 && T(L[a]) != null) { const am = T(L[a]); set(b, am + 20); const cm = am - 30; set(cr, cm); set(fu, cm - 25); const first = fu >= 0 ? fu : cr; const dr = rtTdDrive(L[h], L[cr]); if (first >= 0 && T(L[first]) != null) set(h, T(L[first]) - (dr || 30)); } }
+      }
+      return { steps: L, n };
+    };
+    const rtTdStdMissing = (kind, steps) => { const has = (t) => steps.some((x) => x.type === t); if (!steps.some((x) => x.type === 'dep' || x.type === 'land')) return []; return (kind === 'out' ? ['chk', 'bag', 'dmg'] : ['fuel', 'bag']).filter((t) => !has(t)); };
+    const rtTdAddStd = (kind, steps) => {
+      const L = steps.map((x) => ({ ...x })); let n = 0; const mk = (type) => ({ id: `td-${Date.now().toString(36)}-s${n++}`, type, time: '', place: '', address: '', gps: '', note: '' });
+      const ins = (type, after) => { if (L.some((x) => x.type === type)) return; const i = after(); if (i == null || i < -1) return; L.splice(i + 1, 0, mk(type)); };
+      const firstOf = (t) => L.findIndex((x) => x.type === t), lastOf = (t) => L.map((x) => x.type).lastIndexOf(t);
+      if (kind === 'out') { ins('chk', () => firstOf('home')); ins('bag', () => firstOf('apt') >= 0 ? firstOf('apt') : null); ins('dmg', () => { const l = lastOf('land'); const c = L.findIndex((x, i) => x.type === 'car' && i >= l); return c >= 0 ? c : null; }); }
+      else { ins('fuel', () => { const c = firstOf('car'); return c >= 0 ? c - 1 : null; }); ins('bag', () => firstOf('apt') >= 0 ? firstOf('apt') : null); }
+      return L;
+    };
     const rtTdNav = (st) => { const q = (st.gps && String(st.gps).trim()) || [st.place, st.address].filter(Boolean).join(' ').trim(); return q ? `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(q)}` : ''; };
     const rtTdTemplate = (trip, kind, mode) => {
       const out = kind === 'out'; const meta = trip.meta || {}; const stages = trip.stages || []; let n = 0;
@@ -283,8 +321,9 @@
         const lf = fl[fl.length - 1]; L.push(mk('land', rtTdTime(lf.arrivalTime), String(lf.to || '').trim(), /\(\+\d\)/.test(lf.arrivalTime || '') ? 'Ankunft am Folgetag' : ''));
         return L;
       };
-      if (out) { const f = flightSteps(); return [mk('home', '', home), mk('park', '', fl.length ? `Parkhaus ${String(fl[0].from || '').trim()}` : ''), ...f, carStep(), hotelStep('hotel')]; }
-      const f = flightSteps(); return [hotelStep('hotel'), carStep(), ...f, mk('park', '', fl.length ? `Parkhaus ${String(fl[fl.length - 1].to || '').trim()}` : ''), mk('home', '', home)];
+      const LK = (L) => L.map((x) => (RT_TD_SRC.includes(x.type) ? { ...x, lk: 1 } : x));
+      if (out) { const f = flightSteps(); const a = f.findIndex((x) => x.type === 'apt'); f.splice(a + 1, 0, mk('bag')); return LK([mk('home', '', home), mk('chk'), mk('park', '', fl.length ? `Parkhaus ${String(fl[0].from || '').trim()}` : ''), ...f, carStep(), mk('dmg'), hotelStep('hotel')]); }
+      const f = flightSteps(); const a = f.findIndex((x) => x.type === 'apt'); f.splice(a + 1, 0, mk('bag')); return LK([hotelStep('hotel'), mk('fuel'), carStep(), ...f, mk('park', '', fl.length ? `Parkhaus ${String(fl[fl.length - 1].to || '').trim()}` : ''), mk('home', '', home)]);
     };
 
     // ===== v127: Einträge per Ziehen sortieren (Maus: Taste halten und ziehen, Touch: kurz halten, dann ziehen; Tastatur: Alt + Pfeil) =====
@@ -326,6 +365,7 @@
       return { order, can: !!enabled && n > 1, dragging: st ? st.from : null, setRef: (i) => (el) => { rows.current[i] = el; }, onPointerDown: start, wasDrag: () => { const v = sup.current; sup.current = false; return v; }, keyMove: (i, e) => { if (!enabled || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault(); const to = i + (e.key === 'ArrowUp' ? -1 : 1); if (to >= 0 && to < n) cb.current(i, to); } };
     }
 
+    const rtTdGeoFail = {};
     function RtTravelSteps({ kind, trip, save }) {
       const out = kind === 'out'; const steps = rtTdSteps(trip, kind);
       const [edit, setEdit] = useState(null); const [openRow, setOpenRow] = useState(null);
@@ -334,10 +374,25 @@
       const hasFl = (trip.flights || []).some((f) => rtFlightFilled(f) && (out ? /^hin/i.test(f.direction || '') : /^r(ü|ue)ck/i.test(f.direction || '')));
       const commit = (fn, toast, undo) => { const before = trip; save({ ...trip, travelDays: { ...(trip.travelDays || {}), [kind]: fn(steps) } }, toast); if (undo) rtUndo(undo, before); };
       const init = (mode) => commit(() => rtTdTemplate(trip, kind, mode), out ? 'Ablauf für die Anreise angelegt' : 'Ablauf für die Rückreise angelegt');
-      const saveStep = (i, v) => { const o = { type: v.type || 'other', time: v.time, place: v.place, address: v.address, gps: v.gps, note: v.note, title: v.title }; { const hh = rtTdHotel(trip, kind); const link = (kind === 'out' ? (o.type === 'hotel' || o.type === 'arr') : o.type === 'hotel'); o.manual = !(link && hh && (o.place || '') === (hh.name || '') && (o.address || '') === (hh.address || '') && (o.gps || '') === (hh.gps || '')) && link; } commit((L) => i == null ? [...L, { id: `td-${Date.now().toString(36)}`, ...o }] : L.map((x, k) => (k === i ? { ...x, ...o } : x)), 'Gespeichert'); setEdit(null); };
+      const saveStep = (i, v) => { const o = { type: v.type || 'other', time: v.time, place: v.place, address: v.address, gps: v.gps, note: v.note, title: v.title }; const old = i == null ? null : steps[i]; if (old && old.lk) { o.lk = 1; const srcL = rtTdSrcFor(trip, kind, rtTdRaw(trip, kind).map((x) => ({ ...x, manual: false }))); const q = srcL && srcL[i]; o.manual = !!q && ((q.time && o.time !== q.time) || (q.place && o.place !== q.place)); } if (old && old.gpsAuto && old.gps === o.gps) o.gpsAuto = 1; { const hh = rtTdHotel(trip, kind); const link = (kind === 'out' ? (o.type === 'hotel' || o.type === 'arr') : o.type === 'hotel'); o.manual = !(link && hh && (o.place || '') === (hh.name || '') && (o.address || '') === (hh.address || '') && (o.gps || '') === (hh.gps || '')) && link; } commit((L) => i == null ? [...L, { id: `td-${Date.now().toString(36)}`, ...o }] : L.map((x, k) => (k === i ? { ...x, ...o } : x)), 'Gespeichert'); setEdit(null); };
       const delStep = (i) => { commit((L) => L.filter((_, k) => k !== i), '', `Schritt „${rtTdLabel(kind, steps[i] || {})}“ gelöscht`); setEdit(null); setOpenRow(null); };
       const reorder = (from, to) => commit((L) => { const A = [...L]; const [m] = A.splice(from, 1); A.splice(to, 0, m); return A; }, 'Reihenfolge geändert');
       const dnd = rtUseDragSort(steps.length, reorder, !IS_READ_ONLY_COPY && edit === null);
+      const latest = useRef(trip); latest.current = trip;
+      const missing = rtTdStdMissing(kind, steps);
+      const addStd = () => { const L = rtTdAddStd(kind, rtTdRaw(trip, kind)); commit(() => L, 'Standardschritte ergänzt', 'Standardschritte ergänzt'); };
+      const suggest = () => { const r = rtTdSuggest(kind, steps); if (!r.n) { window.rtNotice('Es gibt nichts zu ergänzen: Für Vorschläge braucht die App die Abflugzeit (bei der Rückreise) bzw. die Landezeit (bei der Anreise) und leere Zeitfelder.'); return; } commit(() => r.steps.map((x, k) => { const o = { ...rtTdRaw(trip, kind)[k] }; if (!o.time && x.time) o.time = x.time; return o; }), `${r.n} Uhrzeiten vorgeschlagen`, `${r.n} Uhrzeiten vorgeschlagen`); };
+      /* v138: fehlende GPS-Punkte automatisch aus Ort/Adresse bestimmen (einmal je Eintrag, als „bitte prüfen“ markiert) */
+      const gsig = steps.map((x) => `${x.id}|${x.gps ? 1 : 0}|${x.place}|${x.address}`).join(';');
+      useEffect(() => {
+        if (IS_READ_ONLY_COPY || edit !== null || !navigator.onLine) return;
+        const raw = rtTdRaw(trip, kind); const k = steps.findIndex((x, i) => !String(x.gps || '').trim() && (String(x.address || '').trim() || String(x.place || '').trim()) && !rtTdGeoFail[`${x.id}|${x.place}|${x.address}`] && !(raw[i] || {}).gps);
+        if (k < 0) return; let dead = false; const x = steps[k]; const key = `${x.id}|${x.place}|${x.address}`;
+        let q = String(x.address || '').trim() || String(x.place || '').trim(); const m = q.match(/^([A-Z]{3})\s*\((.+)\)/); if (m) q = `Flughafen ${m[2]} ${m[1]}`; else if (/^(Parkhaus|Zuhause|Hotel|Mietwagen|Rückgabe)$/i.test(q)) q = '';
+        if (!q) { rtTdGeoFail[key] = 1; return; }
+        const t = setTimeout(async () => { try { const g = await sfGeocode(q); if (dead) return; if (!g) { rtTdGeoFail[key] = 1; return; } const now = latest.current; const L = rtTdRaw(now, kind); const j = L.findIndex((y) => y.id === x.id); if (j < 0 || String(L[j].gps || '').trim()) return; save({ ...now, travelDays: { ...(now.travelDays || {}), [kind]: L.map((y, n) => (n === j ? { ...y, gps: `${g[0].toFixed(5)}, ${g[1].toFixed(5)}`, gpsAuto: 1 } : y)) } }, ''); } catch (e) { rtTdGeoFail[key] = 1; } }, 1300);
+        return () => { dead = true; clearTimeout(t); };
+      }, [gsig, edit]);
       const form = (i) => { const st = i == null ? { type: 'other' } : steps[i]; return (
         <SpForm title={i == null ? 'Schritt hinzufügen' : 'Schritt bearbeiten'} onSave={(v) => saveStep(i, v)} onCancel={() => setEdit(null)} onDelete={i == null ? null : () => delStep(i)}>
           <SpF label="Schritt" name="type" value={st.type} opts={types} wide />
@@ -378,14 +433,16 @@
               {open && <div className="sp3-rowbody">
                 {st.note && <p className="sp3-note">{st.note}</p>}
                 {st.address && <p className="sp3-mute">{st.address}</p>}
-                {st.gps && <p className="sp3-mute">GPS: {st.gps}</p>}
+                {st.gps && <p className="sp3-mute">GPS: {st.gps}{st.gpsAuto ? <span data-gps-auto style={{ color: '#9a5b00', fontWeight: 700 }}> · automatisch ermittelt, bitte prüfen</span> : null}</p>}
+                {st.fromBooking && <p className="sp3-mute" data-linked-booking>Zeit und Ort kommen aus „Buchen“ und aktualisieren sich bei Änderungen.</p>}
+                {st.lk && st.manual && <p className="sp3-mute" data-manual-note>Von Hand geändert, wird nicht mehr aus „Buchen“ aktualisiert. <button type="button" className="sp3-btn sm v18-edit-only" data-relink onClick={() => commit((L) => L.map((y, k) => (k === i ? { ...y, manual: false } : y)), 'Wieder mit „Buchen“ verknüpft')}>Wieder verknüpfen</button></p>}
                 <div className="sp3-acts">
                   <button type="button" className="sp3-btn sm v18-edit-only" data-travel-edit onClick={() => setEdit('tr:' + i)}>Bearbeiten</button>
                   <button type="button" className="sp3-btn sm del v18-edit-only" onClick={() => delStep(i)}>Löschen</button>
                 </div>
               </div>}
             </div>); })}
-          {edit === 'tr:new' ? <div className="sp3-in">{form(null)}</div> : steps.length > 0 && <div className="sp3-addrow v18-edit-only"><button type="button" data-travel-add className="sp3-btn" onClick={() => setEdit('tr:new')}>+ Schritt</button>{steps.length > 1 && <span className="sp3-mute" data-travel-dnd-hint style={{ marginLeft: 10 }}>Zum Sortieren einen Schritt gedrückt halten und ziehen.</span>}</div>}
+          {edit === 'tr:new' ? <div className="sp3-in">{form(null)}</div> : steps.length > 0 && <div className="sp3-addrow v18-edit-only"><button type="button" data-travel-add className="sp3-btn" onClick={() => setEdit('tr:new')}>+ Schritt</button>{steps.length > 1 && <span className="sp3-mute" data-travel-dnd-hint style={{ marginLeft: 10 }}>Zum Sortieren einen Schritt gedrückt halten und ziehen.</span>}{missing.length > 0 && <button type="button" data-travel-std className="sp3-btn" style={{ marginLeft: 8 }} onClick={addStd}>Standardschritte ergänzen ({missing.map((t) => RT_TD[kind][t]).join(', ')})</button>}{steps.length > 2 && <button type="button" data-travel-suggest className="sp3-btn" style={{ marginLeft: 8 }} onClick={suggest}>Uhrzeiten vorschlagen</button>}</div>}
         </section>
       );
     }

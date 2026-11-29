@@ -613,3 +613,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v137
 - Paket 1 (Sicherheit): Offline-Karten laden jetzt auch die Anreise-/Rückreisepunkte ab Landung und zeigen einen Hinweis, wenn sich die Route seit dem letzten Laden geändert hat. Neu: automatischer Tages-Schnappschuss (7 Tage) mit Liste unter Optionen > Daten & Sicherung; „Ansehen“ öffnet die bekannte Importvorschau zum Wiederherstellen. Sicherungs-Erinnerung, Dateiverbindung und gekürzte Kartennummern (letzte 4 Stellen) gab es schon.
+
+## v138
+- Paket 2: Flug- und Mietwagen-Schritte der Anreise/Rückreise (mit Verknüpfungs-Markierung) übernehmen Zeit und Ort live aus „Buchen“, bis man sie von Hand ändert (dann „Wieder verknüpfen“). Neue Standardschritte: Online-Check-in, Gepäckabgabe und Sicherheitskontrolle, Fahrzeugcheck mit Fotos (Anreise), Tanken vor der Rückgabe und Gepäckabgabe (Rückreise); Knopf „Standardschritte ergänzen“ für bestehende Abläufe. Knopf „Uhrzeiten vorschlagen“ füllt nur leere Zeiten (150 min vor Abflug am Flughafen, Fahrzeit aus Luftlinie, 60 min nach Landung zum Mietwagen). Fehlende GPS-Punkte werden online automatisch aus Ort/Adresse ermittelt und mit „bitte prüfen“ markiert. Bestehende Schritte (ohne Markierung) bleiben unverändert.
