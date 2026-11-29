@@ -539,7 +539,7 @@
       const nightsC = Math.max(1, nights);
       const actsD = acts.map((a, i) => ({ a, i, d: Math.min(nightsC, Math.max(1, a.day ? parseInt(a.day, 10) || 1 : (i % nightsC) + 1)) }));
       const shownActs = nightsC >= 2 && day > 0 ? actsD.filter((x) => x.d === day) : actsD;
-      const saveAct = (i, v) => { put((s) => { const L = [...(s.localAttractions || [])]; const o = { ...(i == null ? { id: `loc-${Date.now()}-${Math.floor(Math.random() * 1000)}` } : L[i]), name: v.name, category: v.category, day: v.day || '', time: v.time, priceEur: rtNum(v.priceEur), booked: v.booked, address: v.address, gps: v.gps, notes: v.notes }; if (i == null) L.push(o); else L[i] = o; return { localAttractions: L }; }, i == null ? `„${v.name}“ hinzugefügt` : 'Aktion gespeichert'); setEdit(null); };
+      const saveAct = (i, v) => { put((s) => { const L = [...(s.localAttractions || [])]; const o = { ...(i == null ? { id: `loc-${Date.now()}-${Math.floor(Math.random() * 1000)}` } : L[i]), name: v.name, category: v.category, day: v.day || '', time: v.time, priceEur: rtNum(v.priceEur), booked: v.booked, duration: v.duration || '', prio: v.prio || '', resBy: v.resBy || '', address: v.address, gps: v.gps, notes: v.notes }; if (i == null) L.push(o); else L[i] = o; return { localAttractions: L }; }, i == null ? `„${v.name}“ hinzugefügt` : 'Aktion gespeichert'); setEdit(null); };
       const delAct = (i) => { const nm = acts[i] && acts[i].name; put((s) => ({ localAttractions: (s.localAttractions || []).filter((_, k) => k !== i) }), '', `„${nm || 'Aktion'}“ gelöscht`); setEdit(null); setOpenRow(null); };
 
       const tabs = [['way', isRet ? 'Rückreise' : 'Weg', rtRealStops(stage).length ? String(rtRealStops(stage).length) : '']].concat(isRet ? [] : [['hotel', 'Hotel', hasHotel ? '' : '!'], ['do', 'Vor Ort', acts.length ? String(acts.length) : '']]);
@@ -563,6 +563,9 @@
           <SpF label="Uhrzeit" name="time" value={a.time} ph="z. B. 10:00 oder Vormittag" />
           <SpF label="Preis €" name="priceEur" value={a.priceEur || ''} type="number" />
           <SpF label="Gebucht" name="booked" value={a.booked} ph="z. B. ja, Vor Ort, Code" />
+          <SpF label="Dauer" name="duration" value={a.duration || ''} ph="z. B. 2 Std. oder 90 Min." />
+          <SpF label="Priorität" name="prio" value={a.prio || ''} opts={[['', 'nicht festgelegt'], ['must', 'Muss (unbedingt)'], ['can', 'Kann (entfällt zuerst)']]} />
+          <SpF label="Reservierung nötig bis" name="resBy" type="date" value={a.resBy || ''} />
           <SpF label="Adresse" name="address" value={a.address} place="addr" wide />
           <SpF label="GPS" name="gps" value={a.gps} ph="GPS-Koordinaten (z. B. 47.27, 11.40)" />
           <SpF label="Notiz" name="notes" value={a.notes} rows={3} wide />
@@ -691,7 +694,7 @@
             <section aria-label="Aktionen vor Ort" className="sp3-card list">
               {!shownActs.length && edit !== 'act:new' && <p className="sp3-empty">{acts.length ? 'An diesem Tag ist nichts geplant.' : `Noch keine Aktionen in ${stage.toCity || 'diesem Ort'}.`}</p>}
               {shownActs.map(({ a, i, d }) => edit === 'act:' + i ? <div key={a.id || i} className="sp3-in">{actForm(i)}</div> : (
-                <SpRow key={a.id || i} k={'act:' + i} open={openRow === 'act:' + i} setOpen={setOpenRow} lead={/^\d{1,2}:\d{2}/.test(String(a.time || '')) ? String(a.time).slice(0, 5) : String(i + 1)} title={a.name || 'Aktion'} sub={[nightsC >= 2 ? `Tag ${d}` : '', /^\d{1,2}:\d{2}/.test(String(a.time || '')) ? '' : a.time, a.category, a.booked, rtNum(a.priceEur) > 0 ? formatEur(a.priceEur) : ''].filter(Boolean).join(' · ')}>
+                <SpRow key={a.id || i} k={'act:' + i} open={openRow === 'act:' + i} setOpen={setOpenRow} lead={/^\d{1,2}:\d{2}/.test(String(a.time || '')) ? String(a.time).slice(0, 5) : String(i + 1)} title={a.name || 'Aktion'} sub={[nightsC >= 2 ? `Tag ${d}` : '', /^\d{1,2}:\d{2}/.test(String(a.time || '')) ? '' : a.time, a.category, a.booked, ...rtActTags(a), rtNum(a.priceEur) > 0 ? formatEur(a.priceEur) : ''].filter(Boolean).join(' · ')}>
                                     {a.notes && <p className="sp3-note">{a.notes}</p>}
                   {a.address && <p className="sp3-mute">{a.address}</p>}
                   <div className="sp3-acts">

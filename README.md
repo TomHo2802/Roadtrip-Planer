@@ -619,3 +619,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v139
 - Paket 3: Planungsstand zeigt „Hinweise zur Stimmigkeit“: Hin-/Rückflug und Mietwagen gegen Reisezeitraum geprüft, fehlender Anreise-/Rückreise-Ablauf bei Flügen, geschätzte Zeitverschiebung (Längengrad, ohne Sommerzeit) mit Jetlag-Hinweis. Die Meldung in der Kopfzeile nennt die Zahl der Warnungen. Fahrzeit-Warnung ab X Std./Tag und Reisetage-Überblick gab es schon (Reisetage im Überblick).
+
+## v140
+- Paket 4: Aktionen haben neue Felder Dauer, Priorität (Muss/Kann) und „Reservierung nötig bis“; sie erscheinen als Hinweise in Planen und im Tagesplan. Tagesplan zeigt bei Aktionen mit Dauer die Gesamtbelastung (Fahrt + Stopps + Aktionen) und warnt ab 11 Stunden. Planungsstand: offene Reservierungen (Warnung ab 14 Tagen vorher) und Hinweis auf 4 oder mehr Fahrtage in Folge. Den Tagesplan mit Fahrzeit, Regenplan und Fahrzeit-Warnung gab es schon.

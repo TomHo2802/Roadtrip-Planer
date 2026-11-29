@@ -12,6 +12,10 @@
       const m = t.match(/(\d+)\s*min/i); if (m) { total += Number(m[1]); found = true; }
       return found ? Math.round(total) : null;
     };
+    /* v140: Aktions-Zusatzfelder (Dauer, Priorität, Reservierung) */
+    const rtActDone = (a) => { const b = String((a && a.booked) || '').trim(); return !!b && !/^(nein|offen|noch nicht|-|–|—)$/i.test(b); };
+    const rtActTags = (a) => { const o = []; if (a.prio === 'must') o.push('★ Muss'); else if (a.prio === 'can') o.push('Kann'); if (String(a.duration || '').trim()) o.push(`Dauer ${String(a.duration).trim()}`); if (/^\d{4}-\d{2}-\d{2}$/.test(a.resBy || '')) o.push(`Reservierung bis ${a.resBy.slice(8, 10)}.${a.resBy.slice(5, 7)}.${rtActDone(a) ? ' ✓' : ' (offen)'}`); return o; };
+    const rtDayLoadNote = (tl, acts) => { const am = acts.reduce((a, x) => a + (parseDurMin(x.duration) || 0), 0); if (!am) return null; const dm = tl ? Math.max(0, tl.arrival - tl.events[0].at) : 0; const tot = am + dm; const can = acts.filter((x) => x.prio === 'can').length; return <div data-day-load className={`text-xs rounded-lg border p-2 ${tot > 660 ? 'border-amber-500 bg-amber-50 text-amber-950 font-semibold' : 'border-slate-200 bg-slate-50 text-slate-700'}`}>Geplant: {dm ? `Fahrt und Stopps ${fmtDurMin(dm)} + ` : ''}Aktionen {fmtDurMin(am)} = {fmtDurMin(tot)}{tot > 660 ? `. Der Tag ist sehr voll${can ? `, ${can === 1 ? 'eine Aktion mit „Kann“ lässt sich' : `${can} Aktionen mit „Kann“ lassen sich`} streichen` : ', Aktionen mit Priorität „Kann“ markieren hilft beim Kürzen'}.` : ''}</div>; };
     const parseCheckIn = (str) => {
       if (!str) return null; const t = String(str);
       const nums = [...t.matchAll(/(\d{1,2})(?::(\d{2}))?/g)].map((x) => Number(x[1]) * 60 + Number(x[2] || 0));
@@ -236,12 +240,13 @@
           {acts.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-xs font-bold text-slate-700">{day.kind === 'travel' ? 'Danach vor Ort' : 'Aktionen für diesen Tag'}</div>
+              {rtDayLoadNote(tl, acts)}
               {wide && <RtDayMap pts={actPts} cls="acts" label="Aktionen vor Ort, Reihenfolge in der Liste" />}
               {dndActs.order.map((oi, ai) => { const a = acts[oi]; return (
                 <div key={a.id} ref={dndActs.setRef(oi)} onPointerDown={(e) => dndActs.onPointerDown(oi, e)} onContextMenu={(e) => { if (dndActs.dragging != null) e.preventDefault(); }} className={`rounded-lg border border-amber-200 bg-amber-50 p-2 flex flex-wrap items-start justify-between gap-2${dndActs.can ? ' rt-sortable' : ''}${dndActs.can && dndActs.dragging === oi ? ' rt-dragging' : ''}`}>
                   {dndActs.can && <span className="rt-grip" data-rt-grip aria-hidden="true" title="Gedrückt halten und ziehen zum Sortieren" />}
                   <div className="rt3-actnum" aria-hidden="true">{ai + 1}</div>
-                  <div className="min-w-0 flex-1"><div className="text-sm font-bold text-slate-900 break-words">{a.name}</div><div className="text-[11px] text-slate-600">{[a.category, a.time, a.booked].filter(Boolean).join(' · ')}{a.priceEur ? ` · ${formatEur(a.priceEur)}` : ''}</div></div>
+                  <div className="min-w-0 flex-1"><div className="text-sm font-bold text-slate-900 break-words">{a.name}</div><div className="text-[11px] text-slate-600">{[a.category, a.time, a.booked, ...rtActTags(a)].filter(Boolean).join(' · ')}{a.priceEur ? ` · ${formatEur(a.priceEur)}` : ''}</div></div>
                   <div className="flex items-center gap-1.5">
                     {parseGps(a.gps) && <NavLink gps={a.gps} address={a.address} name={a.name} />}
                   </div>
@@ -296,7 +301,8 @@
                       </>)}
                       {acts.length > 0 && (<>
                         <div className="rt4-h">Vor Ort, {acts.length} {acts.length === 1 ? 'Aktion' : 'Aktionen'}</div>
-                        <div className="rt4-chips">{acts.map((a, i) => <span key={a.id || i}>{a.name || 'Aktion'}</span>)}</div>
+                        {rtDayLoadNote(tl, acts)}
+                        <div className="rt4-chips">{acts.map((a, i) => <span key={a.id || i}>{a.name || 'Aktion'}{rtActTags(a).length ? ` · ${rtActTags(a).join(' · ')}` : ''}</span>)}</div>
                       </>)}
                       {!tl && acts.length === 0 && <p className="rt4-empty">Für diesen Tag ist noch nichts eingetragen.</p>}
                       <button type="button" data-readonly-allow className="v18-btn sm rt4-more" onClick={() => setFull({ ...full, [d.iso]: !full[d.iso] })}>{full[d.iso] ? 'Details ausblenden' : IS_READ_ONLY_COPY ? 'Details anzeigen' : 'Details und Bearbeiten'}</button>

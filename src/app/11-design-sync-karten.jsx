@@ -817,6 +817,12 @@
         if (ok && pu && rtDayDiff(pu, s0) > 0) L.push({ k: `car-p${i}`, warn: 1, t: `${nm}: Übernahme erst am ${fmt(pu)}, die Reise beginnt am ${fmt(s0)}.`, go: 'basics' });
         if (ok && dr && rtDayDiff(dr, e0) < 0) L.push({ k: `car-d${i}`, warn: 1, t: `${nm}: Rückgabe schon am ${fmt(dr)}, die Reise endet am ${fmt(e0)}.`, go: 'basics' });
       });
+      try { /* v140: offene Reservierungen und Ruhetage */
+        const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        ((trip && trip.stages) || []).forEach((s) => (s.localAttractions || []).forEach((a) => { if (/^\d{4}-\d{2}-\d{2}$/.test(a.resBy || '') && !rtActDone(a)) { const d = rtDayDiff(a.resBy, today); L.push({ k: `res-${a.id}`, warn: d <= 14 ? 1 : 0, t: d < 0 ? `Reservierung für „${a.name}“ war bis ${fmt(a.resBy)} nötig und ist noch offen.` : `Reservierung für „${a.name}“ bis ${fmt(a.resBy)} noch offen (in ${d} ${d === 1 ? 'Tag' : 'Tagen'}).`, go: { stage: s.id, step: 'do' } }); } }));
+        let run = 0, best = 0, bestEnd = -1; ((trip && trip.stages) || []).forEach((s, i, A) => { const drive = String(s.fromCity || '').trim().toLowerCase() !== String(s.toCity || '').trim().toLowerCase() && Math.max(0, parseInt(s.nights, 10) || 0) <= 1; run = drive ? run + 1 : 0; if (run > best) { best = run; bestEnd = i; } });
+        if (best >= 4) L.push({ k: 'rest', t: `Etappe ${bestEnd - best + 2} bis ${bestEnd + 1}: ${best} Fahrtage hintereinander mit höchstens einer Nacht. Ein Ruhetag dazwischen würde die Reise entspannen.`, go: null });
+      } catch (e) {}
       try { if (out.length && !rtTdRaw(trip, 'out').length) L.push({ k: 'td-out', t: 'Für den Hinflug gibt es noch keinen Anreise-Ablauf (Parkhaus, Check-in, Mietwagen …).', go: 'travel-out' }); if (back.length && !rtTdRaw(trip, 'back').length) L.push({ k: 'td-back', t: 'Für den Rückflug gibt es noch keinen Rückreise-Ablauf.', go: 'travel-back' }); } catch (e) {}
       try {
         const st = (trip && trip.stages) || [], s1 = st.find((x) => rtStageGps(x)), dest = s1 ? rtStageGps(s1) : null; const hs = rtTdRaw(trip, 'out').find((x) => x.type === 'home' && parseGps(String(x.gps || ''))); const sl = String(meta.startLocation || '').trim();
@@ -847,7 +853,7 @@
         { k: 'car', ok: S.cars > 0, t: S.cars > 0 ? 'Mietwagen eingetragen' : 'Kein Mietwagen eingetragen', fix: () => goTab('basics'), opt: true },
       ];
       const pct = Math.round(100 * (S.hOk + S.rOk) / Math.max(1, S.hN + S.rN));
-      const C = rtPlanChecks(trip); const goC = (g) => { if (g === 'basics') goTab('basics'); else if (g) window.dispatchEvent(new CustomEvent('rt-stage-open', { detail: { stageId: g } })); };
+      const C = rtPlanChecks(trip); const goC = (g) => { if (g === 'basics') goTab('basics'); else if (g && g.stage) jump(g.stage, g.step); else if (g) window.dispatchEvent(new CustomEvent('rt-stage-open', { detail: { stageId: g } })); };
       return (
         <section data-plan-status className="no-print rounded-2xl border border-[#BCCDE6] bg-[#F5F8FC] p-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
