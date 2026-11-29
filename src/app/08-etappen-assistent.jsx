@@ -498,10 +498,10 @@
       if (/park|strand|beach|insel|island|bucht|bay|lake|see |wasserfall|waterfall|mountain|berg|canyon|aussicht|viewpoint|cave|höhle|nature|natur|reserve|sumpf|swamp|everglades|key |riff|reef|spring|quelle|forest|wald|river|fluss/.test(d)) return 'natur';
       if (/city|stadt|großstadt|hauptstadt|municipality|gemeinde/.test(d)) return 'stadt';
       return 'sehensw'; };
-    async function sfwRun(A, B, setP, cancelled) {
+    async function sfwRun(A, B, setP, cancelled, via) {
       const chk = () => { if (cancelled()) throw new Error('__cancel'); };
       setP(6, 'Route wird geladen …');
-      const rj = await fetchJsonT(`https://router.project-osrm.org/route/v1/driving/${A[1]},${A[0]};${B[1]},${B[0]}?overview=simplified&geometries=geojson`, 20000);
+      const rj = await fetchJsonT(`https://router.project-osrm.org/route/v1/driving/${[A, ...(via || []), B].map((g) => `${g[1]},${g[0]}`).join(';')}?overview=simplified&geometries=geojson`, 20000);
       const r0 = rj.routes && rj.routes[0]; if (!r0) throw new Error('Keine Route gefunden');
       const line = r0.geometry.coordinates.map(([x, y]) => [y, x]); const totalKm = r0.distance / 1000, totalMin = r0.duration / 60; chk();
       // Strecke in Abschnitte teilen, je Abschnitt eine Wikidata-Abfrage im Rechteck
@@ -627,10 +627,11 @@
           let A = parseGps(prev && prev.hotel && prev.hotel.gps); if (!A) { const nm = (prev && prev.toCity) || stage.fromCity; if (nm) A = await sfGeocode(nm); }
           let B = parseGps(stage.hotel && stage.hotel.gps); if (!B && stage.toCity) B = await sfGeocode(stage.toCity);
           if (!A || !B) throw new Error('Start oder Ziel nicht gefunden. Bitte Ortsnamen prüfen oder GPS beim Hotel eintragen.');
-          const key = `w2|${A.map((x) => x.toFixed(3))}|${B.map((x) => x.toFixed(3))}`;
+          const via = (((stage.routeToHotel || {}).stopsOnWay) || []).map((a) => parseGps(a.gps || '')).filter(Boolean);
+          const key = `w2|${A.map((x) => x.toFixed(3))}|${B.map((x) => x.toFixed(3))}` + (via.length ? '|v' + via.map((g) => g.map((x) => x.toFixed(3)).join(',')).join(';') : '');
           const cached = force === true ? null : sfwGet(key);
           if (cached) { setP(100, 'Aus dem Zwischenspeicher geladen'); cached.A = A; cached.B = B; setRes(cached); setSelId(cached.items[0] ? cached.items[0].id : null); setPr({ pct: 100, label: 'Fertig (aus Zwischenspeicher)', busy: false }); return; }
-          const r = await sfwRun(A, B, setP, () => cancelRef.current);
+          const r = await sfwRun(A, B, setP, () => cancelRef.current, via);
           r.A = A; r.B = B; if (r.items.length && !r.failed) sfwPut(key, r); setRes(r); setSelId(r.items[0] ? r.items[0].id : null); setPr({ pct: 100, label: 'Fertig', busy: false });
         } catch (e) { if (e.message === '__cancel') setPr({ pct: 0, label: 'Abgebrochen', busy: false }); else { setErr(/nicht gefunden|Keine Route/.test(e.message) ? e.message : `Suche fehlgeschlagen (${String(e.message).slice(0, 200)}). Internet nötig.`); setPr({ pct: 0, label: '', busy: false }); } }
       };
@@ -664,7 +665,7 @@
               {shown.length === 0 && <div className="text-sm rounded-lg bg-slate-50 border border-slate-200 p-3">Nichts passt zu den Filtern. Erhöhe den Umweg oder nimm einen Filter heraus.</div>}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
                 <div className="order-2 lg:order-1 min-w-0"><ul className="space-y-2 p-0 m-0 lg:max-h-[480px] lg:overflow-y-auto lg:pr-1">{vis.map((c) => <SfwCard key={c.id} c={c} selected={c.id === selId} onSelect={() => setSelId(c.id)} onPick={async (x) => { let t = null; try { t = await sfwLongText(x); } catch (e) {} onAddStop(stage.id, x, t); }} />)}</ul>{shown.length > vis.length && <button type="button" data-readonly-allow data-sfw-morebtn onClick={() => setLim(lim + 10)} className="mt-2 v18-btn w-full">Mehr anzeigen ({shown.length - vis.length} weitere)</button>}<div className="mt-2 text-[11px] text-slate-400">Fotos: Wikimedia Commons / Wikipedia · Karte: © OpenStreetMap</div></div>
-                <div className="order-1 lg:order-2 min-w-0 lg:sticky lg:top-4"><SfwMap key={`${res.A}|${res.B}`} A={res.A} B={res.B} line={res.line} items={vis} selId={selId} onSelect={asMapSelect(setSelId)} /></div>
+                <div className="order-1 lg:order-2 min-w-0 lg:sticky lg:top-4"><SfwMap key={`${res.A}|${res.B}|${(res.line || []).length}`} A={res.A} B={res.B} line={res.line} items={vis} selId={selId} onSelect={asMapSelect(setSelId)} /></div>
               </div>
             </div>
           )}

@@ -635,3 +635,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v144
 - Neue Formulare (Schritt, Aktion, Hotel): Uhrzeiten als Auswahlliste im 30-Minuten-Takt, Storno- und Reservierungsfrist als Kalender (spätestens bis Reiseende). Alte Fenster hatten das schon.
+
+## v145
+- „Ziele auf dem Weg“ nutzt jetzt die geänderte Route der Gesamtkarte (Stopps mit GPS als Zwischenpunkte). Alte Zwischenspeicher-Treffer ohne diese Punkte werden nicht mehr verwendet.
