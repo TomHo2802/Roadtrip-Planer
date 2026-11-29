@@ -616,3 +616,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v138
 - Paket 2: Flug- und Mietwagen-Schritte der Anreise/Rückreise (mit Verknüpfungs-Markierung) übernehmen Zeit und Ort live aus „Buchen“, bis man sie von Hand ändert (dann „Wieder verknüpfen“). Neue Standardschritte: Online-Check-in, Gepäckabgabe und Sicherheitskontrolle, Fahrzeugcheck mit Fotos (Anreise), Tanken vor der Rückgabe und Gepäckabgabe (Rückreise); Knopf „Standardschritte ergänzen“ für bestehende Abläufe. Knopf „Uhrzeiten vorschlagen“ füllt nur leere Zeiten (150 min vor Abflug am Flughafen, Fahrzeit aus Luftlinie, 60 min nach Landung zum Mietwagen). Fehlende GPS-Punkte werden online automatisch aus Ort/Adresse ermittelt und mit „bitte prüfen“ markiert. Bestehende Schritte (ohne Markierung) bleiben unverändert.
+
+## v139
+- Paket 3: Planungsstand zeigt „Hinweise zur Stimmigkeit“: Hin-/Rückflug und Mietwagen gegen Reisezeitraum geprüft, fehlender Anreise-/Rückreise-Ablauf bei Flügen, geschätzte Zeitverschiebung (Längengrad, ohne Sommerzeit) mit Jetlag-Hinweis. Die Meldung in der Kopfzeile nennt die Zahl der Warnungen. Fahrzeit-Warnung ab X Std./Tag und Reisetage-Überblick gab es schon (Reisetage im Überblick).

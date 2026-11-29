@@ -804,6 +804,27 @@
       const short = !st.length ? '' : hOk < hN ? `${hOk} von ${hN} Etappen mit Hotel` : rOk < rN ? `${rOk} von ${rN} Strecken ermittelt` : (!datesOk || !nightsOk) ? 'Zeitraum prüfen' : aOk < aN ? `${aOk} von ${aN} Etappen mit Aktivitäten` : 'Alles Wichtige ist eingetragen';
       return { rows, hN, hOk, rN, rOk, aN, aOk, datesOk, days, sum, nightsOk, open, short, flights: ((trip && trip.flights) || []).length, cars: ((trip && trip.rentalCars) || []).length };
     };
+    /* ===== v139: Stimmigkeits-Hinweise (Flug, Mietwagen, Anreise-Ablauf, Zeitverschiebung) ===== */
+    const rtDayDiff = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5);
+    const rtPlanChecks = (trip) => {
+      const L = [], meta = (trip && trip.meta) || {}, s0 = meta.startDate, e0 = meta.endDate, ok = wzOk(s0) && wzOk(e0), fmt = (iso) => `${+iso.slice(8, 10)}. ${RT_MO[+iso.slice(5, 7) - 1]}`;
+      const fl = ((trip && trip.flights) || []).filter(rtFlightFilled), isOut = (f) => /^hin/i.test(f.direction || ''), isBack = (f) => /^r(ü|ue)ck/i.test(f.direction || '');
+      const out = fl.filter(isOut).map((f) => rtDeIso(f.departureDate)).filter(Boolean).sort(), back = fl.filter(isBack).map((f) => rtDeIso(f.departureDate)).filter(Boolean).sort();
+      if (ok && out.length) { const d = rtDayDiff(out[0], s0); if (d > 0) L.push({ k: 'fl-out', warn: 1, t: `Der Hinflug geht erst am ${fmt(out[0])}, die Reise beginnt aber schon am ${fmt(s0)}.`, go: 'basics' }); else if (d < -1) L.push({ k: 'fl-out', warn: 1, t: `Der Hinflug geht am ${fmt(out[0])}, ${-d} Tage vor dem Reisebeginn (${fmt(s0)}).`, go: 'basics' }); }
+      if (ok && back.length) { const last = back[back.length - 1], d = rtDayDiff(last, e0); if (d < 0) L.push({ k: 'fl-back', warn: 1, t: `Der Rückflug geht am ${fmt(last)}, schon vor dem Reiseende (${fmt(e0)}).`, go: 'basics' }); else if (d > 1) L.push({ k: 'fl-back', warn: 1, t: `Der Rückflug geht am ${fmt(last)}, ${d} Tage nach dem Reiseende (${fmt(e0)}).`, go: 'basics' }); }
+      ((trip && trip.rentalCars) || []).filter(rtCarFilled).forEach((c, i) => {
+        const pu = rtDeIso(c.pickupDate), dr = rtDeIso(c.dropoffDate), nm = c.provider || `Mietwagen ${i + 1}`;
+        if (ok && pu && rtDayDiff(pu, s0) > 0) L.push({ k: `car-p${i}`, warn: 1, t: `${nm}: Übernahme erst am ${fmt(pu)}, die Reise beginnt am ${fmt(s0)}.`, go: 'basics' });
+        if (ok && dr && rtDayDiff(dr, e0) < 0) L.push({ k: `car-d${i}`, warn: 1, t: `${nm}: Rückgabe schon am ${fmt(dr)}, die Reise endet am ${fmt(e0)}.`, go: 'basics' });
+      });
+      try { if (out.length && !rtTdRaw(trip, 'out').length) L.push({ k: 'td-out', t: 'Für den Hinflug gibt es noch keinen Anreise-Ablauf (Parkhaus, Check-in, Mietwagen …).', go: 'travel-out' }); if (back.length && !rtTdRaw(trip, 'back').length) L.push({ k: 'td-back', t: 'Für den Rückflug gibt es noch keinen Rückreise-Ablauf.', go: 'travel-back' }); } catch (e) {}
+      try {
+        const st = (trip && trip.stages) || [], s1 = st.find((x) => rtStageGps(x)), dest = s1 ? rtStageGps(s1) : null; const hs = rtTdRaw(trip, 'out').find((x) => x.type === 'home' && parseGps(String(x.gps || ''))); const sl = String(meta.startLocation || '').trim();
+        const fc = String(((st[0] || {}).fromCity) || '').trim(); const home = hs ? parseGps(String(hs.gps)) : ((sl && (rtPickGet(sl) || (window.__rtTripGeo || {})[rtNormName(sl)])) || (fc && (rtPickGet(fc) || (window.__rtTripGeo || {})[rtNormName(fc)])) || null);
+        if (home && dest) { const df = Math.round(dest[1] / 15) - Math.round(home[1] / 15); if (Math.abs(df) >= 3) L.push({ k: 'tz', t: `Zeitverschiebung ca. ${Math.abs(df)} Std. (am Ziel ist es ${df < 0 ? 'früher' : 'später'}). Am Ankunftstag besser wenig planen. Flug- und Hotelzeiten gelten in Ortszeit, die Angabe ist eine Schätzung ohne Sommerzeit.`, go: null }); }
+      } catch (e) {}
+      return L;
+    };
     function RtPlanStatus({ trip, goTab }) {
       const S = rtPlanStats(trip), meta = trip.meta || {}, n = S.rows.length;
       const jump = (id, step) => window.dispatchEvent(new CustomEvent('rt-stage-open', { detail: { stageId: id, step } }));
@@ -826,6 +847,7 @@
         { k: 'car', ok: S.cars > 0, t: S.cars > 0 ? 'Mietwagen eingetragen' : 'Kein Mietwagen eingetragen', fix: () => goTab('basics'), opt: true },
       ];
       const pct = Math.round(100 * (S.hOk + S.rOk) / Math.max(1, S.hN + S.rN));
+      const C = rtPlanChecks(trip); const goC = (g) => { if (g === 'basics') goTab('basics'); else if (g) window.dispatchEvent(new CustomEvent('rt-stage-open', { detail: { stageId: g } })); };
       return (
         <section data-plan-status className="no-print rounded-2xl border border-[#BCCDE6] bg-[#F5F8FC] p-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -839,6 +861,8 @@
           <ul className="flex flex-wrap gap-2" data-status-general>
             {gen.map((g) => <li key={g.k}><button type="button" data-readonly-allow data-status-gen={g.k} data-state={g.ok ? 'ok' : g.opt ? 'hint' : 'todo'} onClick={g.fix} className={`min-h-[36px] px-3 rounded-full border text-xs ${g.ok ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : g.opt ? 'border-slate-300 bg-white text-slate-700' : 'border-amber-500 bg-amber-50 text-amber-950 font-semibold'}`}>{g.ok ? 'Erledigt: ' : g.opt ? 'Offen (falls nötig): ' : 'Fehlt: '}{g.t}</button></li>)}
           </ul>
+          {C.length > 0 && <div data-status-checks className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5"><h3 className="text-sm font-bold text-slate-900">Hinweise zur Stimmigkeit</h3>
+            <ul className="space-y-1.5">{C.map((c) => <li key={c.k}><button type="button" data-readonly-allow data-status-check={c.k} data-level={c.warn ? 'warn' : 'info'} disabled={!c.go} onClick={() => goC(c.go)} className={`w-full text-left min-h-[36px] px-3 py-1.5 rounded-xl border text-sm ${c.warn ? 'border-amber-500 bg-amber-50 text-amber-950 font-semibold' : 'border-slate-200 bg-slate-50 text-slate-800'}`}>{c.warn ? '⚠ ' : 'ℹ '}{c.t}</button></li>)}</ul></div>}
           <details data-status-list open={S.rows.some((r) => r.open > 0)}>
             <summary className="cursor-pointer text-sm font-semibold text-slate-900 min-h-[36px] flex items-center">{S.rows.some((r) => r.open > 0) ? `Etappen im Einzelnen: bei ${S.rows.filter((r) => r.open > 0).length} fehlt noch etwas` : 'Etappen im Einzelnen: Hotels und Strecken sind vollständig'}</summary>
             <ol className="mt-2 space-y-1.5">
