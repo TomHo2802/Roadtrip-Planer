@@ -2927,7 +2927,6 @@ Quelle: ${lt.url}` : '') }] } });
               <div className="space-y-6">
                 <RtGroupHead title="Reise" sub="Reisen wechseln, laden und als Vorlage speichern." />
                 <a href="assistent.html" data-open-assistant-opt data-readonly-allow className="block rounded-xl border border-slate-300 bg-white p-3 text-sm font-semibold text-[#1F4E8C] no-underline">Routen-Vorschlag: neue Reise aus Start, Ziel und Fixpunkten aufbauen</a>
-                <RtUiSwitch />
                 <TripsCard trip={tripData} />
                 <TemplateBar trip={tripData} onSave={saveTripData} />
                 <RtGroupHead title="Unterwegs ohne Netz" sub="Karten vorab laden und Termine in den Kalender übernehmen." />

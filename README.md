@@ -607,3 +607,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v135
 - Etappenkarte: Die Linien zwischen den Hotels, über die Stopps unterwegs und bei An-/Rückreise (Landung → Mietwagen → Hotel) folgen jetzt dem Straßenverlauf (OSRM, gleiche Quelle wie die Streckenberechnung). Die Geometrie wird je Teilstück im Gerät zwischengespeichert (`rt_roadgeo_v1`, max. 40 Teilstücke), daher offline weiter sichtbar. Solange sie fehlt oder ohne Netz, bleibt eine gestrichelte Luftlinie. Die Karte springt beim Nachladen nicht neu.
+
+## v136
+- Klassische Ansicht („Bisherig“) entfernt: Umschalter weg, gespeicherte Einstellung wird beim Start gelöscht, es gibt nur noch die aufgeräumte Ansicht. Alter Code der klassischen Zweige bleibt vorerst inaktiv im Quelltext.

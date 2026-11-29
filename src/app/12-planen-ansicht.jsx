@@ -1,5 +1,5 @@
 /* ===== v100: aufgeraeumte Ansicht "Planen" (umschaltbar: rt_ui_v1 = new | classic) ===== */
-    const rtUiClassic = () => document.documentElement.getAttribute('data-ui') === 'classic';
+    const rtUiClassic = () => false; /* v136: klassische Ansicht entfernt */
     const rtChipCls = (classic, missing) => rtUiClassic() ? classic : (missing ? 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 border border-amber-500 font-semibold' : 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-300 font-semibold');
     function RtHero({ trip }) {
       const meta = (trip && trip.meta) || {}, title = String(meta.title || 'Roadtrip').replace(/\s*\([^)]*\)\s*$/, '');
@@ -189,18 +189,6 @@
         </div>
       );
     }
-    function RtUiSwitch() {
-      const cur = rtUiClassic() ? 'classic' : 'new';
-      const set = (v) => { if (v === cur) return; try { localStorage.setItem('rt_ui_v1', v); } catch (e) {} location.reload(); };
-      const b = (v, t) => <button type="button" data-readonly-allow data-ui-set={v} aria-pressed={cur === v} onClick={() => set(v)} className={`min-h-[44px] px-4 text-sm font-semibold ${cur === v ? 'bg-[#1F4E8C] text-white' : 'bg-white text-slate-900'}`}>{t}</button>;
-      return (
-        <div data-ui-switch className="rounded-xl border border-slate-300 bg-white p-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm text-slate-900 min-w-[220px] flex-1"><b>Ansicht „Planen“</b><br /><span className="text-slate-700">Aufgeräumt: Etappenliste oben, Planungsstand und Werkzeuge einklappbar, ein Menü je Etappe. Bisherig: alles wie vorher.</span></div>
-          <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden" role="group" aria-label="Ansicht Planen">{b('new', 'Aufgeräumt')}{b('classic', 'Bisherig')}</div>
-        </div>
-      );
-    }
-
     /* ===== v104: Etappenseite neu (A+C), direkt bearbeitbar, Wischen, Rückgängig ===== */
     const rtSpDate = (dr) => {
       const s = String(dr || ''); const a = [...s.matchAll(/(\d{1,2})\.(\d{1,2})\.(\d{4})?/g)]; if (!a.length) return s;
