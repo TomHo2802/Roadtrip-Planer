@@ -638,3 +638,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v145
 - „Ziele auf dem Weg“ nutzt jetzt die geänderte Route der Gesamtkarte (Stopps mit GPS als Zwischenpunkte). Alte Zwischenspeicher-Treffer ohne diese Punkte werden nicht mehr verwendet.
+
+## v146
+- Hotelsuche: Booking-Link sucht nach Hotelname und dem Ort des Hotels (nicht mehr nach dem Etappenziel, wenn das Hotel weit davon liegt). Google-Link öffnet Maps zentriert auf die Koordinaten des Hotels.
