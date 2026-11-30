@@ -641,3 +641,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v146
 - Hotelsuche: Booking-Link sucht nach Hotelname und dem Ort des Hotels (nicht mehr nach dem Etappenziel, wenn das Hotel weit davon liegt). Google-Link öffnet Maps zentriert auf die Koordinaten des Hotels.
+
+## v147
+- Booking-Link: Suche nur nach Hotelname (und Ort aus der Hotel-Adresse), dazu die Koordinaten des Hotels, damit Booking nicht auf einen gleichnamigen Ort ausweicht. Etappenort wird nicht mehr angehängt.

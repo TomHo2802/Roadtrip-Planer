@@ -779,8 +779,8 @@
       const [notes, setNotes] = useState(asNotesGet); const cancelRef = useRef(false);
       const nk = (c) => `${stage.id}|${c.id}`; const getN = (c) => notes[nk(c)] || {}; const setN = (c, patch) => setNotes((o) => { const n = { ...o, [nk(c)]: { ...(o[nk(c)] || {}), ...patch } }; asNotesPut(n); return n; });
       const city = stage.toCity || ''; const dates = asDates(stage); const guests = Math.max(1, (trip.participants || []).length || 2);
-      const linksOf = (c) => { const ac = String(c.addr || '').split(',').pop().replace(/^\s*\d+\s*/, '').trim(); const where = ac || (c.dist != null && c.dist <= 15 ? city : ''); const q = where && !String(c.name).toLowerCase().includes(where.toLowerCase()) ? c.name + ', ' + where : c.name;
-        return { booking: `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}${dates ? `&checkin=${dates.ci}&checkout=${dates.co}` : ''}&group_adults=${guests}&no_rooms=1&lang=de`, google: isFinite(c.lat) && isFinite(c.lon) ? `https://www.google.com/maps/search/${encodeURIComponent(c.name)}/@${c.lat},${c.lon},17z` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` }; };
+      const linksOf = (c) => { const ac = String(c.addr || '').split(',').pop().replace(/^\s*\d+\s*/, '').trim(); const where = ac; const q = where && !String(c.name).toLowerCase().includes(where.toLowerCase()) ? c.name + ', ' + where : c.name;
+        return { booking: `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}${dates ? `&checkin=${dates.ci}&checkout=${dates.co}` : ''}&group_adults=${guests}&no_rooms=1&lang=de${isFinite(c.lat) && isFinite(c.lon) ? `&dest_type=latlong&latitude=${c.lat}&longitude=${c.lon}` : ''}`, google: isFinite(c.lat) && isFinite(c.lon) ? `https://www.google.com/maps/search/${encodeURIComponent(c.name)}/@${c.lat},${c.lon},17z` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` }; };
       const run = async (force) => {
         cancelRef.current = false; setErr(''); setRes(null); setPr({ pct: 1, label: 'Start …', busy: true }); const setP = (pct, label) => setPr({ pct, label, busy: true });
         try {
