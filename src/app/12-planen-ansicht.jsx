@@ -213,13 +213,7 @@
     // kleines Formularfeld (ungesteuert, wird beim Speichern ausgelesen)
     function SpF({ label, name, value, type, place, ph, rows, wide, opts, suffix }) {
       const id = useRef('spf-' + Math.random().toString(36).slice(2)).current;
-      if (type === 'time') {
-        const raw = String(value || '').trim(); const t = rtTimesIn(raw)[0] || '';
-        const simple = raw === '' || (RT_T30.includes(t) && /^\d{1,2}(:\d{2})?\s*(Uhr)?$/.test(raw));
-        const cur = raw === '' ? '' : (simple ? t + (suffix || '') : raw);
-        return (<label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span>
-          <select id={id} name={name} data-time30 defaultValue={cur}><option value="">— Uhrzeit —</option>{!simple && <option value={raw}>{raw} (bisher)</option>}{RT_T30.map((x) => <option key={x} value={x + (suffix || '')}>{x}</option>)}</select></label>);
-      }
+      if (type === 'time') return (<label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span><RtTimeIn name={name} value={value} suffix={suffix} /></label>);
       if (type === 'date') {
         const iso = rtDeIso(value); const out = iso && RT_RANGE.endDate && iso > RT_RANGE.endDate;
         return (<label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span>

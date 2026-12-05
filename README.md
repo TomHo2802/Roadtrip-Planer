@@ -644,3 +644,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v147
 - Booking-Link: Suche nur nach Hotelname (und Ort aus der Hotel-Adresse), dazu die Koordinaten des Hotels, damit Booking nicht auf einen gleichnamigen Ort ausweicht. Etappenort wird nicht mehr angehängt.
+
+## v148
+- Uhrzeiten minutengenau: Zeitfelder (Schritt, Aktion, Hotel Check-in/Check-out, Aktivität) sind jetzt echte Zeitfelder mit Vorschlägen im 30-Minuten-Takt statt reiner Auswahllisten. Alte Textangaben bleiben erhalten, bis eine Zeit gewählt wird.

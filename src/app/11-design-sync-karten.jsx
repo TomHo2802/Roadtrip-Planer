@@ -91,18 +91,23 @@
     const RT_T30 = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
     const rtTimesIn = (v) => [...String(v || '').matchAll(/(\d{1,2})(?::(\d{2}))?/g)].map((m) => `${String(Number(m[1])).padStart(2, '0')}:${m[2] || '00'}`).filter((t) => Number(t.slice(0, 2)) < 24 && Number(t.slice(3)) < 60);
     const RT_SEL_CLS = 'w-full min-w-0 px-2 py-1.5 rounded-lg border border-slate-300 bg-white tabular-nums';
-    function RtTimeSel({ value, onChange, suffix, className, empty }) {
-      const raw = String(value || ''); const t = rtTimesIn(raw)[0] || '';
-      const clean = raw.trim() === '' ? '' : (RT_T30.includes(t) && /^\s*\d{1,2}(:\d{2})?\s*(Uhr)?\s*$/.test(raw) ? t : null);
-      const out = (v) => (v ? v + (suffix || '') : '');
+    /* v148: Uhrzeit minutengenau (Zeitfeld mit Vorschlägen im 30-Minuten-Takt) */
+    const rtTimeExact = (raw) => { const m = /^\s*(\d{1,2})(?::(\d{2}))?\s*(Uhr)?\s*$/.exec(String(raw || '')); if (!m) return null; const h = Number(m[1]), mi = Number(m[2] || 0); return h < 24 && mi < 60 ? `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}` : null; };
+    function RtTimeIn({ value, onChange, suffix, className, name }) {
+      const raw = String(value == null ? '' : value).trim(); const ex = rtTimeExact(raw); const legacy = raw && ex == null ? raw : '';
+      const [cur, setCur] = useState(raw === '' ? '' : (ex != null ? ex : null));
+      useEffect(() => { setCur(raw === '' ? '' : (ex != null ? ex : null)); }, [raw]);
+      const out = cur === null ? raw : (cur ? cur + (suffix || '') : '');
       return (
-        <select data-time30 value={clean === null ? raw : clean} onChange={(e) => onChange(out(e.target.value))} className={className || RT_SEL_CLS}>
-          <option value="">{empty || '— Uhrzeit —'}</option>
-          {clean === null && <option value={raw}>{raw} (bisher)</option>}
-          {RT_T30.map((x) => <option key={x} value={x}>{x}</option>)}
-        </select>
+        <span data-time-in className="block">
+          <datalist id="rt-t30dl">{RT_T30.map((x) => <option key={x} value={x} />)}</datalist>
+          <input type="time" list="rt-t30dl" step="60" data-time30 aria-label="Uhrzeit" value={cur === null ? '' : cur} onChange={(e) => { setCur(e.target.value); if (onChange) onChange(e.target.value ? e.target.value + (suffix || '') : ''); }} className={className || RT_SEL_CLS} />
+          {name && <input type="hidden" name={name} value={out} />}
+          {legacy && cur === null && <span className="block mt-0.5 text-[11px] text-slate-500">Bisher: {legacy}. Eine Uhrzeit wählen ersetzt den Eintrag.</span>}
+        </span>
       );
     }
+    function RtTimeSel({ value, onChange, suffix, className }) { return <RtTimeIn value={value} onChange={onChange} suffix={suffix} className={className} />; }
     function RtCheckIn({ value, onChange }) {
       const ts = rtTimesIn(value); const from = ts[0] || '', to = ts[1] || '';
       const set = (f, t) => onChange(f ? (t ? `${f} - ${t} Uhr` : `${f} Uhr`) : '');
