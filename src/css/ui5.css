@@ -58,8 +58,6 @@ html[data-dark="1"]:not([data-ui="classic"]) .v18-hero:not(#rt-x){background:#16
 @media (min-width:1024px){
   html:not([data-ui="classic"]) main.v18-main:not(#rt-x):not(#rt-y){max-width:none!important;padding-left:40px!important;padding-right:40px!important}
 }
-@media (min-width:1700px){
-}
 @media (min-width:1280px){
   html:not([data-ui="classic"]) .rt2-mapbox .rt2-map:not(#rt-x){height:calc(100vh - 130px);min-height:560px}
 }

@@ -1,6 +1,4 @@
-/* v105: Buchen, Belege, Karten offline */
-html[data-ui="classic"] .sp3{--u-bg:#F2F3F7;--u-card:#FFFFFF;--u-ink:#111827;--u-mute:#5B6170;--u-line:#ECEDF2;--u-acc:#1F4E8C;--u-acc-ink:#FFFFFF;--u-acc-soft:#E8EEF7;--u-acc-deep:#173B6B;--u-miss:#8A4200;--u-miss-soft:#FFE9CC;--u-seg:#E3E5EC;--u-ok:#0F6B3E;--u-ok-soft:#DDF3E6;--u-del:#B42318}
-html[data-ui="classic"][data-dark="1"] .sp3{--u-bg:#0E1420;--u-card:#161E2D;--u-ink:#EEF1F6;--u-mute:#9AA4B5;--u-line:#222B3B;--u-acc:#FFC93C;--u-acc-ink:#1A1404;--u-acc-soft:#2A3446;--u-acc-deep:#FFDC7A;--u-miss:#FFC93C;--u-miss-soft:#3A2E0C;--u-seg:#222C3F;--u-ok:#7BE3A6;--u-ok-soft:#173326;--u-del:#FF8A80}
+
 .sp3[data-book-list],.sp3[data-receipts],.sp3[data-offline-maps]{max-width:none}
 .sp3-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .sp3-tile{background:var(--u-card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:1px}

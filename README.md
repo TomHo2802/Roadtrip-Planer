@@ -665,3 +665,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v154
 - Aufräumen Schritt 3: Tagesplan und Reisetage-Übersicht zeigen Datum statt „Tag 1“ (Tageszähler „Tag x von y“ bleibt als Zusatz).
+
+## v155
+- Aufräumen Schritt 4: nie mehr wirksame CSS-Regeln der klassischen Ansicht entfernt (Farbvariablen für Buchen/Belege, ein leerer Medienblock). Die Schutzbedingungen „html:not([data-ui=classic])“ bleiben bewusst stehen, weil ihr Entfernen die Rangfolge der Regeln ändern könnte.
