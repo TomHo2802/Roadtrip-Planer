@@ -653,3 +653,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v150
 - Flüge über die Tagesgrenze: Flug hat ein Landedatum (Button „Landung am Folgetag“, wird bei früherer Ankunftszeit automatisch vorgeschlagen). Beim Hinflug beginnen die Etappen am Landetag. Hinweise: Etappen-Start verschoben, Rückflug landet nach Reiseende, fixierte Etappe verschoben.
+
+## v151
+- Tage einer mehrtägigen Etappe heißen jetzt nach Datum (z. B. „Fr 15. Okt“) statt „Tag 1“.

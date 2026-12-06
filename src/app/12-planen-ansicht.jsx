@@ -63,6 +63,9 @@
     const rtDayN = (a, b) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 864e5);
     const rtOutShift = (trip) => { const fl = ((trip && trip.flights) || []).filter((f) => /^hin/i.test(f.direction || '') && rtDeIso(f.departureDate)); if (!fl.length) return 0; const dep = fl.map((f) => rtDeIso(f.departureDate)).sort()[0], arr = fl.map((f) => rtDeIso(f.arrivalDate) || rtDeIso(f.departureDate)).sort().pop(); const d = rtDayN(dep, arr); return d >= 0 && d <= 3 ? d : 0; };
     const rtSyncShift = (d) => { const sh = rtOutShift(d), cur = parseInt((d.meta || {}).arrivalShift, 10) || 0; if (sh === cur) return d; const meta = { ...(d.meta || {}), arrivalShift: sh }; return { ...d, meta, stages: rtRechain(d.stages || [], meta, ((d.stages || [])[0] || {}).fromCity, []) }; };
+    const rtDayLbl = (trip, stage, d) => { const stg = (trip && trip.stages) || []; const i = stg.findIndex((x) => x.id === stage.id); let a = (rtStageStarts(stg, trip && trip.meta)[i] || {}).a;
+      if (!a) { const dr = String(stage.dateRange || ''), m = /^\s*(\d{1,2})\.(\d{1,2})\./.exec(dr), y = (dr.match(/(\d{4})/) || [])[1]; if (m && y) a = `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+      return a ? rtFmtD(isoAdd(a, d - 1)) : `Tag ${d}`; };
     const rtFmtD = (iso) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return ''; const d = new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)); return `${RT_WD[d.getDay()]} ${+iso.slice(8, 10)}. ${RT_MO[+iso.slice(5, 7) - 1]}`; };
     const rtStageStarts = (stages, meta) => { const s0 = (meta || {}).startDate; if (!/^\d{4}-\d{2}-\d{2}$/.test(s0 || '')) return stages.map(() => null); let cur = isoAdd(s0, Math.max(0, parseInt((meta || {}).arrivalShift, 10) || 0)); return stages.map((s) => { const a = cur; cur = isoAdd(cur, Math.max(0, parseInt(s.nights, 10) || 0)); return { a, d: cur }; }); };
     const rtFixBroken = (stages, meta) => { const st = rtStageStarts(stages, meta); const o = []; stages.forEach((s, i) => { if (s.fixedDate && st[i] && st[i].a !== s.fixedDate) o.push(i); }); return o; };
@@ -622,7 +625,7 @@
         <SpForm title={i == null ? 'Aktion hinzufügen' : 'Aktion bearbeiten'} onSave={(v) => { if (!v.name) return; saveAct(i, v); }} onCancel={() => setEdit(null)} onDelete={i == null ? null : () => delAct(i)}>
           <SpF label="Name" name="name" value={a.name} wide />
           <SpF label="Kategorie" name="category" value={a.category} ph="z. B. Museum, Strand" />
-          {nightsC >= 2 ? <SpF label="Tag" name="day" value={a.day || ''} opts={[['', 'automatisch']].concat(Array.from({ length: nightsC }, (_, k) => [String(k + 1), `Tag ${k + 1}`]))} /> : <input type="hidden" name="day" value="" />}
+          {nightsC >= 2 ? <SpF label="Tag" name="day" value={a.day || ''} opts={[['', 'automatisch']].concat(Array.from({ length: nightsC }, (_, k) => [String(k + 1), rtDayLbl(trip, stage, k + 1)]))} /> : <input type="hidden" name="day" value="" />}
           <SpF label="Uhrzeit" name="time" type="time" value={a.time} />
           <SpF label="Preis €" name="priceEur" value={a.priceEur || ''} type="number" />
           <SpF label="Gebucht" name="booked" value={a.booked} ph="z. B. ja, Vor Ort, Code" />
@@ -757,7 +760,7 @@
           </div>}
 
           {tabNow === 'do' && <div data-sp-tab="do" className="sp3-body">
-            {nightsC >= 2 && <div className="sp3-days" role="group" aria-label="Tag wählen">{[0].concat(Array.from({ length: nightsC }, (_, k) => k + 1)).map((d) => <button key={d} type="button" aria-pressed={day === d} onClick={() => setDay(d)}>{d === 0 ? 'Alle Tage' : `Tag ${d}`}</button>)}</div>}
+            {nightsC >= 2 && <div className="sp3-days" role="group" aria-label="Tag wählen">{[0].concat(Array.from({ length: nightsC }, (_, k) => k + 1)).map((d) => <button key={d} type="button" aria-pressed={day === d} onClick={() => setDay(d)}>{d === 0 ? 'Alle Tage' : rtDayLbl(trip, stage, d)}</button>)}</div>}
             <section aria-label="Aktionen vor Ort" className="sp3-card list">
               {!shownActs.length && edit !== 'act:new' && <p className="sp3-empty">{acts.length ? 'An diesem Tag ist nichts geplant.' : `Noch keine Aktionen in ${stage.toCity || 'diesem Ort'}.`}</p>}
               {shownActs.map(({ a, i, d }) => edit === 'act:' + i ? <div key={a.id || i} className="sp3-in">{actForm(i)}</div> : (
