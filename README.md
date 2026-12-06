@@ -689,3 +689,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v162
 - Etappenseite am Laptop schmal (max. 640 px) mit Karte rechts (Strecke von der vorigen Etappe, Hotel, Stopps, Aktionen dieser Etappe); unter 1100 px ohne Karte.
+
+## v163
+- Etappenkarte je Reiter: Weg = Route mit Stopps; Hotel = Ort bzw. Hotel (näher gezoomt); Vor Ort = Aktionen, ohne Aktionen mit GPS der Ort.
