@@ -662,7 +662,7 @@
                 <h1>{stage.fromCity || 'Start'} <span aria-hidden="true">→</span> {stage.toCity || `Ziel ${idx + 1}`}</h1>
                 <span className="sp3-sub">{rtSpDate(stage.dateRange)}{isRet ? ' · Rückreise' : ` · ${nights} ${nights === 1 ? 'Nacht' : 'Nächte'}`} · Etappe {idx + 1} von {n}</span>
               </div>
-              {edit !== 'basics' && <button type="button" data-sp-basics className="sp3-link v18-edit-only" onClick={() => setEdit('basics')}>Bearbeiten</button>}
+              {edit !== 'basics' && <span className="v18-edit-only"><RtStageMenu label={`Etappe ${idx + 1}`} upOff={idx === 0} downOff={idx === n - 1} onUp={onUp} onDown={onDown} onDelete={onDelete} onBasics={() => setEdit('basics')} /></span>}
             </div>
             {edit === 'basics' && (
               <SpForm title="Grunddaten" onSave={saveBasics} onCancel={() => setEdit(null)}>
@@ -673,7 +673,7 @@
               </SpForm>
             )}
             <div role="tablist" aria-label="Teil der Etappe" className="sp3-seg" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
-              {tabs.map(([k, l, c]) => <button key={k} type="button" role="tab" data-readonly-allow data-stage-tab={k} aria-selected={tabNow === k} onClick={() => setTab(k)}>{l}{c === '!' ? <span className="sp3-dot" aria-label="fehlt noch" /> : c ? <span className="sp3-cnt">{c}</span> : null}</button>)}
+              {tabs.map(([k, l, c]) => <button key={k} type="button" role="tab" data-readonly-allow data-stage-tab={k} data-tabk={k} aria-selected={tabNow === k} onClick={() => setTab(k)}><svg className="sp3-ti" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{k === 'way' ? <path d="M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4" /> : k === 'hotel' ? <path d="M3 19V7M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6M7 12.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" /> : <path d="M5 8h2l1.5-2h7L17 8h2a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" />}</svg>{l}{c === '!' ? <span className="sp3-dot" aria-label="fehlt noch" /> : c ? <span className="sp3-cnt">{c}</span> : null}</button>)}
             </div>
           </header>
 
@@ -687,9 +687,8 @@
                 </SpForm>
               ) : <>
                 <div className="sp3-line">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="sp3-acc"><path d="M4 19c4-2 4-12 8-12s4 10 8 12" /></svg>
                   <span className="sp3-grow"><b className="sp3-big">{[km, du].filter(Boolean).join(' · ') || 'Strecke noch offen'}</b><span className="sp3-mute">{stage.fromCity} → {stage.toCity}{rtRealStops(stage).length ? ` · ${rtRealStops(stage).length} ${rtRealStops(stage).length === 1 ? 'Stopp' : 'Stopps'}` : ' · direkt'}</span></span>
-                  <button type="button" data-sp-edit-route className="sp3-link v18-edit-only" onClick={() => setEdit('route')}>Bearbeiten</button>
+                  <button type="button" data-sp-edit-route className="sp3-ico v18-edit-only" aria-label="Strecke bearbeiten" title="Strecke bearbeiten" onClick={() => setEdit('route')}>✎</button>
                 </div>
                 {rt.routeDescription && <SpMore text={rt.routeDescription} />}
               </>}
@@ -699,16 +698,23 @@
             <section aria-label="Stopps auf dem Weg" className="sp3-card list">
               {!stops.length && edit !== 'stop:new' && <p className="sp3-empty">Noch keine Stopps. Direktfahrt zum {isRet ? 'Ziel' : 'Hotel'}.</p>}
               {dndStops.order.map((i, pos) => { const s = stops[i]; return edit === 'stop:' + i ? <div key={s.id || i} className="sp3-in">{stopForm(i)}</div> : (
-                <SpRow key={s.id || i} dnd={dndStops} i={i} k={'stop:' + i} open={openRow === 'stop:' + i} setOpen={setOpenRow} lead={String(pos + 1)} title={s.name || `Stopp ${i + 1}`} sub={[rtMiText(s.time, rtStageMiles(stage)), s.duration, rtNum(s.costEur) > 0 ? formatEur(s.costEur) : ''].filter(Boolean).join(' · ')}>
-                  {s.notes && <p className="sp3-note">{s.notes}</p>}
-                  {s.address && <p className="sp3-mute">{s.address}</p>}
-                  <div className="sp3-acts">
-                    <SpMaps gps={s.gps} address={s.address} name={s.name} />
-                    <button type="button" className="sp3-btn sm v18-edit-only" data-sp-edit onClick={() => setEdit('stop:' + i)}>Bearbeiten</button>
-                    <button type="button" className="sp3-btn sm del v18-edit-only" data-sp-del-row onClick={() => delStop(i)}>Löschen</button>
+                <div key={s.id || i} ref={dndStops.setRef(i)} data-row-key={'stop:' + i} data-sp-row data-stop-row className={`sp3-row sp3-srow${dndStops.can ? ' rt-sortable' : ''}${dndStops.can && dndStops.dragging === i ? ' rt-dragging' : ''}`}>
+                  <div className="sp3-srow-in" data-dnd-ok onPointerDown={dndStops.can ? (e) => { if (e.target.closest('button,a')) return; dndStops.onPointerDown(i, e); } : undefined} onKeyDown={dndStops.can ? (e) => dndStops.keyMove(i, e) : undefined} onContextMenu={dndStops.can ? (e) => { if (dndStops.dragging != null) e.preventDefault(); } : undefined} tabIndex={dndStops.can ? 0 : undefined}>
+                    {dndStops.can && <span className="rt-grip" data-rt-grip aria-hidden="true" title="Gedrückt halten und ziehen zum Sortieren" />}
+                    <span className="sp3-lead">{pos + 1}</span>
+                    <span className="sp3-grow"><span className="sp3-rt">{s.name || `Stopp ${i + 1}`}</span>{[rtMiText(s.time, rtStageMiles(stage)), s.duration, rtNum(s.costEur) > 0 ? formatEur(s.costEur) : ''].filter(Boolean).length > 0 && <span className="sp3-mute">{[rtMiText(s.time, rtStageMiles(stage)), s.duration, rtNum(s.costEur) > 0 ? formatEur(s.costEur) : ''].filter(Boolean).join(' · ')}</span>}{s.notes && <span className="sp3-mute sp3-clip">{s.notes}</span>}</span>
+                    <SpMaps gps={s.gps} address={s.address} name={s.name} label="Karte" />
+                    <button type="button" className="sp3-ico v18-edit-only" data-sp-edit aria-label="Stopp bearbeiten" title="Bearbeiten" onClick={() => setEdit('stop:' + i)}>✎</button>
+                    <button type="button" className="sp3-ico del v18-edit-only" data-sp-del-row aria-label="Stopp löschen" title="Löschen" onClick={() => delStop(i)}>🗑</button>
                   </div>
-                </SpRow>); })}
-              {edit === 'stop:new' ? <div className="sp3-in">{stopForm(null)}</div> : <div className="sp3-addrow v18-edit-only"><button type="button" data-sp-add-stop className="sp3-btn" onClick={() => setEdit('stop:new')}>+ Stopp</button>{stops.length > 1 && <span className="sp3-mute" style={{ marginLeft: 10 }}>Zum Sortieren einen Stopp gedrückt halten und ziehen.</span>}</div>}
+                </div>); })}
+              {edit === 'stop:new' ? <div className="sp3-in">{stopForm(null)}</div> : <div className="sp3-addrow sp3-chips v18-edit-only"><button type="button" data-sp-add-stop className="sp3-chipb pri" onClick={() => setEdit('stop:new')}>+ Stopp</button><button type="button" data-way-suggest className="sp3-chipb" onClick={() => window.dispatchEvent(new CustomEvent('rt-assist', { detail: { stageId: stage.id, step: 'way' } }))}>Ziele vorschlagen</button><button type="button" data-way-pickmap className="sp3-chipb" onClick={async () => {
+                if (!window.RtOrt) { window.rtNotice('Die Kartenwahl konnte nicht geladen werden. Bitte die Seite neu laden.'); return; }
+                let center = null; try { const l = JSON.parse(localStorage.getItem('rt_place_last_v1') || 'null'); if (Array.isArray(l)) center = l; } catch (x) {}
+                const res = await window.RtOrt.pick({ mode: 'addr', title: 'Stopp auf der Karte wählen', allowUnnamed: true, center, value: '' });
+                if (!res || !res.gps) return; try { localStorage.setItem('rt_place_last_v1', JSON.stringify(res.gps)); } catch (x) {}
+                saveStop(null, { name: res.name || `Stopp ${stops.length + 1}`, address: res.value || '', gps: `${res.gps[0].toFixed(5)}, ${res.gps[1].toFixed(5)}`, time: '', duration: '', notes: '', costEur: 0 });
+              }}>Auf Karte wählen</button></div>}
             </section>
             {assist('way')}
           </div>}

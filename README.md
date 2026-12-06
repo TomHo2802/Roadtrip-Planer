@@ -680,3 +680,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v159
 - Etappenliste neu gegliedert: links Stadt/Hotel/Nächte/Aktionen; rechts Ankunft + Nächte in sauberer Spalte (ab 3 Nächte eine Zeile "Nacht 1–n"); abgesetztes Fahrtband (Weiterfahrt, Entfernung, Aktionen unterwegs, Pfeil). Nächte +/- und Fixieren im Menü.
+
+## v160
+- Etappenseite kompakt: farbige Reiter mit Symbolen, ⋯-Menü statt "Bearbeiten", kompakte Streckenzeile mit "Neu berechnen" (Routenart aufklappbar), Stopps mit Stift/Papierkorb direkt in der Zeile, Aktionsleiste (+ Stopp, Ziele vorschlagen, Auf Karte wählen), Routen-Hinweis als gelbe Zeile.

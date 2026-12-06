@@ -2,10 +2,11 @@
     const SP_TABS = { way: 'bg-amber-700 border-amber-700', hotel: 'bg-blue-700 border-blue-700', do: 'bg-emerald-700 border-emerald-700', all: 'bg-slate-800 border-slate-800' };
     const spShort = (v) => String(v || '').replace(/\s*\(.*$/, '').trim();
 
-    function StageSectionAssist({ kind, trip, stage, index, onAddStop, onSetHotel, onAddLocal }) {
+    function StageSectionAssist({ kind, trip, stage, index, onAddStop, onSetHotel, onAddLocal, bare }) {
       const [open, setOpen] = useState(() => { const q = window.__rtAssist; if (q && q.stageId === stage.id && q.step === kind) { window.__rtAssist = null; return true; } return false; });
       useEffect(() => { const f = (e) => { if (e.detail && e.detail.stageId === stage.id && e.detail.step === kind) { window.__rtAssist = null; setOpen(true); } }; window.addEventListener('rt-assist', f); return () => window.removeEventListener('rt-assist', f); }, [stage.id, kind]);
       const label = { way: 'Ziele entlang der Strecke vorschlagen', hotel: 'Hotels suchen und vergleichen', do: 'Unternehmungen in der Umgebung vorschlagen' }[kind];
+      if (bare && !open) return null;
       return (
         <div data-section-assist={kind} className="v18-edit-only no-print px-3 sm:px-4 py-2.5 bg-[#F5F8FC] border-b border-slate-200">
           <button type="button" data-readonly-allow data-assist={kind} aria-pressed={open} onClick={() => setOpen(!open)} className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold ${open ? 'bg-[#1F4E8C] border-[#1F4E8C] text-white' : 'bg-white border-slate-300 text-slate-900 hover:border-[#1F4E8C]'}`}>{open ? 'Vorschläge schließen ▴' : `${label} ▾`}</button>
@@ -175,10 +176,12 @@
         catch (e) { setSt('Nicht möglich: ' + (/Ort/.test(e.message) ? 'Ortsnamen prüfen.' : 'Internet nötig.')); }
       };
       return (
-        <div data-route-calc className="px-3 py-2 flex flex-wrap items-center gap-2 text-xs">
-          <label className="inline-flex items-center gap-1 text-slate-700">Routenart <select data-stage-route-type value={stage.routeType || ''} onChange={(e) => onSave({ ...trip, stages: (trip.stages || []).map((s) => (s.id === stage.id ? { ...s, routeType: e.target.value } : s)) }, 'Routenart der Etappe geändert')} className="px-2 py-1 rounded-lg border border-slate-300 bg-white"><option value="">Wie Einstellung ({rtRouteLabel(rtRoutePref())})</option>{RT_ROUTE_MODES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-          <button type="button" onClick={run} className="v18-btn sm">Entfernung &amp; Fahrzeit ermitteln</button>
-          <span className="text-slate-600">{(stage.routeToHotel || {}).distanceKm ? '' : 'Noch keine Angabe.'} {st}</span>
+        <div data-route-calc className="rt-calcrow v18-edit-only">
+          <button type="button" onClick={run} className="sp3-chipb" data-route-calc-btn>↻ Neu berechnen</button>
+          <details className="rt-calc-type"><summary>Routenart: {stage.routeType ? rtRouteLabel(stage.routeType) : `Standard (${rtRouteLabel(rtRoutePref())})`}</summary>
+            <select data-stage-route-type value={stage.routeType || ''} onChange={(e) => onSave({ ...trip, stages: (trip.stages || []).map((s) => (s.id === stage.id ? { ...s, routeType: e.target.value } : s)) }, 'Routenart der Etappe geändert')} className="px-2 py-1 rounded-lg border border-slate-300 bg-white"><option value="">Wie Einstellung ({rtRouteLabel(rtRoutePref())})</option>{RT_ROUTE_MODES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          </details>
+          <span className="text-xs text-slate-600">{(stage.routeToHotel || {}).distanceKm ? '' : 'Noch keine Angabe.'} {st}</span>
         </div>
       );
     }
