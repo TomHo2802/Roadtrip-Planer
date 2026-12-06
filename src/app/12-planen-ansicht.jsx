@@ -778,11 +778,12 @@
                   {h.parkingGarageName && <div><dt>Parken</dt><dd>{h.parkingGarageName}</dd></div>}
                 </dl>
                 <div className="sp3-tog" role="group" aria-label="Leistungen">
-                  {[['breakfast', 'Frühstück'], ['parking', 'Parkplatz'], ['prepaid', 'Vorab bezahlt']].map(([k, l]) => <button key={k} type="button" data-hotel-toggle={k} aria-pressed={isPositiveValue(h[k])} className="v18-edit-only" onClick={() => toggleHotel(k)}>{isPositiveValue(h[k]) ? '✓ ' : ''}{l}</button>)}
+                  {[['breakfast', 'Frühstück'], ['parking', 'Parkplatz'], ['prepaid', 'Vorab bezahlt']].map(([k, l]) => { const on = isPositiveValue(h[k]); return <button key={k} type="button" data-hotel-toggle={k} data-on={on ? '1' : '0'} aria-pressed={on} className={`v18-edit-only sp3-tgc ${on ? 'on' : 'off'}`} onClick={() => toggleHotel(k)}>{on ? '✓ ' : '✕ '}{l}</button>; })}
                 </div>
                 {h.remarks && <SpMore text={h.remarks} />}
                 <div className="sp3-acts">
                   <SpMaps gps={h.gps} address={h.address} name={h.name} label="Navigation" />
+                  {(() => { const g = parseGps(h.gps || ''), dd = asDates(stage), q = [h.name, String(h.address || '').split(',').pop().replace(/^\s*\d+\s*/, '').trim()].filter(Boolean).join(', '); const bk = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}${dd ? `&checkin=${dd.ci}&checkout=${dd.co}` : ''}&group_adults=${Math.max(1, (trip.participants || []).length || 2)}&no_rooms=1&lang=de${g ? `&dest_type=latlong&latitude=${g[0]}&longitude=${g[1]}` : ''}`; const gg = g ? `https://www.google.com/maps/search/${encodeURIComponent(h.name || '')}/@${g[0]},${g[1]},17z` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`; const L = [['Booking', bk], ['Google', gg]]; if (/^https?:/i.test(h.bookingLink || '')) L.push(['Buchung', h.bookingLink]); if (/^https?:/i.test(h.hotelLink || '')) L.push(['Website', h.hotelLink]); return L.map(([l, u]) => <a key={l} className="sp3-chipb" data-hotel-link={l} href={u} target="_blank" rel="noopener noreferrer">{l} ↗</a>); })()}
                   <button type="button" data-sp-edit-hotel className="sp3-chipb v18-edit-only" onClick={() => setEdit('hotel')}>✎ Bearbeiten</button>
                   <button type="button" data-hotel-suggest className="sp3-chipb v18-edit-only" onClick={() => window.dispatchEvent(new CustomEvent('rt-assist', { detail: { stageId: stage.id, step: 'hotel' } }))}>Andere Hotels suchen</button>
                 </div>

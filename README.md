@@ -701,3 +701,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v166
 - Vorschlagslisten: gewählter Eintrag wird hervorgehoben ("Auf der Karte markiert"), steht ganz oben und wird ins Bild gescrollt.
+
+## v167
+- Hotelkarte: Links Booking/Google (plus Buchungs- und Hotel-Link, falls eingetragen) bleiben sichtbar; Frühstück/Parkplatz/Vorab bezahlt grün wenn vorhanden, leicht rot wenn nicht.
