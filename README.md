@@ -674,3 +674,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v157
 - Kreditkarten- und Notfallkontakt-Fenster im neuen Formularstil (RtCardForm, RtEmergencyForm); Kartennummer speichert nur die letzten 4 Ziffern, Umbenennung wird in Flüge/Mietwagen/Hotels übernommen.
+
+## v158
+- Reisetag-Ablauf: Landung/Umstieg-Ankunft zeigt den Folgetag, z. B. "13:15 Uhr (+1 Tag, Sa 19. Juni)" (aus Ankunftsdatum bzw. "(+1)" der Ankunftszeit).

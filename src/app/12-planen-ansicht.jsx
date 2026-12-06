@@ -322,6 +322,8 @@
     const RT_TRAVEL_ID = { out: 'travel-out', back: 'travel-back' };
     const rtIsTravelId = (id) => id === 'travel-out' || id === 'travel-back';
     const rtTdLabel = (kind, st) => (st.title && String(st.title).trim()) || (RT_TD[kind] || {})[st.type] || 'Schritt';
+    const rtArrTag = (f) => { const m = String(f.arrivalTime || '').match(/\(\+(\d)\)/); let n = m ? +m[1] : 0; const a = rtDeIso(f.arrivalDate), d = rtDeIso(f.departureDate); if (a && d) n = Math.round((new Date(a + 'T00:00:00Z') - new Date(d + 'T00:00:00Z')) / 864e5); if (n <= 0) return ''; return `+${n} Tag${n > 1 ? 'e' : ''}${a ? ', ' + rtFmtD(a) : ''}`; };
+    const rtStepDay = (st, i, steps, trip, out) => { if (st.type !== 'land' && st.type !== 'layA') return ''; const fl = ((trip && trip.flights) || []).filter((f) => rtFlightFilled(f) && (out ? /^hin/i.test(f.direction || '') : /^r(ü|ue)ck/i.test(f.direction || ''))); if (!fl.length) return ''; if (st.type === 'land') return rtArrTag(fl[fl.length - 1]); const k = steps.slice(0, i).filter((x) => x.type === 'layA').length; return fl[k] ? rtArrTag(fl[k]) : ''; };
     const rtTdTime = (v) => { const m = String(v || '').match(/(\d{1,2}):(\d{2})/); return m ? `${m[1].padStart(2, '0')}:${m[2]}` : ''; };
     // Hotel-Schritte übernehmen live das Hotel: Anreise = Hotel der 1. Etappe, Rückreise = Hotel der letzten Etappe mit Hotel (außer der Schritt wurde von Hand geändert)
     const rtTdHotel = (trip, kind) => { const st = trip.stages || []; const has = (x) => String(((x || {}).hotel || {}).name || '').trim(); const s0 = kind === 'out' ? (has(st[0]) ? st[0] : st.find(has)) : [...st].reverse().find(has); return s0 ? s0.hotel : null; };
@@ -378,12 +380,12 @@
       const carStep = () => car ? mk('car', rtTdTime(out ? car.pickupTime : car.dropoffTime), [car.provider, out ? car.pickupLocation : car.dropoffLocation].filter(Boolean).join(' · '), out ? '' : (car.dropoffTime && !rtTdTime(car.dropoffTime) ? car.dropoffTime : '')) : mk('car');
       if (mode === 'car') return out ? [mk('home', '', home), hotelStep('arr')] : [hotelStep('hotel'), mk('home', '', home)];
       const fn = (f) => [f.flightNumber, [String(f.from || '').split(' ')[0], String(f.to || '').split(' ')[0]].filter(Boolean).join(' → ')].filter(Boolean).join(' · ');
-      const flightSteps = () => {
+            const flightSteps = () => {
         const L = [];
         if (!fl.length) { L.push(mk('apt'), mk('dep'), mk('land')); return L; }
         L.push(mk('apt', '', String(fl[0].from || '').trim()));
-        fl.forEach((f, i) => { if (i > 0) { L.push(mk('layA', rtTdTime(fl[i - 1].arrivalTime), String(fl[i - 1].to || '').trim())); L.push(mk('layD', rtTdTime(f.departureTime), String(f.from || '').trim(), fn(f))); } else L.push(mk('dep', rtTdTime(f.departureTime), String(f.from || '').trim(), fn(f))); });
-        const lf = fl[fl.length - 1]; L.push(mk('land', rtTdTime(lf.arrivalTime), String(lf.to || '').trim(), /\(\+\d\)/.test(lf.arrivalTime || '') ? 'Ankunft am Folgetag' : ''));
+        fl.forEach((f, i) => { if (i > 0) { L.push(mk('layA', rtTdTime(fl[i - 1].arrivalTime), String(fl[i - 1].to || '').trim(), '', { dayTag: rtArrTag(fl[i - 1]) })); L.push(mk('layD', rtTdTime(f.departureTime), String(f.from || '').trim(), fn(f))); } else L.push(mk('dep', rtTdTime(f.departureTime), String(f.from || '').trim(), fn(f))); });
+        const lf = fl[fl.length - 1]; L.push(mk('land', rtTdTime(lf.arrivalTime), String(lf.to || '').trim(), '', { dayTag: rtArrTag(lf) }));
         return L;
       };
       const LK = (L) => L.map((x) => (RT_TD_SRC.includes(x.type) ? { ...x, lk: 1 } : x));
@@ -490,7 +492,7 @@
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} onPointerDown={(e) => dnd.onPointerDown(i, e)} onContextMenu={(e) => { if (dnd.dragging != null) e.preventDefault(); }}>
                 <button type="button" data-readonly-allow data-dnd-ok className="sp3-rowbtn" style={{ flex: 1, minWidth: 0 }} aria-expanded={open} onKeyDown={(e) => dnd.keyMove(i, e)} onClick={() => { if (dnd.wasDrag()) return; setOpenRow(open ? null : 'tr:' + i); }}>
                   {steps.length > 1 && !IS_READ_ONLY_COPY && edit === null && <span className="rt-grip" data-rt-grip aria-hidden="true" title="Gedrückt halten und ziehen zum Sortieren" />}<span className="sp3-lead">{pos + 1}</span>
-                  <span className="sp3-grow"><span className="sp3-rt">{rtTdLabel(kind, st)}</span><span className="sp3-mute">{[st.time ? `${st.time} Uhr` : '', st.place].filter(Boolean).join(' · ') || 'Zeit und Ort noch offen'}</span></span>
+                  <span className="sp3-grow"><span className="sp3-rt">{rtTdLabel(kind, st)}</span><span className="sp3-mute">{[st.time ? `${st.time} Uhr${rtStepDay(st, i, steps, trip, out) ? ` (${rtStepDay(st, i, steps, trip, out)})` : ''}` : '', st.place].filter(Boolean).join(' · ') || 'Zeit und Ort noch offen'}</span></span>
                   <span className="sp3-chev" aria-hidden="true">›</span>
                 </button>
                 {nav && <a href={nav} target="_blank" rel="noopener noreferrer" data-travel-nav aria-label={`Navigation: ${rtTdLabel(kind, st)}`} className="sp3-btn sm" style={{ flexShrink: 0, marginRight: 10 }}>Navigation</a>}
