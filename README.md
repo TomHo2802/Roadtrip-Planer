@@ -695,3 +695,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v164
 - Vorschlagsbereiche (Weg, Hotel, Vor Ort) nutzen die Etappenkarte rechts statt eigener Karte: Vorschläge als Punkte, Auswahl per Klick, Umweg-Linie bei Weg. Unter 1100 px bleibt die kleine Karte im Bereich.
+
+## v165
+- Stopps auf der Karte nummeriert (passend zur Liste); fehlender Zeitpunkt wird in der Stopp-Zeile angezeigt und lässt sich per Tipp eintragen; Feld heißt jetzt "Zeitpunkt".

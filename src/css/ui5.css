@@ -312,3 +312,6 @@ html:not([data-ui="classic"]) .stage-page-mode .rt2-split>.rt2-mapbox:not(#rt-x)
   html:not([data-ui="classic"]) .stage-page-mode [data-assist-panel] .lg\:grid-cols-2:not(#rt-x){grid-template-columns:minmax(0,1fr)!important}
   html:not([data-ui="classic"]) .stage-page-mode [data-assist-panel] ul.lg\:max-h-\[480px\],html:not([data-ui="classic"]) .stage-page-mode [data-assist-panel] ul.lg\:max-h-\[520px\]{max-height:none!important}
 }
+
+.sp3-miss{display:block;background:none;border:0;padding:2px 0;text-align:left;font-size:12.5px;font-weight:600;color:var(--u-miss,#b91c1c);cursor:pointer;min-height:28px}
+.rt2-map .mk2.sm.stop:not(#rt-x){width:20px;height:20px;margin:0;border-radius:50%;font-size:11px;line-height:16px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
