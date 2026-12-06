@@ -90,3 +90,40 @@
         </RtModalForm>
       );
     }
+    function RtCardForm({ trip, card, onSave, onCancel }) {
+      const [vis, setVis] = useState({ color: card.color, logo: card.logo });
+      const c = card; const last4 = String(c.cardNumber || '').replace(/\D/g, '').slice(-4);
+      const save = (v) => { if (!String(v.name || '').trim()) return; onSave({ ...c, name: v.name.trim(), fullName: v.fullName, holder: v.holder, limitEur: v.limitEur === '' ? '' : rtNum(v.limitEur), cardNumber: String(v.cardNumber || '').replace(/\D/g, '').slice(0, 4), validUntil: v.validUntil, foreignFee: v.foreignFee, cashFee: v.cashFee, autoDebit: v.autoDebit, purpose: v.purpose, emergencyPhone: v.emergencyPhone, color: vis.color, logo: vis.logo }); };
+      return (
+        <RtModalForm title="Kreditkarte bearbeiten / anlegen" sub="Wird automatisch in allen Buchungsauswahlen angeboten." onSave={save} onCancel={onCancel}>
+          <SpF label="Kurzname (z. B. TF-Bank)" name="name" value={c.name} />
+          <SpF label="Vollständige Bezeichnung" name="fullName" value={c.fullName} />
+          <SpF label="Karteninhaber" name="holder" value={c.holder} />
+          <SpF label="Kreditrahmen €" name="limitEur" type="number" value={c.limitEur} />
+          <SpF label="Letzte 4 Ziffern" name="cardNumber" value={last4} ph="1234" />
+          <SpF label="Gültig bis (MM/JJ)" name="validUntil" value={c.validUntil} />
+          <p className="sp3-hint wide">Aus Sicherheitsgründen nur die letzten 4 Ziffern. Keine Prüfnummer (CVC) eintragen.</p>
+          <SpF label="Auslandseinsatzgebühr" name="foreignFee" value={c.foreignFee} />
+          <SpF label="Bargeldabhebung (Gebühr / Zinsen)" name="cashFee" value={c.cashFee} />
+          <SpF label="Automatischer Bankeinzug / Lastschrift" name="autoDebit" value={c.autoDebit} wide />
+          <SpF label="Verwendung / Einsatzzweck" name="purpose" value={c.purpose} wide />
+          <SpF label="Sperr- / Notfallnummer der Bank" name="emergencyPhone" value={c.emergencyPhone} wide />
+          <div className="wide"><div className="sp3-hint" style={{ marginBottom: 4 }}>Farbe</div><RtCardColors value={vis.color} onChange={(x) => setVis({ ...vis, color: x })} /></div>
+          <div className="wide"><div className="sp3-hint" style={{ marginBottom: 4 }}>Logo</div><RtCardLogo card={{ ...c, logo: vis.logo }} onChange={(x) => setVis({ ...vis, logo: x })} /></div>
+        </RtModalForm>
+      );
+    }
+    function RtEmergencyForm({ contact, onSave, onCancel }) {
+      const [color, setColor] = useState(contact.color || 'red'); const e0 = contact;
+      const save = (v) => { if (!String(v.organization || '').trim()) return; onSave({ ...e0, organization: v.organization, group: v.group, category: v.group, displayPhone: v.displayPhone, phone: String(v.displayPhone || '').replace(/\s+/g, ''), color, contractNumber: v.contractNumber, notes: v.notes }); };
+      return (
+        <RtModalForm title="Notfallkontakt bearbeiten / anlegen" onSave={save} onCancel={onCancel}>
+          <SpF label="Organisation / Bezeichnung" name="organization" value={e0.organization} ph="z. B. ADAC Auslandsnotruf" wide />
+          <SpF label="Kategorie" name="group" value={rtEmGroup(e0)} opts={RT_EM_GROUPS.map((g) => [g, g])} />
+          <SpF label="Telefonnummer" name="displayPhone" value={e0.displayPhone || e0.phone} ph="+49 89 22 22 22" />
+          <div className="wide"><div className="sp3-hint" style={{ marginBottom: 4 }}>Farbe (der rote Rand bleibt immer)</div><RtCardColors value={color} onChange={setColor} /></div>
+          <SpF label="Vertrags- / Mitglieds- / Policennummer" name="contractNumber" value={e0.contractNumber} wide />
+          <SpF label="Wichtige Hinweise" name="notes" value={e0.notes} rows={2} ph="z. B. 24 Stunden erreichbar" wide />
+        </RtModalForm>
+      );
+    }

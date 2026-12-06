@@ -671,3 +671,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v156
 - Aufräumen Schritt 5 (Teil): Flug, Mietwagen und Reisedaten (Countdown-Knopf) im neuen Formularstil (neue Datei 15-formulare.jsx). Flug: Landung automatisch am Folgetag oder wählbar. Reisedaten: ändert nicht mehr die Zahl der Etappen, sondern rechnet die Daten neu und weist auf abweichende Nächte hin. Kreditkarten und Notfallkontakte bleiben vorerst im alten Fenster.
+
+## v157
+- Kreditkarten- und Notfallkontakt-Fenster im neuen Formularstil (RtCardForm, RtEmergencyForm); Kartennummer speichert nur die letzten 4 Ziffern, Umbenennung wird in Flüge/Mietwagen/Hotels übernommen.
