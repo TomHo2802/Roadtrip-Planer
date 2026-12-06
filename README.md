@@ -708,3 +708,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 ## v168
 - Gebuchte Flüge verriegeln Anreise und Rückreise: Flugdaten, Reisebeginn, Ende der Etappen und Reiseende lassen sich nicht mehr verschieben (zentral beim Speichern), "Reise verlängern" gesperrt, 🔒 an Anreise/Rückreise.
 - Datums-Abgleich im Planungsstand: Etappenende vs. Reiseende vs. Rückflug, Hinflug-Landung vs. erste Etappe, angezeigtes Datum je Etappe.
+
+## v169
+- Weg-Reiter ohne Flug-/Rückreisekarte; stattdessen Knopf "Anreise ›" (erste Etappe) bzw. "Rückreise ›" (letzte Etappe) neben den Reitern. Die Seiten Anreise/Rückreise zeigen die Flugkarte oben und haben die Karte rechts (Hotel, Flughafen, Heimat).

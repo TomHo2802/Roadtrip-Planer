@@ -199,7 +199,7 @@
       } catch (e) {} finally { clearTimeout(tm); }
       return null;
     };
-    function RtRouteMini({ trip, onOpen, maxZoom }) {
+    function RtRouteMini({ trip, onOpen, maxZoom, onlyKind }) {
       const el = useRef(null), mapRef = useRef(null), grp = useRef(null), hint = useRef(null), fitSig = useRef(null), S = rtPlanStats(trip);
       const pts = ((trip && trip.stages) || []).map((s, i) => { const g = parseGps((s.hotel || {}).gps || '') || parseGps(s.toGps || ''); const r = S.rows[i]; const why = r ? [!r.named ? 'Ziel' : '', r.hotelNeed && !r.hotel ? 'Hotel' : '', r.routeNeed && !r.route ? 'Strecke' : ''].filter(Boolean) : []; return g ? { g, i, id: s.id, name: s.toCity, miss: !!(r && r.open > 0), why, hot: !!(r && r.hotel) } : null; }).filter(Boolean);
       const extra = []; let noGps = 0;
@@ -207,7 +207,7 @@
         (s.localAttractions || []).forEach((a, ai) => { const g = parseGps(a.gps || ''); if (!g) { noGps++; return; } const why = [!String(a.name || '').trim() ? 'Name' : '', !String(a.time || '').trim() ? 'Uhrzeit' : ''].filter(Boolean); extra.push({ g, kind: 'act', row: 'act:' + ai, tab: 'do', id: s.id, name: a.name || 'Aktion', ok: !why.length, why }); });
         ((s.routeToHotel || {}).stopsOnWay || []).forEach((a, ai) => { const g = parseGps(a.gps || ''); if (!g) { noGps++; return; } const why = [!String(a.name || '').trim() ? 'Name' : '', !String(a.time || '').trim() ? 'Zeitpunkt' : ''].filter(Boolean); extra.push({ g, kind: 'stop', n: ai + 1, row: 'stop:' + ai, tab: 'way', id: s.id, name: a.name || 'Stopp', ok: !why.length, why }); });
       });
-      const TR = ['out', 'back'].map((k) => ({ k, ...rtTravelMapPts(trip, k) })).map((t) => ({ ...t, pts: t.pts.filter((q) => !pts.some((p) => haversineM(p.g, q.g) < 150)) }));
+      const TR = ['out', 'back'].filter((k) => !onlyKind || k === onlyKind).map((k) => ({ k, ...rtTravelMapPts(trip, k) })).map((t) => ({ ...t, pts: t.pts.filter((q) => !pts.some((p) => haversineM(p.g, q.g) < 150)) }));
       const [geoV, setGeoV] = useState(0); const sugGrp = useRef(null); const [sugV, setSugV] = useState(0); useEffect(() => { const f = () => setSugV((v) => v + 1); window.addEventListener('rt-sug', f); return () => window.removeEventListener('rt-sug', f); }, []);
       const legs = []; { let prev = null; ((trip && trip.stages) || []).forEach((s, i) => { const p = pts.find((q) => q.i === i); if (!p) return; const via = ((s.routeToHotel || {}).stopsOnWay || []).map((a) => parseGps(a.gps || '')).filter(Boolean); if (prev) legs.push({ w: [prev, ...via, p.g] }); prev = p.g; }); TR.forEach((t) => { if (t.pts.length > 1) legs.push({ w: t.pts.map((q) => q.g) }); }); legs.forEach((l) => { l.key = rtRoadKey(l.w); }); }
       const legSig = legs.map((l) => l.key).join('|');
@@ -583,11 +583,11 @@
               <div className="sp3-tt"><h1>{title}</h1><span className="sp3-sub">{[day, sub].filter(Boolean).join(' · ')}{steps.length ? ` · ${timed} von ${steps.length} mit Uhrzeit` : ''}</span></div>
             </div>
           </header>
-          <div className="sp3-body"><RtTravelSteps kind={kind} trip={trip} save={save} /></div>
+          <div className="sp3-body">{near && <HomeLegCard kind={kind} trip={trip} stage={near} onSave={save} />}<RtTravelSteps kind={kind} trip={trip} save={save} /></div>
         </div>);
     }
 
-    function RtStagePage({ trip, stage, idx, tab, setTab, onBack, onOpen, save, onDelete, onUp, onDown, assist, wayTools }) {
+    function RtStagePage({ trip, stage, idx, tab, setTab, onBack, onOpen, save, onDelete, onUp, onDown, assist, wayTools, legs, onLeg }) {
       const stages = trip.stages || []; const n = stages.length;
       const isRet = rtIsRet(stages, idx);
       const rt = stage.routeToHotel || {}, h = stage.hotel || null; const acts = stage.localAttractions || []; const stops = rt.stopsOnWay || [];
@@ -700,8 +700,9 @@
                 <p className="sp3-hint wide">Die Daten ergeben sich aus dem Reisebeginn und den Nächten der Etappen davor. Folgende Etappen rücken automatisch nach.</p>
               </SpForm>
             )}
-            <div role="tablist" aria-label="Teil der Etappe" className="sp3-seg" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+            <div role="tablist" aria-label="Teil der Etappe" className="sp3-seg" style={{ gridTemplateColumns: `repeat(${tabs.length + ((legs || []).length)}, minmax(0, 1fr))` }}>
               {tabs.map(([k, l, c]) => <button key={k} type="button" role="tab" data-readonly-allow data-stage-tab={k} data-tabk={k} aria-selected={tabNow === k} onClick={() => setTab(k)}><svg className="sp3-ti" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{k === 'way' ? <path d="M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4" /> : k === 'hotel' ? <path d="M3 19V7M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6M7 12.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" /> : <path d="M5 8h2l1.5-2h7L17 8h2a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" />}</svg>{l}{c === '!' ? <span className="sp3-dot" aria-label="fehlt noch" /> : c ? <span className="sp3-cnt">{c}</span> : null}</button>)}
+              {(legs || []).map((g) => <button key={g.kind} type="button" role="link" data-readonly-allow data-leg-btn={g.kind} className="sp3-legb" onClick={() => onLeg && onLeg(g.kind)}>{g.kind === 'out' ? '✈ Anreise' : '⌂ Rückreise'} <span aria-hidden="true">›</span></button>)}
             </div>
           </header>
 

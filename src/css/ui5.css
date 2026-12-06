@@ -330,3 +330,5 @@ a.sp3-chipb{display:inline-flex;align-items:center;text-decoration:none}
 .sp3-tog button.sp3-tgc.off:not(#rt-x):not(#rt-y){background:#FEE2E2!important;border-color:#FECACA!important;color:#991B1B!important;font-weight:600!important}
 html[data-dark="1"] .sp3-tog button.sp3-tgc.on:not(#rt-x):not(#rt-y){background:#12341f!important;border-color:#1E8E4E!important;color:#86EFAC!important}
 html[data-dark="1"] .sp3-tog button.sp3-tgc.off:not(#rt-x):not(#rt-y){background:#3b1717!important;border-color:#7f1d1d!important;color:#FCA5A5!important}
+
+.sp3 .sp3-seg button.sp3-legb:not(#rt-x):not(#rt-y){border-style:dashed!important;background:transparent!important;color:var(--u-acc,#1d4ed8)!important;font-weight:600!important}
