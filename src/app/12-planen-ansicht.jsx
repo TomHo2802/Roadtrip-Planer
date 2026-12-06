@@ -112,7 +112,7 @@
           </div>
         </div>, document.body);
     }
-    function RtStageRow({ stage, idx, count, today, onOpen, onBasics, onUp, onDown, onDelete, dnd, oi, info, nextTo, onNights, onFix }) {
+    function RtStageRow({ stage, idx, count, today, onOpen, onBasics, onUp, onDown, onDelete, dnd, oi, info, nextTo, onNights, onFix, nextStage }) {
       const n = Math.max(0, parseInt(stage.nights, 10) || 0), h = (stage.hotel || {}).name, rt = stage.routeToHotel || {}, km = rtKmOf(rt.distanceKm);
       const ret = idx === count - 1 && count > 1 && n === 0, same = String(stage.fromCity || '').trim().toLowerCase() === String(stage.toCity || '').trim().toLowerCase();
       const missH = n > 0 && !String(h || '').trim(), missR = !same && !String(rt.distanceKm || '').trim(), acts = (stage.localAttractions || []).length;
@@ -122,22 +122,24 @@
           <span className="rt2-rail" aria-hidden="true"><span className="rt2-badge">{idx + 1}</span></span>
           <div className="rt2-body">
             <button type="button" data-readonly-allow data-dnd-ok data-stage-open onClick={() => { if (dnd && dnd.wasDrag()) return; onOpen(); }} onPointerDown={dnd && dnd.can ? (e) => dnd.onPointerDown(oi, e) : undefined} onKeyDown={dnd && dnd.can ? (e) => dnd.keyMove(oi, e) : undefined} onContextMenu={dnd && dnd.can ? (e) => { if (dnd.dragging != null) e.preventDefault(); } : undefined} className="rt2-open" aria-label={`Etappe ${idx + 1}: ${stage.fromCity || 'Start'} nach ${to} öffnen`}>
-              <span className="rt2-top"><span className="rt2-name">{dnd && dnd.can && <span className="rt-grip" data-rt-grip aria-hidden="true" title="Gedrückt halten und ziehen zum Sortieren" style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} />}{to}{today && <span className="rt2-tag">Heute</span>}</span><span className="rt2-date" data-stage-arrive>{info ? `Ankunft ${rtFmtD(info.a)}` : rtShortDate(stage.dateRange)}</span></span>
+              <span className="rt2-l"><span className="rt2-top"><span className="rt2-name">{dnd && dnd.can && <span className="rt-grip" data-rt-grip aria-hidden="true" title="Gedrückt halten und ziehen zum Sortieren" style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} />}{to}{today && <span className="rt2-tag">Heute</span>}</span></span>
               <span className="rt2-sub">
                 {!ret && (missH ? <span className="rt2-hotel m" data-foot-chip="hotel" data-miss="1">Hotel fehlt</span> : <span className="rt2-hotel" data-foot-chip="hotel">{h}</span>)}
                 <span className="rt2-chips">
                   <span className="rt2-chip">{ret ? 'Rückreise, keine Übernachtung' : `${n} ${n === 1 ? 'Nacht' : 'Nächte'}`}</span>
-                  {!same && (missR ? <span className="rt2-chip miss" data-foot-chip="way" data-miss="1">Strecke fehlt</span> : <span className="rt2-chip" data-foot-chip="way">{km ? rtDist(km, rtStageMiles(stage)) : String(rt.distanceKm)}</span>)}
                   {acts > 0 && <span className="rt2-chip ok" data-foot-chip="do">{acts} {acts === 1 ? 'Aktion' : 'Aktionen'}</span>}
                 </span>
+              </span></span>
+              <span className="rt2-side">
+                <span className="rt2-dl" data-stage-arrive><u>▸</u><i>Ankunft</i><b>{info ? rtFmtD(info.a) : rtShortDate(stage.dateRange)}</b></span>
+                {info && !ret && n > 0 && (n <= 2 ? Array.from({ length: n }, (_, k) => <span key={k} className="rt2-dl rt2-night"><u>●</u><i>Nacht {k + 1}</i><b>{rtFmtD(isoAdd(info.a, k))}</b></span>) : <span className="rt2-dl rt2-night"><u>●</u><i>Nacht 1–{n}</i><b>{rtFmtD(info.a)} – {rtFmtD(isoAdd(info.a, n - 1))}</b></span>)}
               </span>
             </button>
-            {info && nextTo && <div data-stage-leave className="rt2-leave">{ret ? 'Rückreise' : `Weiterfahrt ${rtFmtD(info.d)}`} → {nextTo}</div>}
-            {!ret && <div className="rt2-ctl v18-edit-only">
-              <span className="rt2-step" data-nights-ctl><button type="button" data-nights-minus aria-label="Eine Nacht weniger" disabled={n <= 1} onClick={() => onNights(-1)}>−</button><b>{n} {n === 1 ? 'Nacht' : 'Nächte'}</b><button type="button" data-nights-plus aria-label="Eine Nacht mehr" disabled={n >= 60} onClick={() => onNights(1)}>+</button></span>
-              <button type="button" data-stage-fix aria-pressed={!!stage.fixedDate} onClick={onFix} className={`rt2-fix${stage.fixedDate ? ' on' : ''}`}>{stage.fixedDate ? `📌 Fixiert auf ${rtFmtD(stage.fixedDate)}` : '📌 Auf Datum fixieren'}</button>
-            </div>}
-            <span className="v18-edit-only"><RtStageMenu label={`Etappe ${idx + 1}`} upOff={idx === 0} downOff={idx === count - 1} onUp={onUp} onDown={onDown} onDelete={onDelete} onBasics={onBasics} /></span>
+            {info && nextTo && (() => { const nr = (nextStage && nextStage.routeToHotel) || {}, nkm = rtKmOf(nr.distanceKm), stops = (nr.stopsOnWay || []).length, nmiss = nextStage && !String(nr.distanceKm || '').trim(); return <div data-stage-leave className="rt2-drive">
+              <span className="rt2-dl"><i>{ret ? 'Rückreise' : 'Weiterfahrt'}</i><b>{ret ? '' : rtFmtD(info.d) + ' '}→ {nextTo}</b></span>
+              <span className="rt2-dl rt2-dist">{nmiss ? <b className="m" data-foot-chip="way" data-miss="1">Strecke fehlt</b> : <b data-foot-chip="way">{nkm ? rtDist(nkm, rtStageMiles(nextStage)) : String(nr.distanceKm || '')}{stops > 0 ? ` · ${stops} ${stops === 1 ? 'Aktion' : 'Aktionen'} unterwegs` : ''}</b>}<em aria-hidden="true">↓</em></span>
+            </div>; })()}
+            <span className="v18-edit-only"><RtStageMenu label={`Etappe ${idx + 1}`} upOff={idx === 0} downOff={idx === count - 1} onUp={onUp} onDown={onDown} onDelete={onDelete} onBasics={onBasics} nights={ret ? null : n} onNights={onNights} fixedDate={stage.fixedDate} onFix={ret ? null : onFix} /></span>
           </div>
         </div>
       );
@@ -228,9 +230,9 @@
         </div>
       );
     }
-    function RtStageMenu({ onUp, onDown, onDelete, upOff, downOff, label, onBasics }) {
+    function RtStageMenu({ onUp, onDown, onDelete, upOff, downOff, label, onBasics, nights, onNights, fixedDate, onFix }) {
       const [open, setOpen] = useState(false); const box = useRef(null); const [pos, setPos] = useState(null);
-      const toggle = () => { if (open) { setOpen(false); return; } const b = box.current && box.current.querySelector('[data-stage-more]'); if (b) { const q = b.getBoundingClientRect(); const mh = onBasics ? 196 : 150; const top = q.bottom + 4 + mh > window.innerHeight ? Math.max(8, q.top - 4 - mh) : q.bottom + 4; setPos({ top, left: Math.max(8, Math.min(q.right - 224, window.innerWidth - 232)) }); } setOpen(true); };
+      const toggle = () => { if (open) { setOpen(false); return; } const b = box.current && box.current.querySelector('[data-stage-more]'); if (b) { const q = b.getBoundingClientRect(); const mh = onBasics ? 196 + (onNights ? 135 : 0) : 150; const top = q.bottom + 4 + mh > window.innerHeight ? Math.max(8, q.top - 4 - mh) : q.bottom + 4; setPos({ top, left: Math.max(8, Math.min(q.right - 224, window.innerWidth - 232)) }); } setOpen(true); };
       useEffect(() => {
         if (!open) return; const sc = (e) => { if (e && e.target && e.target.closest && e.target.closest('[data-stage-menu]')) return; setOpen(false); }; window.addEventListener('scroll', sc, true); window.addEventListener('resize', sc); const out = (e) => { if (box.current && !box.current.contains(e.target) && !(e.target.closest && e.target.closest('[data-stage-menu]'))) setOpen(false); }; const key = (e) => { if (e.key === 'Escape') { setOpen(false); const b = box.current && box.current.querySelector('[data-stage-more]'); if (b) b.focus(); } };
         document.addEventListener('mousedown', out); document.addEventListener('keydown', key); return () => { window.removeEventListener('scroll', sc, true); window.removeEventListener('resize', sc); document.removeEventListener('mousedown', out); document.removeEventListener('keydown', key); };
@@ -241,6 +243,8 @@
           <button type="button" data-stage-more aria-haspopup="menu" aria-expanded={open} aria-label={`Weitere Aktionen für ${label}`} title="Verschieben oder löschen" onClick={toggle} className="min-w-[44px] min-h-[44px] rounded-lg border border-slate-300 bg-white text-slate-800 text-lg font-bold leading-none hover:bg-slate-50">⋯</button>
           {open && ReactDOM.createPortal(<div role="menu" data-stage-menu style={{ position: 'fixed', top: pos ? pos.top : 0, left: pos ? pos.left : 0 }} className="z-[60] w-56 rounded-xl border border-slate-300 bg-white shadow-xl py-1">
             {onBasics && <button type="button" role="menuitem" data-stage-basics onClick={() => { setOpen(false); onBasics(); }} className={`${it} border-b border-slate-200`}>Grunddaten bearbeiten</button>}
+            {onNights && nights != null && <div className="rt2-mn" data-nights-ctl><button type="button" role="menuitem" data-nights-minus aria-label="Eine Nacht weniger" disabled={nights <= 1} onClick={() => { setOpen(false); onNights(-1); }}>−</button><b>{nights} {nights === 1 ? 'Nacht' : 'Nächte'}</b><button type="button" role="menuitem" data-nights-plus aria-label="Eine Nacht mehr" disabled={nights >= 60} onClick={() => { setOpen(false); onNights(1); }}>+</button></div>}
+            {onFix && <button type="button" role="menuitem" data-stage-fix aria-pressed={!!fixedDate} onClick={() => { setOpen(false); onFix(); }} className={`${it} border-b border-slate-200`}>{fixedDate ? `📌 Fixiert auf ${rtFmtD(fixedDate)} (lösen)` : '📌 Auf Datum fixieren'}</button>}
             <button type="button" role="menuitem" data-stage-up disabled={upOff} onClick={() => { setOpen(false); onUp(); }} className={it}>Nach oben schieben</button>
             <button type="button" role="menuitem" data-stage-down disabled={downOff} onClick={() => { setOpen(false); onDown(); }} className={it}>Nach unten schieben</button>
             <button type="button" role="menuitem" data-stage-del onClick={() => { setOpen(false); onDelete(); }} className={`${it} text-rose-800 border-t border-slate-200`}>Etappe löschen …</button>

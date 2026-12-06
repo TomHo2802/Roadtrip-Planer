@@ -677,3 +677,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v158
 - Reisetag-Ablauf: Landung/Umstieg-Ankunft zeigt den Folgetag, z. B. "13:15 Uhr (+1 Tag, Sa 19. Juni)" (aus Ankunftsdatum bzw. "(+1)" der Ankunftszeit).
+
+## v159
+- Etappenliste neu gegliedert: links Stadt/Hotel/Nächte/Aktionen; rechts Ankunft + Nächte in sauberer Spalte (ab 3 Nächte eine Zeile "Nacht 1–n"); abgesetztes Fahrtband (Weiterfahrt, Entfernung, Aktionen unterwegs, Pfeil). Nächte +/- und Fixieren im Menü.
