@@ -650,3 +650,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v149
 - Etappenliste: Ankunftsdatum, Hotel, Nächte, Weiterfahrt-Datum mit Zielort. Nächte mit Plus/Minus ändern, danach Rückfrage, welche Etappe (oder das Reiseende) die Tage ausgleicht. Button „Auf Datum fixieren“ je Etappe mit Meldung; fixierte Etappen werden bei Nächte-Änderung, Verschieben, Löschen und Grunddaten nicht mehr verschoben (Meldung „Nicht möglich“).
+
+## v150
+- Flüge über die Tagesgrenze: Flug hat ein Landedatum (Button „Landung am Folgetag“, wird bei früherer Ankunftszeit automatisch vorgeschlagen). Beim Hinflug beginnen die Etappen am Landetag. Hinweise: Etappen-Start verschoben, Rückflug landet nach Reiseende, fixierte Etappe verschoben.

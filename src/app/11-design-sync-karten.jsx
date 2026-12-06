@@ -709,7 +709,7 @@
     /* v91: Etappenkette nach Verschieben/Loeschen neu aufbauen (Datum, Startorte) */
     const rtRechain = (stages, meta, firstFrom, staleIdx) => {
       const nn = (s) => Math.max(0, parseInt(s.nights, 10) || 0);
-      const iso = /^\d{4}-\d{2}-\d{2}$/.test((meta || {}).startDate || '') ? meta.startDate : null; let cur = iso;
+      const iso = /^\d{4}-\d{2}-\d{2}$/.test((meta || {}).startDate || '') ? meta.startDate : null; let cur = iso ? isoAdd(iso, Math.max(0, parseInt((meta || {}).arrivalShift, 10) || 0)) : null;
       return stages.map((s, i) => {
         const o = { ...s };
         if (i === 0) { if (firstFrom) o.fromCity = firstFrom; } else if (stages[i - 1].toCity) o.fromCity = stages[i - 1].toCity;
@@ -837,6 +837,11 @@
         if (ok && pu && rtDayDiff(pu, s0) > 0) L.push({ k: `car-p${i}`, warn: 1, t: `${nm}: Übernahme erst am ${fmt(pu)}, die Reise beginnt am ${fmt(s0)}.`, go: 'basics' });
         if (ok && dr && rtDayDiff(dr, e0) < 0) L.push({ k: `car-d${i}`, warn: 1, t: `${nm}: Rückgabe schon am ${fmt(dr)}, die Reise endet am ${fmt(e0)}.`, go: 'basics' });
       });
+      try { /* v150: Flug ueber die Tagesgrenze, fixierte Etappen */
+        const sh = rtOutShift(trip); if (ok && sh > 0) { const st0 = rtStageStarts((trip && trip.stages) || [], meta)[0]; if (st0) L.push({ k: 'fl-shift', t: `Der Hinflug landet ${sh === 1 ? 'einen Tag' : sh + ' Tage'} später. Die Etappen beginnen deshalb erst am ${fmt(st0.a)}.`, go: 'basics' }); }
+        const lb = fl.filter(isBack).sort((x, y) => (rtDeIso(x.departureDate) || '').localeCompare(rtDeIso(y.departureDate) || '')).pop(); const lbA = lb && rtDeIso(lb.arrivalDate); if (ok && lbA && lbA > e0) L.push({ k: 'fl-back-arr', warn: 1, t: `Der Rückflug landet erst am ${fmt(lbA)}, das Reiseende steht aber auf ${fmt(e0)}.`, go: 'basics' });
+        const sts = rtStageStarts((trip && trip.stages) || [], meta); ((trip && trip.stages) || []).forEach((s, i) => { if (s.fixedDate && sts[i] && sts[i].a !== s.fixedDate) L.push({ k: 'fix-' + s.id, warn: 1, t: `Etappe ${i + 1} (${String(s.toCity || '').split(',')[0]}) ist auf ${fmt(s.fixedDate)} fixiert, beginnt aber am ${fmt(sts[i].a)}.`, go: s.id }); });
+      } catch (e) {}
       try { /* v140: offene Reservierungen und Ruhetage */
         const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         ((trip && trip.stages) || []).forEach((s) => (s.localAttractions || []).forEach((a) => { if (/^\d{4}-\d{2}-\d{2}$/.test(a.resBy || '') && !rtActDone(a)) { const d = rtDayDiff(a.resBy, today); L.push({ k: `res-${a.id}`, warn: d <= 14 ? 1 : 0, t: d < 0 ? `Reservierung für „${a.name}“ war bis ${fmt(a.resBy)} nötig und ist noch offen.` : `Reservierung für „${a.name}“ bis ${fmt(a.resBy)} noch offen (in ${d} ${d === 1 ? 'Tag' : 'Tagen'}).`, go: { stage: s.id, step: 'do' } }); } }));

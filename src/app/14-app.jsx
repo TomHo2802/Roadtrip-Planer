@@ -291,6 +291,7 @@ function App() {
       // Einheitliche lokale Versionierung. Cloud-Uploads nur über explizite Konflikt-/Sync-Aktion.
       const saveTripData = async (updatedData, toastText = 'Lokal gespeichert!') => {
         if (isReadOnly) { showToast('Ansichtsmodus: Änderungen sind gesperrt.'); return; }
+        try { updatedData = rtSyncShift(updatedData); } catch (e) {}
         let withTimestamp;
         try { validateTripDateValues(updatedData, tripData); withTimestamp = normalizeTrip({ ...updatedData, meta: { ...updatedData.meta, schemaVersion: SCHEMA_VERSION, version: (Number(tripData.meta?.version)||1)+1, lastUpdated: new Date().toISOString() } }); }
         catch(e) { setStorageError('Änderung nicht gespeichert: ' + e.message); showToast('Eingaben ungültig – bitte prüfen.'); return; }
@@ -3368,10 +3369,19 @@ Quelle: ${lt.url}` : '') }] } });
                         type="text"
                         placeholder="Ankunft"
                         value={editingFlightModal.arrivalTime || ''}
-                        onChange={(e) => setEditingFlightModal({ ...editingFlightModal, arrivalTime: e.target.value })}
+                        onChange={(e) => { const v = e.target.value; const m = { ...editingFlightModal, arrivalTime: v }; const dd = dateInputValue(m.departureDate); const ta = rtTimeExact(String(v).replace(/\s*Uhr/, '')), td = rtTimeExact(String(m.departureTime || '').replace(/\s*Uhr/, '')); if (dd && ta && td && ta <= td && !dateInputValue(m.arrivalDate)) m.arrivalDate = isoAdd(dd, 1); setEditingFlightModal(m); }}
                         className="w-1/2 px-3 py-1.5 rounded-lg border border-slate-300"
                       />
                     </div>
+                  </div>
+                  <div data-flight-arrdate>
+                    <label className="font-bold text-slate-700 block mb-1">Landedatum (nur wenn anders als Abflugtag)</label>
+                    <div className="flex gap-2 items-center flex-wrap">
+                      <input type="date" min={dateInputValue(editingFlightModal.departureDate) || undefined} value={dateInputValue(editingFlightModal.arrivalDate)} onChange={(e) => setEditingFlightModal({ ...editingFlightModal, arrivalDate: e.target.value })} className="px-3 py-1.5 rounded-lg border border-slate-300" />
+                      <button type="button" data-flight-plus1 disabled={!dateInputValue(editingFlightModal.departureDate)} onClick={() => setEditingFlightModal({ ...editingFlightModal, arrivalDate: isoAdd(dateInputValue(editingFlightModal.departureDate), 1) })} className="min-h-[36px] px-3 rounded-lg border border-slate-300 text-xs font-semibold disabled:opacity-40">Landung am Folgetag</button>
+                      {dateInputValue(editingFlightModal.arrivalDate) && <button type="button" onClick={() => setEditingFlightModal({ ...editingFlightModal, arrivalDate: '' })} className="min-h-[36px] px-3 rounded-lg border border-slate-300 text-xs">Zurücksetzen</button>}
+                    </div>
+                    {/^hin/i.test(editingFlightModal.direction || '') && dateInputValue(editingFlightModal.arrivalDate) > dateInputValue(editingFlightModal.departureDate) && <div className="text-xs text-amber-900 mt-1">Hinflug über die Tagesgrenze: Die Etappen beginnen erst am Landetag.</div>}
                   </div>
                   <div>
                     <label className="font-bold text-slate-700 block mb-1">Buchungscode (PNR)</label>
