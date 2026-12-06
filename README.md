@@ -656,3 +656,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v151
 - Tage einer mehrtägigen Etappe heißen jetzt nach Datum (z. B. „Fr 15. Okt“) statt „Tag 1“.
+
+## v152
+- Aufräumen Schritt 1: Das alte große Etappenfenster ist entfernt (ca. 760 Zeilen). „Grunddaten bearbeiten“ und „Neue Etappe anlegen“ öffnen die neue Etappenseite. Das Hotelformular hat jetzt alle Felder des alten Fensters („Weitere Angaben“: Buchungscode, Links, Bewertung, Preise, Kreditkarte, Abbuchung, Parkhaus) und die Stornierung „Flexibel“.

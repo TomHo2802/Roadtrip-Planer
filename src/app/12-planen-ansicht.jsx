@@ -270,13 +270,13 @@
     }
 
     // kleines Formularfeld (ungesteuert, wird beim Speichern ausgelesen)
-    function SpF({ label, name, value, type, place, ph, rows, wide, opts, suffix }) {
+    function SpF({ label, name, value, type, place, ph, rows, wide, opts, suffix, free }) {
       const id = useRef('spf-' + Math.random().toString(36).slice(2)).current;
       if (type === 'time') return (<label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span><RtTimeIn name={name} value={value} suffix={suffix} /></label>);
       if (type === 'date') {
         const iso = rtDeIso(value); const out = iso && RT_RANGE.endDate && iso > RT_RANGE.endDate;
         return (<label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span>
-          <input id={id} name={name} type="date" defaultValue={iso} max={out ? undefined : (RT_RANGE.endDate || undefined)} /></label>);
+          <input id={id} name={name} type="date" defaultValue={iso} max={free || out ? undefined : (RT_RANGE.endDate || undefined)} /></label>);
       }
       return (
         <label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span>
@@ -553,7 +553,7 @@
         </div>);
     }
 
-    function RtStagePage({ trip, stage, idx, tab, setTab, onBack, onOpen, save, openEditor, onDelete, onUp, onDown, assist, wayTools }) {
+    function RtStagePage({ trip, stage, idx, tab, setTab, onBack, onOpen, save, onDelete, onUp, onDown, assist, wayTools }) {
       const stages = trip.stages || []; const n = stages.length;
       const isRet = rtIsRet(stages, idx);
       const rt = stage.routeToHotel || {}, h = stage.hotel || null; const acts = stage.localAttractions || []; const stops = rt.stopsOnWay || [];
@@ -562,8 +562,9 @@
       const [edit, setEdit] = useState(null); // 'basics' | 'route' | 'hotel' | 'stop:<i>' | 'stop:new' | 'act:<i>' | 'act:new'
       const [openRow, setOpenRow] = useState(null);
       const [day, setDay] = useState(0);
-      useEffect(() => { setEdit(null); setOpenRow(null); setDay(0); }, [stage.id]);
-      useEffect(() => { setEdit(null); setOpenRow(null); }, [tabNow]);
+      const keepEdit = useRef(false);
+      useEffect(() => { const q = window.__rtEdit; const mine = q && q.stageId === stage.id ? q.edit : null; if (mine) { window.__rtEdit = null; keepEdit.current = true; } setEdit(mine); setOpenRow(null); setDay(0); }, [stage.id]);
+      useEffect(() => { if (keepEdit.current) { keepEdit.current = false; return; } setEdit(null); setOpenRow(null); }, [tabNow]);
       useEffect(() => { const f = window.__rtFocusRow; if (!f || f.stageId !== stage.id) return; window.__rtFocusRow = null; setOpenRow(f.row); setTimeout(() => { try { const el = document.querySelector(`[data-row-key="${f.row}"]`); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 200); }, [stage.id, tabNow]);
       const hasHotel = !!(h && String(h.name || '').trim());
       const miss = !isRet && !hasHotel;
@@ -597,8 +598,9 @@
       const dndStops = rtUseDragSort(stops.length, reorderStop, !IS_READ_ONLY_COPY && edit === null);
       const moveStop_unused = (i, d) => { const j = i + d; if (j < 0 || j >= stops.length) return; put((s) => { const L = [...((s.routeToHotel || {}).stopsOnWay || [])]; const t = L[i]; L[i] = L[j]; L[j] = t; return { routeToHotel: { ...(s.routeToHotel || {}), stopsOnWay: L } }; }, 'Reihenfolge geändert'); setOpenRow('stop:' + j); };
       // --- Hotel
+      const rtHotelExtra = (v) => { const o = {}; ['bookingCode', 'bookingLink', 'hotelLink', 'rating', 'creditCard', 'chargeAnnounced', 'cardCharged', 'parkingGarageName', 'parkingGarageAddress', 'parkingGarageGps'].forEach((k) => { if (v[k] !== undefined) o[k] = v[k]; }); ['priceOldEur', 'priceUsd'].forEach((k) => { if (v[k] !== undefined) o[k] = v[k] === '' ? '' : rtNum(v[k]); }); return o; };
       const hotelBase = () => ({ name: '', rating: '', address: '', gps: '', checkIn: '', checkOut: '', breakfast: '', parking: '', cancelUntil: '', priceOldEur: '', priceNewEur: '', priceUsd: '', prepaid: '', creditCard: '', paidBy: '', splitAmong: [], parkingGarageName: '', parkingGarageAddress: '', parkingGarageGps: '', remarks: '', chargeAnnounced: '', cardCharged: '' });
-      const saveHotel = (v) => { put((s) => ({ hotel: { ...hotelBase(), ...(s.hotel || {}), name: v.name, address: v.address, gps: v.gps, checkIn: v.checkIn, checkOut: v.checkOut, priceNewEur: v.priceNewEur === '' ? '' : rtNum(v.priceNewEur), cancelUntil: v.cancelUntil, rooms: v.rooms || '', roomPlan: v.roomPlan || '', remarks: v.remarks } }), `Hotel „${v.name || 'ohne Namen'}“ gespeichert`); setEdit(null); };
+      const saveHotel = (v) => { put((s) => ({ hotel: { ...hotelBase(), ...(s.hotel || {}), name: v.name, address: v.address, gps: v.gps, checkIn: v.checkIn, checkOut: v.checkOut, priceNewEur: v.priceNewEur === '' ? '' : rtNum(v.priceNewEur), cancelUntil: v.cancelMode === 'flex' ? 'Flexibel' : v.cancelUntil, rooms: v.rooms || '', roomPlan: v.roomPlan || '', remarks: v.remarks, ...rtHotelExtra(v) } }), `Hotel „${v.name || 'ohne Namen'}“ gespeichert`); setEdit(null); };
       const toggleHotel = (k) => put((s) => ({ hotel: { ...(s.hotel || {}), [k]: isPositiveValue((s.hotel || {})[k]) ? 'nein' : 'ja' } }), '');
       const delHotel = () => { const nm = h && h.name; put(() => ({ hotel: null }), '', `Hotel „${nm || 'ohne Namen'}“ entfernt`); setEdit(null); };
       // --- Aktionen
@@ -657,7 +659,7 @@
               {edit !== 'basics' && <button type="button" data-sp-basics className="sp3-link v18-edit-only" onClick={() => setEdit('basics')}>Bearbeiten</button>}
             </div>
             {edit === 'basics' && (
-              <SpForm title="Grunddaten" onSave={saveBasics} onCancel={() => setEdit(null)} extra={<button type="button" className="sp3-btn" onClick={() => { setEdit(null); openEditor(stage, 'basics'); }}>Alle Felder …</button>}>
+              <SpForm title="Grunddaten" onSave={saveBasics} onCancel={() => setEdit(null)}>
                 {idx === 0 && <SpF label="Start" name="fromCity" value={stage.fromCity} place="city" wide />}
                 <SpF label="Ziel" name="toCity" value={stage.toCity} place="city" wide />
                 <SpF label="Nächte" name="nights" value={nights} type="number" />
@@ -708,18 +710,37 @@
           {tabNow === 'hotel' && <div data-sp-tab="hotel" className="sp3-body">
             {edit === 'hotel' ? (
               <section aria-label="Hotel bearbeiten" className="sp3-card">
-                <SpForm title={hasHotel ? 'Hotel bearbeiten' : 'Hotel eintragen'} onSave={saveHotel} onCancel={() => setEdit(null)} onDelete={h ? delHotel : null} delLabel="Hotel entfernen" extra={<button type="button" className="sp3-btn" onClick={() => { setEdit(null); openEditor(stage, 'hotel'); }}>Alle Felder …</button>}>
+                <SpForm title={hasHotel ? 'Hotel bearbeiten' : 'Hotel eintragen'} onSave={saveHotel} onCancel={() => setEdit(null)} onDelete={h ? delHotel : null} delLabel="Hotel entfernen">
                   <SpF label="Name" name="name" value={h && h.name} wide />
                   <SpF label="Adresse" name="address" value={h && h.address} place="addr" wide />
                   <SpF label="GPS" name="gps" value={h && h.gps} ph="GPS-Koordinaten (z. B. 47.27, 11.40)" />
                   <SpF label="Preis € (gesamt)" name="priceNewEur" value={h && h.priceNewEur} type="number" />
                   <SpF label="Check-in" name="checkIn" type="time" suffix=" Uhr" value={h && h.checkIn} />
                   <SpF label="Check-out" name="checkOut" type="time" suffix=" Uhr" value={h && h.checkOut} />
+                  <SpF label="Stornierung" name="cancelMode" value={h && /flexibel/i.test(h.cancelUntil || '') ? 'flex' : 'date'} opts={[['date', 'Mit Frist (Datum rechts)'], ['flex', 'Flexibel, jederzeit kostenlos']]} />
                   <SpF label="Kostenlos stornierbar bis" name="cancelUntil" type="date" value={h && h.cancelUntil} />
                   <SpF label="Zimmer und Betten" name="rooms" value={h && h.rooms} ph="z. B. 2 Doppelzimmer, 1 Zustellbett" wide />
                   <SpF label="Wer schläft wo" name="roomPlan" value={h && h.roomPlan} ph="z. B. Zimmer 1: Anna und Ben, Zimmer 2: Chris und Dana" rows={2} wide />
                   <SpF label="Bemerkungen" name="remarks" value={h && h.remarks} rows={3} wide />
-                  <p className="sp3-hint wide">Gebucht schaltest du im Hotel mit einem Tipp auf den Status um. Kreditkarte, Parkhaus und weitere Preise unter „Alle Felder“.</p>
+                  <details className="wide sp3-more" data-hotel-extra open={!!(h && (h.bookingCode || h.bookingLink || h.hotelLink || h.rating || h.priceOldEur || h.priceUsd || h.creditCard || h.chargeAnnounced || h.cardCharged || h.parkingGarageName))}>
+                    <summary className="font-semibold text-sm py-2 cursor-pointer">Weitere Angaben: Buchung, Preise, Karte, Parkhaus</summary>
+                    <div className="sp3-grid">
+                      <SpF label="Buchungscode" name="bookingCode" value={h && h.bookingCode} />
+                      <SpF label="Bewertung" name="rating" value={h && h.rating} />
+                      <SpF label="Buchungslink" name="bookingLink" value={h && h.bookingLink} wide />
+                      <SpF label="Hotel-Link" name="hotelLink" value={h && h.hotelLink} wide />
+                      <SpF label="Preis ursprünglich €" name="priceOldEur" value={h && h.priceOldEur} type="number" />
+                      <SpF label="Preis $" name="priceUsd" value={h && h.priceUsd} type="number" />
+                      <SpF label="Kreditkarte" name="creditCard" value={h && h.creditCard} opts={[['', '— keine —']].concat((trip.creditCards || []).map((c) => [c.name, c.name])).concat(h && h.creditCard && !(trip.creditCards || []).some((c) => c.name === h.creditCard) ? [[h.creditCard, h.creditCard]] : [])} />
+                      <span />
+                      <SpF label="Abbuchung angekündigt" name="chargeAnnounced" type="date" free value={h && h.chargeAnnounced} />
+                      <SpF label="Karte belastet am" name="cardCharged" type="date" free value={h && h.cardCharged} />
+                      <SpF label="Parkhaus / Parkplatz" name="parkingGarageName" value={h && h.parkingGarageName} wide />
+                      <SpF label="Parkhaus Adresse" name="parkingGarageAddress" value={h && h.parkingGarageAddress} place="addr" wide />
+                      <SpF label="Parkhaus GPS" name="parkingGarageGps" value={h && h.parkingGarageGps} />
+                    </div>
+                  </details>
+                  <p className="sp3-hint wide">Frühstück, Parkplatz und Vorab bezahlt schaltest du im Hotel mit einem Tipp um.</p>
                 </SpForm>
               </section>
             ) : hasHotel ? (
