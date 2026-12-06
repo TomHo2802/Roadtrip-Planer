@@ -295,3 +295,13 @@ html[data-dark="1"] .sp3 .sp3-seg [data-tabk="do"][aria-selected="true"]:not(#rt
 .sp3-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sp3-srow .sp3-lead{min-width:40px}
 .sp3 .sp3-chipb:not(#rt-x){font-size:13px!important;min-height:38px}
+
+/* v162: Etappenseite schmal, Karte rechts */
+html:not([data-ui="classic"]) .stage-page-mode .rt2-split>.rt2-mapbox:not(#rt-x){display:none!important}
+@media (min-width:1100px){
+  html:not([data-ui="classic"]) .stage-page-mode .rt2-split{display:flex;gap:20px;align-items:flex-start}
+  html:not([data-ui="classic"]) .stage-page-mode .rt2-split>.rt2-main:not(#rt-x){flex:0 1 640px!important;max-width:640px!important;min-width:0}
+  html:not([data-ui="classic"]) .stage-page-mode .rt2-split>.rt2-mapbox.rt2-stagemap:not(#rt-x){display:block!important;flex:1 1 380px;min-width:0;position:sticky;top:16px}
+  html:not([data-ui="classic"]) .stage-page-mode .sp3-body:not(#rt-x){column-count:1}
+  html:not([data-ui="classic"]) .stage-page-mode .rt2-stagemap .rt2-map:not(#rt-x){height:calc(100vh - 120px);min-height:420px}
+}

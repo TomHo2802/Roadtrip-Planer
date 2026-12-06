@@ -999,7 +999,7 @@ Quelle: ${lt.url}` : '') }] } });
                   })}
                   {(!openStageId || openStageId === 'travel-back') && <RtTravelStage kind="back" trip={tripData} open={openStageId === 'travel-back'} onOpen={(id) => openStagePage(id || 'travel-back')} onBack={() => setOpenStageId(null)} save={saveTripData} />}
                 </div>
-                </div>{!openStageId && <aside className="rt2-mapbox" aria-label="Karte der Etappen"><RtRouteMini trip={tripData} onOpen={(id) => openStagePage(id)} /></aside>}</div>
+                </div>{!openStageId && <aside className="rt2-mapbox" aria-label="Karte der Etappen"><RtRouteMini trip={tripData} onOpen={(id) => openStagePage(id)} /></aside>}{openStageId && (() => { const L = tripData.stages || [], k = L.findIndex((x) => x.id === openStageId); if (k < 0) return null; const prev = k > 0 ? { ...L[k - 1], localAttractions: [], routeToHotel: { ...(L[k - 1].routeToHotel || {}), stopsOnWay: [] } } : null; const ft = { ...tripData, stages: prev ? [prev, L[k]] : [L[k]], flights: [], rentalCars: [], travelDays: {} }; return <aside key={openStageId} className="rt2-mapbox rt2-stagemap" aria-label="Karte dieser Etappe"><RtRouteMini trip={ft} onOpen={(id, step, row) => openStagePage(id, step)} /></aside>; })()}</div>
                 {<>
 {/* Toolbar */}
                 <div className="bg-white rounded-xl p-3 sm:p-4 shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">

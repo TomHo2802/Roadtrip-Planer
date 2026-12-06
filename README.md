@@ -686,3 +686,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v161
 - Hotel und Vor Ort im Stil der Weg-Ansicht: Aktionen mit Stift/Papierkorb in der Zeile, Chips (Ideen vorschlagen, Andere Hotels suchen), Vorschlagsbereiche öffnen per Chip.
+
+## v162
+- Etappenseite am Laptop schmal (max. 640 px) mit Karte rechts (Strecke von der vorigen Etappe, Hotel, Stopps, Aktionen dieser Etappe); unter 1100 px ohne Karte.
