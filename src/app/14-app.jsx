@@ -2594,20 +2594,8 @@ Quelle: ${lt.url}` : '') }] } });
                   <div>
                     <label className="font-bold text-slate-700 block mb-1">Abflugzeit / Ankunftszeit</label>
                     <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Abflug"
-                        value={editingFlightModal.departureTime || ''}
-                        onChange={(e) => setEditingFlightModal({ ...editingFlightModal, departureTime: e.target.value })}
-                        className="w-1/2 px-3 py-1.5 rounded-lg border border-slate-300"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Ankunft"
-                        value={editingFlightModal.arrivalTime || ''}
-                        onChange={(e) => { const v = e.target.value; const m = { ...editingFlightModal, arrivalTime: v }; const dd = dateInputValue(m.departureDate); const ta = rtTimeExact(String(v).replace(/\s*Uhr/, '')), td = rtTimeExact(String(m.departureTime || '').replace(/\s*Uhr/, '')); if (dd && ta && td && ta <= td && !dateInputValue(m.arrivalDate)) m.arrivalDate = isoAdd(dd, 1); setEditingFlightModal(m); }}
-                        className="w-1/2 px-3 py-1.5 rounded-lg border border-slate-300"
-                      />
+                      <span className="w-1/2 block"><RtTimeIn suffix=" Uhr" value={editingFlightModal.departureTime} onChange={(v) => setEditingFlightModal({ ...editingFlightModal, departureTime: v })} className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white" /></span>
+                      <span className="w-1/2 block"><RtTimeIn suffix=" Uhr" value={editingFlightModal.arrivalTime} onChange={(v) => { const m = { ...editingFlightModal, arrivalTime: v }; const dd = dateInputValue(m.departureDate); const ta = rtTimeExact(String(v).replace(/\s*Uhr/, '')), td = rtTimeExact(String(m.departureTime || '').replace(/\s*Uhr/, '')); if (dd && ta && td && ta <= td && !dateInputValue(m.arrivalDate)) m.arrivalDate = isoAdd(dd, 1); setEditingFlightModal(m); }} className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white" /></span>
                     </div>
                   </div>
                   <div data-flight-arrdate>
@@ -2826,13 +2814,7 @@ Quelle: ${lt.url}` : '') }] } });
                         onChange={(e) => setEditingCarModal({ ...editingCarModal, pickupDate: e.target.value })}
                         className="w-1/2 px-3 py-1.5 rounded-lg border border-slate-300"
                       />
-                      <input
-                        type="text"
-                        placeholder="Uhrzeit"
-                        value={editingCarModal.pickupTime || ''}
-                        onChange={(e) => setEditingCarModal({ ...editingCarModal, pickupTime: e.target.value })}
-                        className="w-1/2 px-3 py-1.5 rounded-lg border border-slate-300"
-                      />
+                      <span className="w-1/2 block"><RtTimeIn suffix=" Uhr" value={editingCarModal.pickupTime} onChange={(v) => setEditingCarModal({ ...editingCarModal, pickupTime: v })} className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white" /></span>
                     </div>
                   </div>
                   <div>
@@ -2853,13 +2835,7 @@ Quelle: ${lt.url}` : '') }] } });
                         onChange={(e) => setEditingCarModal({ ...editingCarModal, dropoffDate: e.target.value })}
                         className="w-1/2 px-3 py-1.5 rounded-lg border border-slate-300"
                       />
-                      <input
-                        type="text"
-                        placeholder="Uhrzeit"
-                        value={editingCarModal.dropoffTime || ''}
-                        onChange={(e) => setEditingCarModal({ ...editingCarModal, dropoffTime: e.target.value })}
-                        className="w-1/2 px-3 py-1.5 rounded-lg border border-slate-300"
-                      />
+                      <span className="w-1/2 block"><RtTimeIn suffix=" Uhr" value={editingCarModal.dropoffTime} onChange={(v) => setEditingCarModal({ ...editingCarModal, dropoffTime: v })} className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white" /></span>
                     </div>
                   </div>
                   <div>

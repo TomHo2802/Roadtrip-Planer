@@ -659,3 +659,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v152
 - Aufräumen Schritt 1: Das alte große Etappenfenster ist entfernt (ca. 760 Zeilen). „Grunddaten bearbeiten“ und „Neue Etappe anlegen“ öffnen die neue Etappenseite. Das Hotelformular hat jetzt alle Felder des alten Fensters („Weitere Angaben“: Buchungscode, Links, Bewertung, Preise, Kreditkarte, Abbuchung, Parkhaus) und die Stornierung „Flexibel“.
+
+## v153
+- Aufräumen Schritt 2: Flug- und Mietwagenzeiten nutzen jetzt dasselbe minutengenaue Zeitfeld wie die übrigen Formulare. Nicht mehr benutzte alte Feld-Bausteine (Auswahlzeit, Check-in-Bereich, Datum mit Flexibel) entfernt.

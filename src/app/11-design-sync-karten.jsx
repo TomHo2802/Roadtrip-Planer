@@ -107,33 +107,6 @@
         </span>
       );
     }
-    function RtTimeSel({ value, onChange, suffix, className }) { return <RtTimeIn value={value} onChange={onChange} suffix={suffix} className={className} />; }
-    function RtCheckIn({ value, onChange }) {
-      const ts = rtTimesIn(value); const from = ts[0] || '', to = ts[1] || '';
-      const set = (f, t) => onChange(f ? (t ? `${f} - ${t} Uhr` : `${f} Uhr`) : '');
-      const after = from ? RT_T30.filter((x) => x > from).concat(from !== '00:00' ? ['00:00'] : []) : [];
-      const fromOpt = from && !RT_T30.includes(from) ? <option value={from}>{from}</option> : null;
-      const toOpt = to && !after.includes(to) ? <option value={to}>{to}</option> : null;
-      const onFrom = (v) => { const keep = to && v && (to === '00:00' || to > v) ? to : ''; set(v, keep); };
-      return (
-        <div data-checkin className="grid items-center gap-1.5" style={{ gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)' }}>
-          <select data-time30 value={from} onChange={(e) => onFrom(e.target.value)} className={RT_SEL_CLS} aria-label="Check-in von"><option value="">von</option>{fromOpt}{RT_T30.map((x) => <option key={x} value={x}>{x}</option>)}</select>
-          <span aria-hidden="true" className="text-slate-500 font-bold">–</span>
-          <select data-time30 value={to} onChange={(e) => set(from, e.target.value)} disabled={!from} className={RT_SEL_CLS} aria-label="Check-in bis"><option value="">bis</option>{toOpt}{after.map((x) => <option key={x} value={x}>{x}</option>)}</select>
-        </div>
-      );
-    }
-    function RtDateField({ value, onChange, flexible, className }) {
-      const v = String(value || ''); const iso = dateInputValue(v); const flex = /flexibel/i.test(v);
-      const legacy = v && !iso && !flex ? v : '';
-      return (
-        <div data-datefield>
-          <input type="date" value={iso} disabled={flex} onChange={(e) => onChange(e.target.value)} className={className || RT_SEL_CLS} />
-          {flexible && <label className="mt-1 flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" checked={flex} onChange={(e) => onChange(e.target.checked ? 'Flexibel' : '')} />Flexibel stornierbar</label>}
-          {legacy && <div className="mt-1 text-[11px] text-slate-500">Bisher: {legacy}. Ein Datum wählen ersetzt den Eintrag.</div>}
-        </div>
-      );
-    }
     function RtHotelFacts({ h }) {
       const items = [['Frühstück', h.breakfast], ['Parken', h.parking], ['Bereits bezahlt', h.prepaid]];
       const tone = (v) => { const s = String(v || '').trim().toLowerCase(); if (!s) return 'bg-slate-100 text-slate-500 border-slate-200'; if (/^(ja|yes|inkl|inklusive)/.test(s)) return 'bg-emerald-50 text-emerald-900 border-emerald-200'; if (/^(nein|no)/.test(s)) return 'bg-rose-50 text-rose-900 border-rose-200'; return 'bg-amber-50 text-amber-900 border-amber-200'; };
