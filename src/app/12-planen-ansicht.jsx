@@ -63,6 +63,27 @@
     const rtDayN = (a, b) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 864e5);
     const rtOutShift = (trip) => { const fl = ((trip && trip.flights) || []).filter((f) => /^hin/i.test(f.direction || '') && rtDeIso(f.departureDate)); if (!fl.length) return 0; const dep = fl.map((f) => rtDeIso(f.departureDate)).sort()[0], arr = fl.map((f) => rtDeIso(f.arrivalDate) || rtDeIso(f.departureDate)).sort().pop(); const d = rtDayN(dep, arr); return d >= 0 && d <= 3 ? d : 0; };
     const rtSyncShift = (d) => { const sh = rtOutShift(d), cur = parseInt((d.meta || {}).arrivalShift, 10) || 0; if (sh === cur) return d; const meta = { ...(d.meta || {}), arrivalShift: sh }; return { ...d, meta, stages: rtRechain(d.stages || [], meta, ((d.stages || [])[0] || {}).fromCity, []) }; };
+    /* v168: gebuchte Fluege verriegeln Anreise- und Rueckreisedaten */
+    const rtIsoOk = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+    const rtFlightsDir = (trip, back) => ((trip && trip.flights) || []).filter((f) => (back ? /^r(ü|ue)ck/i.test(f.direction || '') : /^hin/i.test(f.direction || '')) && rtDeIso(f.departureDate));
+    const rtLockInfo = (trip) => { const o = rtFlightsDir(trip, false).filter((f) => rtBooked('flight', f, trip)), b = rtFlightsDir(trip, true).filter((f) => rtBooked('flight', f, trip));
+      const O = o.length ? o.map((f) => rtDeIso(f.arrivalDate) || rtDeIso(f.departureDate)).sort().pop() : '', R = b.length ? b.map((f) => rtDeIso(f.departureDate)).sort().pop() : '';
+      return { out: o.length > 0, back: b.length > 0, O, R, oDep: o.length ? o.map((f) => rtDeIso(f.departureDate)).sort()[0] : '' }; };
+    const rtChainEnd = (trip) => { const st = rtStageStarts((trip && trip.stages) || [], trip && trip.meta); const l = st[st.length - 1]; return l ? l.d : ''; };
+    const rtChainStart = (trip) => { const st = rtStageStarts((trip && trip.stages) || [], trip && trip.meta); return st[0] ? st[0].a : ''; };
+    const rtLockViolation = (oldT, newT) => {
+      try {
+        const L = rtLockInfo(oldT); if (!L.out && !L.back) return '';
+        const near = (ref, a, b) => !rtIsoOk(a) || !rtIsoOk(b) || a === b || b === ref || (rtIsoOk(ref) && Math.abs(rtDayN(ref, b)) < Math.abs(rtDayN(ref, a)));
+        const oldF = (oldT.flights || []), newF = newT.flights || [];
+        for (const f of oldF) { const dir = /^hin/i.test(f.direction || '') ? 'out' : /^r(ü|ue)ck/i.test(f.direction || '') ? 'back' : ''; if (!dir || !rtBooked('flight', f, oldT)) continue; const g = newF.find((x) => x.id === f.id); const nm = `${f.flightNumber || (dir === 'out' ? 'Hinflug' : 'Rückflug')}`;
+          if (!g) return `Der Flug ${nm} ist gebucht und kann nicht gelöscht werden. Zuerst die Buchung aufheben.`;
+          if ((rtDeIso(g.departureDate) || '') !== (rtDeIso(f.departureDate) || '') || (rtDeIso(g.arrivalDate) || '') !== (rtDeIso(f.arrivalDate) || '')) return `Der Flug ${nm} ist gebucht: Abflug- und Ankunftsdatum sind gesperrt. Zuerst die Buchung aufheben (Schalter „gebucht“).`; }
+        if (L.out) { const a0 = rtChainStart(oldT), a1 = rtChainStart(newT); if (!near(L.O, a0, a1)) return `Der Hinflug ist gebucht. Diese Änderung würde den Beginn der ersten Etappe von ${rtFmtD(a0)} auf ${rtFmtD(a1)} verschieben. Die Anreise ist gesperrt.`; const s0 = (oldT.meta || {}).startDate, s1 = (newT.meta || {}).startDate; if (!near(L.oDep, s0, s1)) return `Der Hinflug ist gebucht: Der Reisebeginn (${rtFmtD(s0)}) ist gesperrt.`; }
+        if (L.back) { const e0 = rtChainEnd(oldT), e1 = rtChainEnd(newT); if (!near(L.R, e0, e1)) return `Der Rückflug ist gebucht (${rtFmtD(L.R)}). Diese Änderung würde das Ende der Etappen auf ${rtFmtD(e1)} verschieben. Die Rückreise ist gesperrt, Nächte lassen sich nur auf andere Etappen verteilen.`; const d0 = (oldT.meta || {}).endDate, d1 = (newT.meta || {}).endDate; if (!near(L.R, d0, d1)) return `Der Rückflug ist gebucht: Das Reiseende (${rtFmtD(d0)}) ist gesperrt.`; }
+      } catch (e) {}
+      return '';
+    };
     const rtDayLbl = (trip, stage, d) => { const stg = (trip && trip.stages) || []; const i = stg.findIndex((x) => x.id === stage.id); let a = (rtStageStarts(stg, trip && trip.meta)[i] || {}).a;
       if (!a) { const dr = String(stage.dateRange || ''), m = /^\s*(\d{1,2})\.(\d{1,2})\./.exec(dr), y = (dr.match(/(\d{4})/) || [])[1]; if (m && y) a = `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
       return a ? rtFmtD(isoAdd(a, d - 1)) : `Tag ${d}`; };
@@ -85,8 +106,8 @@
       const test = (target) => { const t = rtApplyNights(trip, idx, delta, target); const b = rtFixBroken(t.stages, t.meta); return { t, bad: b.length ? b[0] : -1 }; };
       stages.forEach((o, j) => { if (j === idx) return; const nj = Math.max(0, parseInt(o.nights, 10) || 0); if (nj < 1 || nj - delta < 1) return; const r = test(j);
         opts.push({ label: `${rtNm(o, j)}: ${nj} → ${nj - delta} ${nj - delta === 1 ? 'Nacht' : 'Nächte'}`, disabled: r.bad >= 0, hint: r.bad >= 0 ? `${rtNm(stages[r.bad], r.bad)} ist fixiert und würde sich verschieben.` : '', run: () => { save(r.t, `Gespeichert: ${rtNm(s, idx)} ${delta > 0 ? '+' : '−'}1 Nacht, ${rtNm(o, j)} ${delta > 0 ? '−' : '+'}1 Nacht. Alle Daten angepasst.`); rtUndo('Nächte geändert', trip); } }); });
-      const re = test('end'); const e0 = (trip.meta || {}).endDate; const ne = /^\d{4}-\d{2}-\d{2}$/.test(e0 || '') ? isoAdd(e0, delta) : '';
-      opts.push({ label: delta > 0 ? `Reise verlängern${ne ? ` (Reiseende ${rtFmtD(ne)})` : ''}` : `Reise verkürzen${ne ? ` (Reiseende ${rtFmtD(ne)})` : ''}`, disabled: re.bad >= 0, hint: re.bad >= 0 ? `${rtNm(stages[re.bad], re.bad)} ist fixiert und würde sich verschieben.` : '', run: () => { save(re.t, `Gespeichert: ${rtNm(s, idx)} ${delta > 0 ? '+' : '−'}1 Nacht.${ne ? ` Reiseende jetzt ${rtFmtD(ne)}.` : ''} Folgeetappen verschoben.`); rtUndo('Nächte geändert', trip); } });
+      const re0 = test('end'); const lkB = rtLockInfo(trip).back; const re = lkB ? { ...re0, bad: 0, lock: true } : re0; const e0 = (trip.meta || {}).endDate; const ne = /^\d{4}-\d{2}-\d{2}$/.test(e0 || '') ? isoAdd(e0, delta) : '';
+      opts.push({ label: delta > 0 ? `Reise verlängern${ne ? ` (Reiseende ${rtFmtD(ne)})` : ''}` : `Reise verkürzen${ne ? ` (Reiseende ${rtFmtD(ne)})` : ''}`, disabled: re.bad >= 0, hint: re.lock ? 'Der Rückflug ist gebucht, das Reiseende ist gesperrt.' : re.bad >= 0 ? `${rtNm(stages[re.bad], re.bad)} ist fixiert und würde sich verschieben.` : '', run: () => { save(re.t, `Gespeichert: ${rtNm(s, idx)} ${delta > 0 ? '+' : '−'}1 Nacht.${ne ? ` Reiseende jetzt ${rtFmtD(ne)}.` : ''} Folgeetappen verschoben.`); rtUndo('Nächte geändert', trip); } });
       rtDlg({ title: `${rtNm(s, idx)}: ${n} → ${nw} ${nw === 1 ? 'Nacht' : 'Nächte'}`, body: delta > 0 ? 'Wo sollen die zusätzliche Nacht und der Tag herkommen? Wähle die Etappe, die dafür eine Nacht abgibt.' : 'Eine Nacht wird frei. Wohin soll der Tag gehen?', actions: opts, cancel: 'Abbrechen' });
     };
     const rtToggleFix = (trip, idx, save) => {
@@ -536,7 +557,7 @@
           <span className="rt2-rail" aria-hidden="true"><span className="rt2-badge">{out ? '✈' : '⌂'}</span></span>
           <div className="rt2-body">
             <button type="button" data-readonly-allow data-stage-open onClick={() => onOpen(id)} className="rt2-open" aria-label={`${title} öffnen`}>
-              <span className="rt2-top"><span className="rt2-name">{title}</span><span className="rt2-date">{day}</span></span>
+              <span className="rt2-top"><span className="rt2-name">{title}</span><span className="rt2-date">{day}{(out ? rtLockInfo(trip).out : rtLockInfo(trip).back) ? ' 🔒' : ''}</span></span>
               <span className="rt2-sub"><span className="rt2-chips">
                 <span className="rt2-chip">{sub}</span>
                 {steps.length ? <span className="rt2-chip ok">{steps.length} {steps.length === 1 ? 'Schritt' : 'Schritte'}{withNav ? ` · ${withNav} mit Navigation` : ''}</span> : <span className="rt2-chip miss" data-miss="1">Ablauf fehlt</span>}

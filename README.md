@@ -704,3 +704,7 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v167
 - Hotelkarte: Links Booking/Google (plus Buchungs- und Hotel-Link, falls eingetragen) bleiben sichtbar; Frühstück/Parkplatz/Vorab bezahlt grün wenn vorhanden, leicht rot wenn nicht.
+
+## v168
+- Gebuchte Flüge verriegeln Anreise und Rückreise: Flugdaten, Reisebeginn, Ende der Etappen und Reiseende lassen sich nicht mehr verschieben (zentral beim Speichern), "Reise verlängern" gesperrt, 🔒 an Anreise/Rückreise.
+- Datums-Abgleich im Planungsstand: Etappenende vs. Reiseende vs. Rückflug, Hinflug-Landung vs. erste Etappe, angezeigtes Datum je Etappe.

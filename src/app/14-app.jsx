@@ -290,6 +290,7 @@ function App() {
       const saveTripData = async (updatedData, toastText = 'Lokal gespeichert!') => {
         if (isReadOnly) { showToast('Ansichtsmodus: Änderungen sind gesperrt.'); return; }
         try { updatedData = rtSyncShift(updatedData); } catch (e) {}
+        { const lockMsg = rtLockViolation(tripDataRef.current || tripData, updatedData); if (lockMsg) { if (window.rtNotice) window.rtNotice(lockMsg); else showToast(lockMsg); return; } }
         let withTimestamp;
         try { validateTripDateValues(updatedData, tripData); withTimestamp = normalizeTrip({ ...updatedData, meta: { ...updatedData.meta, schemaVersion: SCHEMA_VERSION, version: (Number(tripData.meta?.version)||1)+1, lastUpdated: new Date().toISOString() } }); }
         catch(e) { setStorageError('Änderung nicht gespeichert: ' + e.message); showToast('Eingaben ungültig – bitte prüfen.'); return; }
