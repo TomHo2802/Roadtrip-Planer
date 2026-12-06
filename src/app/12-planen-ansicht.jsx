@@ -187,7 +187,7 @@
         ((s.routeToHotel || {}).stopsOnWay || []).forEach((a, ai) => { const g = parseGps(a.gps || ''); if (!g) { noGps++; return; } const why = [!String(a.name || '').trim() ? 'Name' : '', !String(a.time || '').trim() ? 'Zeitpunkt' : ''].filter(Boolean); extra.push({ g, kind: 'stop', row: 'stop:' + ai, tab: 'way', id: s.id, name: a.name || 'Stopp', ok: !why.length, why }); });
       });
       const TR = ['out', 'back'].map((k) => ({ k, ...rtTravelMapPts(trip, k) })).map((t) => ({ ...t, pts: t.pts.filter((q) => !pts.some((p) => haversineM(p.g, q.g) < 150)) }));
-      const [geoV, setGeoV] = useState(0);
+      const [geoV, setGeoV] = useState(0); const sugGrp = useRef(null); const [sugV, setSugV] = useState(0); useEffect(() => { const f = () => setSugV((v) => v + 1); window.addEventListener('rt-sug', f); return () => window.removeEventListener('rt-sug', f); }, []);
       const legs = []; { let prev = null; ((trip && trip.stages) || []).forEach((s, i) => { const p = pts.find((q) => q.i === i); if (!p) return; const via = ((s.routeToHotel || {}).stopsOnWay || []).map((a) => parseGps(a.gps || '')).filter(Boolean); if (prev) legs.push({ w: [prev, ...via, p.g] }); prev = p.g; }); TR.forEach((t) => { if (t.pts.length > 1) legs.push({ w: t.pts.map((q) => q.g) }); }); legs.forEach((l) => { l.key = rtRoadKey(l.w); }); }
       const legSig = legs.map((l) => l.key).join('|');
       useEffect(() => {
@@ -201,9 +201,16 @@
         if (!window.L || !el.current || mapRef.current) return; const L = window.L;
         const map = L.map(el.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: true });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
-        mapRef.current = map; grp.current = L.layerGroup().addTo(map); hint.current = L.layerGroup().addTo(map); map.setView([28, -82], 5);
+        mapRef.current = map; grp.current = L.layerGroup().addTo(map); sugGrp.current = L.layerGroup().addTo(map); hint.current = L.layerGroup().addTo(map); map.setView([28, -82], 5);
         return () => { try { map.remove(); } catch (e) {} mapRef.current = null; };
       }, []);
+      useEffect(() => {
+        const L = window.L, map = mapRef.current; if (!L || !map || !sugGrp.current) return; sugGrp.current.clearLayers(); const S = window.__rtSug; if (!S) return;
+        const pts = []; (S.anchors || []).forEach((a) => { if (a) pts.push(a); });
+        if (S.via) L.polyline(S.via, { color: '#1F4E8C', weight: 4, opacity: 0.9, dashArray: '8 8', interactive: false }).addTo(sugGrp.current);
+        S.items.forEach((c) => { const on = c.id === S.selId; pts.push([c.lat, c.lon]); L.circleMarker([c.lat, c.lon], { radius: on ? 11 : 7, color: '#1F4E8C', weight: on ? 3 : 2, fillColor: on ? '#1F4E8C' : '#fff', fillOpacity: 1 }).bindTooltip(c.label).on('click', () => { if (S.onSelect) S.onSelect(c.id); }).addTo(sugGrp.current); });
+        const sel = S.items.find((c) => c.id === S.selId); if (sel) { try { map.panTo([sel.lat, sel.lon]); } catch (e) {} } else if (pts.length > 1) { try { map.fitBounds(pts, { padding: [30, 30], maxZoom: 14, animate: false }); } catch (e) {} }
+      }, [sugV]);
       useEffect(() => {
         const L = window.L, map = mapRef.current; if (!L || !map || !grp.current) return; grp.current.clearLayers();
         const accent = getComputedStyle(document.documentElement).getPropertyValue('--u-acc').trim() || '#2457D6';

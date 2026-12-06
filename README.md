@@ -692,3 +692,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v163
 - Etappenkarte je Reiter: Weg = Route mit Stopps; Hotel = Ort bzw. Hotel (näher gezoomt); Vor Ort = Aktionen, ohne Aktionen mit GPS der Ort.
+
+## v164
+- Vorschlagsbereiche (Weg, Hotel, Vor Ort) nutzen die Etappenkarte rechts statt eigener Karte: Vorschläge als Punkte, Auswahl per Klick, Umweg-Linie bei Weg. Unter 1100 px bleibt die kleine Karte im Bereich.
