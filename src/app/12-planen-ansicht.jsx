@@ -775,8 +775,9 @@
                 </div>
                 {h.remarks && <SpMore text={h.remarks} />}
                 <div className="sp3-acts">
-                  <SpMaps gps={h.gps} address={h.address} name={h.name} label="Navigation" big />
-                  <button type="button" data-sp-edit-hotel className="sp3-btn v18-edit-only" onClick={() => setEdit('hotel')}>Bearbeiten</button>
+                  <SpMaps gps={h.gps} address={h.address} name={h.name} label="Navigation" />
+                  <button type="button" data-sp-edit-hotel className="sp3-chipb v18-edit-only" onClick={() => setEdit('hotel')}>✎ Bearbeiten</button>
+                  <button type="button" data-hotel-suggest className="sp3-chipb v18-edit-only" onClick={() => window.dispatchEvent(new CustomEvent('rt-assist', { detail: { stageId: stage.id, step: 'hotel' } }))}>Andere Hotels suchen</button>
                 </div>
               </section>
             ) : (
@@ -797,16 +798,16 @@
             <section aria-label="Aktionen vor Ort" className="sp3-card list">
               {!shownActs.length && edit !== 'act:new' && <p className="sp3-empty">{acts.length ? 'An diesem Tag ist nichts geplant.' : `Noch keine Aktionen in ${stage.toCity || 'diesem Ort'}.`}</p>}
               {shownActs.map(({ a, i, d }) => edit === 'act:' + i ? <div key={a.id || i} className="sp3-in">{actForm(i)}</div> : (
-                <SpRow key={a.id || i} k={'act:' + i} open={openRow === 'act:' + i} setOpen={setOpenRow} lead={/^\d{1,2}:\d{2}/.test(String(a.time || '')) ? String(a.time).slice(0, 5) : String(i + 1)} title={a.name || 'Aktion'} sub={[nightsC >= 2 ? `Tag ${d}` : '', /^\d{1,2}:\d{2}/.test(String(a.time || '')) ? '' : a.time, a.category, a.booked, ...rtActTags(a), rtNum(a.priceEur) > 0 ? formatEur(a.priceEur) : ''].filter(Boolean).join(' · ')}>
-                                    {a.notes && <p className="sp3-note">{a.notes}</p>}
-                  {a.address && <p className="sp3-mute">{a.address}</p>}
-                  <div className="sp3-acts">
-                    <SpMaps gps={a.gps} address={a.address} name={a.name} />
-                    <button type="button" className="sp3-btn sm v18-edit-only" data-sp-edit onClick={() => setEdit('act:' + i)}>Bearbeiten</button>
-                    <button type="button" className="sp3-btn sm del v18-edit-only" data-sp-del-row onClick={() => delAct(i)}>Löschen</button>
+                <div key={a.id || i} data-row-key={'act:' + i} data-sp-row data-act-row className="sp3-row sp3-srow">
+                  <div className="sp3-srow-in">
+                    <span className="sp3-lead">{/^\d{1,2}:\d{2}/.test(String(a.time || '')) ? String(a.time).slice(0, 5) : String(i + 1)}</span>
+                    <span className="sp3-grow"><span className="sp3-rt">{a.name || 'Aktion'}</span>{(()=>{ const sb = [nightsC >= 2 ? `Tag ${d}` : '', /^\d{1,2}:\d{2}/.test(String(a.time || '')) ? '' : a.time, a.category, a.booked, ...rtActTags(a), rtNum(a.priceEur) > 0 ? formatEur(a.priceEur) : ''].filter(Boolean).join(' · '); return sb ? <span className="sp3-mute">{sb}</span> : null; })()}{a.notes && <span className="sp3-mute sp3-clip">{a.notes}</span>}</span>
+                    <SpMaps gps={a.gps} address={a.address} name={a.name} label="Karte" />
+                    <button type="button" className="sp3-ico v18-edit-only" data-sp-edit aria-label="Aktion bearbeiten" title="Bearbeiten" onClick={() => setEdit('act:' + i)}>✎</button>
+                    <button type="button" className="sp3-ico del v18-edit-only" data-sp-del-row aria-label="Aktion löschen" title="Löschen" onClick={() => delAct(i)}>🗑</button>
                   </div>
-                </SpRow>))}
-              {edit === 'act:new' ? <div className="sp3-in">{actForm(null)}</div> : <div className="sp3-addrow v18-edit-only"><button type="button" data-sp-add-act className="sp3-btn" onClick={() => setEdit('act:new')}>+ Aktion</button></div>}
+                </div>))}
+              {edit === 'act:new' ? <div className="sp3-in">{actForm(null)}</div> : <div className="sp3-addrow sp3-chips v18-edit-only"><button type="button" data-sp-add-act className="sp3-chipb pri" onClick={() => setEdit('act:new')}>+ Aktion</button><button type="button" data-do-suggest className="sp3-chipb" onClick={() => window.dispatchEvent(new CustomEvent('rt-assist', { detail: { stageId: stage.id, step: 'do' } }))}>Ideen vorschlagen</button></div>}
             </section>
             {assist('do')}
           </div>}

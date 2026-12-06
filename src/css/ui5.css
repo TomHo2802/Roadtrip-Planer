@@ -291,3 +291,7 @@ html[data-dark="1"] .sp3 .sp3-seg [data-tabk="do"][aria-selected="true"]:not(#rt
 .rt-calc-type select{margin-top:4px}
 .sp3 .sp3-more p{background:#FEF3C7;color:#78350F;border-radius:10px;padding:6px 10px;font-size:12.5px}
 .sp3 .sp3-more p.clamp{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+
+.sp3-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp3-srow .sp3-lead{min-width:40px}
+.sp3 .sp3-chipb:not(#rt-x){font-size:13px!important;min-height:38px}

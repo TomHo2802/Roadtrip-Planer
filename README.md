@@ -683,3 +683,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v160
 - Etappenseite kompakt: farbige Reiter mit Symbolen, ⋯-Menü statt "Bearbeiten", kompakte Streckenzeile mit "Neu berechnen" (Routenart aufklappbar), Stopps mit Stift/Papierkorb direkt in der Zeile, Aktionsleiste (+ Stopp, Ziele vorschlagen, Auf Karte wählen), Routen-Hinweis als gelbe Zeile.
+
+## v161
+- Hotel und Vor Ort im Stil der Weg-Ansicht: Aktionen mit Stift/Papierkorb in der Zeile, Chips (Ideen vorschlagen, Andere Hotels suchen), Vorschlagsbereiche öffnen per Chip.
