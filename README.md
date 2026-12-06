@@ -647,3 +647,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v148
 - Uhrzeiten minutengenau: Zeitfelder (Schritt, Aktion, Hotel Check-in/Check-out, Aktivität) sind jetzt echte Zeitfelder mit Vorschlägen im 30-Minuten-Takt statt reiner Auswahllisten. Alte Textangaben bleiben erhalten, bis eine Zeit gewählt wird.
+
+## v149
+- Etappenliste: Ankunftsdatum, Hotel, Nächte, Weiterfahrt-Datum mit Zielort. Nächte mit Plus/Minus ändern, danach Rückfrage, welche Etappe (oder das Reiseende) die Tage ausgleicht. Button „Auf Datum fixieren“ je Etappe mit Meldung; fixierte Etappen werden bei Nächte-Änderung, Verschieben, Löschen und Grunddaten nicht mehr verschoben (Meldung „Nicht möglich“).

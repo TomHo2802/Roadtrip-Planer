@@ -58,7 +58,54 @@
     const rtTripKm = (trip) => Math.round(((trip && trip.stages) || []).reduce((a, s) => a + rtKmOf((s.routeToHotel || {}).distanceKm), 0));
     const RT_WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], RT_MO = ['Jan', 'Feb', 'März', 'Apr', 'Mai', 'Juni', 'Juli', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
     const rtShortDate = (dr) => { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})?/.exec(String(dr || '')); if (!m) return ''; const y = m[3] || ((String(dr).match(/(\d{4})/) || [])[1]); if (!y) return `${+m[1]}. ${RT_MO[+m[2] - 1] || ''}`; const d = new Date(+y, +m[2] - 1, +m[1]); return `${RT_WD[d.getDay()]} ${+m[1]}. ${RT_MO[+m[2] - 1] || ''}`; };
-    function RtStageRow({ stage, idx, count, today, onOpen, onBasics, onUp, onDown, onDelete, dnd, oi }) {
+    /* v149: Ankunft/Weiterfahrt je Etappe, Nächte ändern mit Rückfrage, Etappe auf Datum fixieren */
+    const rtFmtD = (iso) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return ''; const d = new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)); return `${RT_WD[d.getDay()]} ${+iso.slice(8, 10)}. ${RT_MO[+iso.slice(5, 7) - 1]}`; };
+    const rtStageStarts = (stages, meta) => { const s0 = (meta || {}).startDate; if (!/^\d{4}-\d{2}-\d{2}$/.test(s0 || '')) return stages.map(() => null); let cur = s0; return stages.map((s) => { const a = cur; cur = isoAdd(cur, Math.max(0, parseInt(s.nights, 10) || 0)); return { a, d: cur }; }); };
+    const rtFixBroken = (stages, meta) => { const st = rtStageStarts(stages, meta); const o = []; stages.forEach((s, i) => { if (s.fixedDate && st[i] && st[i].a !== s.fixedDate) o.push(i); }); return o; };
+    const rtNm = (s, i) => `Etappe ${i + 1} (${String(s.toCity || 'ohne Ziel').split(',')[0]})`;
+    const rtDlg = (d) => { try { window.dispatchEvent(new CustomEvent('rt-dialog', { detail: d })); } catch (e) {} };
+    const rtApplyNights = (trip, idx, delta, target) => {
+      const nn = (s) => Math.max(0, parseInt(s.nights, 10) || 0); const meta0 = trip.meta || {}; let meta = meta0;
+      let st = (trip.stages || []).map((s, i) => (i === idx ? { ...s, nights: nn(s) + delta } : (target === i ? { ...s, nights: nn(s) - delta } : s)));
+      if (target === 'end' && /^\d{4}-\d{2}-\d{2}$/.test(meta0.endDate || '')) meta = { ...meta0, endDate: isoAdd(meta0.endDate, delta) };
+      st = rtRechain(st, meta, ((trip.stages || [])[0] || {}).fromCity, []);
+      return { ...trip, meta, stages: st };
+    };
+    const rtAskNights = (trip, idx, delta, save) => {
+      const stages = trip.stages || [], s = stages[idx], n = Math.max(0, parseInt(s.nights, 10) || 0), nw = n + delta;
+      if (nw < 1 || nw > 60) return;
+      const opts = []; const hasStart = /^\d{4}-\d{2}-\d{2}$/.test((trip.meta || {}).startDate || '');
+      const test = (target) => { const t = rtApplyNights(trip, idx, delta, target); const b = rtFixBroken(t.stages, t.meta); return { t, bad: b.length ? b[0] : -1 }; };
+      stages.forEach((o, j) => { if (j === idx) return; const nj = Math.max(0, parseInt(o.nights, 10) || 0); if (nj < 1 || nj - delta < 1) return; const r = test(j);
+        opts.push({ label: `${rtNm(o, j)}: ${nj} → ${nj - delta} ${nj - delta === 1 ? 'Nacht' : 'Nächte'}`, disabled: r.bad >= 0, hint: r.bad >= 0 ? `${rtNm(stages[r.bad], r.bad)} ist fixiert und würde sich verschieben.` : '', run: () => { save(r.t, `Gespeichert: ${rtNm(s, idx)} ${delta > 0 ? '+' : '−'}1 Nacht, ${rtNm(o, j)} ${delta > 0 ? '−' : '+'}1 Nacht. Alle Daten angepasst.`); rtUndo('Nächte geändert', trip); } }); });
+      const re = test('end'); const e0 = (trip.meta || {}).endDate; const ne = /^\d{4}-\d{2}-\d{2}$/.test(e0 || '') ? isoAdd(e0, delta) : '';
+      opts.push({ label: delta > 0 ? `Reise verlängern${ne ? ` (Reiseende ${rtFmtD(ne)})` : ''}` : `Reise verkürzen${ne ? ` (Reiseende ${rtFmtD(ne)})` : ''}`, disabled: re.bad >= 0, hint: re.bad >= 0 ? `${rtNm(stages[re.bad], re.bad)} ist fixiert und würde sich verschieben.` : '', run: () => { save(re.t, `Gespeichert: ${rtNm(s, idx)} ${delta > 0 ? '+' : '−'}1 Nacht.${ne ? ` Reiseende jetzt ${rtFmtD(ne)}.` : ''} Folgeetappen verschoben.`); rtUndo('Nächte geändert', trip); } });
+      rtDlg({ title: `${rtNm(s, idx)}: ${n} → ${nw} ${nw === 1 ? 'Nacht' : 'Nächte'}`, body: delta > 0 ? 'Wo sollen die zusätzliche Nacht und der Tag herkommen? Wähle die Etappe, die dafür eine Nacht abgibt.' : 'Eine Nacht wird frei. Wohin soll der Tag gehen?', actions: opts, cancel: 'Abbrechen' });
+    };
+    const rtToggleFix = (trip, idx, save) => {
+      const stages = trip.stages || [], s = stages[idx], st = rtStageStarts(stages, trip.meta)[idx];
+      if (s.fixedDate) { rtDlg({ title: `Fixierung von ${rtNm(s, idx)} lösen?`, body: `Die Etappe ist auf ${rtFmtD(s.fixedDate)} fixiert. Ohne Fixierung kann sie sich durch Änderungen anderer Etappen verschieben.`, actions: [{ label: 'Fixierung lösen', run: () => save({ ...trip, stages: stages.map((x, i) => { if (i !== idx) return x; const { fixedDate, ...r } = x; return r; }) }, 'Fixierung gelöst') }], cancel: 'Fixiert lassen' }); return; }
+      if (!st) { rtDlg({ title: 'Fixieren nicht möglich', body: 'Zum Fixieren braucht die Reise ein Abreisedatum (Buchen → Reisedaten).', actions: [], cancel: 'OK' }); return; }
+      save({ ...trip, stages: stages.map((x, i) => (i === idx ? { ...x, fixedDate: st.a } : x)) }, '');
+      rtDlg({ title: `${rtNm(s, idx)} ist fixiert`, body: `Die Ankunft am ${rtFmtD(st.a)} ist festgesetzt. Die Etappe lässt sich nicht mehr verschieben: Änderungen der Nächte, Verschieben und Löschen anderer Etappen, die ihr Datum ändern würden, werden blockiert.`, actions: [], cancel: 'OK' });
+    };
+    const rtGuardFix = (stages, meta) => { const b = rtFixBroken(stages, meta); if (!b.length) return false; const s = stages[b[0]]; rtDlg({ title: 'Nicht möglich', body: `${rtNm(s, b[0])} ist auf ${rtFmtD(s.fixedDate)} fixiert und würde sich verschieben. Löse zuerst die Fixierung.`, actions: [], cancel: 'OK' }); return true; };
+    function RtDialogHost() {
+      const [d, setD] = useState(null);
+      useEffect(() => { const f = (e) => setD(e.detail || null); window.addEventListener('rt-dialog', f); return () => window.removeEventListener('rt-dialog', f); }, []);
+      useEffect(() => { if (!d) return; const k = (e) => { if (e.key === 'Escape') setD(null); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, [d]);
+      if (!d) return null;
+      return ReactDOM.createPortal(
+        <div data-rt-dialog role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setD(null); }} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.5)', zIndex: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div role="dialog" aria-modal="true" aria-label={d.title} className="bg-white rounded-2xl shadow-xl w-full max-w-md p-4 space-y-3" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
+            <h3 className="text-base font-bold text-slate-900 m-0">{d.title}</h3>
+            {d.body && <p className="text-sm text-slate-700 m-0">{d.body}</p>}
+            <div className="space-y-2">{(d.actions || []).map((a, i) => <div key={i}><button type="button" data-rt-dlg-act={i} disabled={a.disabled} onClick={() => { setD(null); a.run(); }} className="w-full text-left min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white font-semibold text-sm text-slate-900 hover:bg-slate-50 disabled:opacity-50 disabled:hover:bg-white">{a.label}</button>{a.hint && <div className="text-xs text-red-800 mt-0.5 px-1">{a.hint}</div>}</div>)}</div>
+            <button type="button" data-rt-dlg-close onClick={() => setD(null)} className="w-full min-h-[44px] rounded-xl bg-slate-800 text-white font-semibold text-sm">{d.cancel || 'OK'}</button>
+          </div>
+        </div>, document.body);
+    }
+    function RtStageRow({ stage, idx, count, today, onOpen, onBasics, onUp, onDown, onDelete, dnd, oi, info, nextTo, onNights, onFix }) {
       const n = Math.max(0, parseInt(stage.nights, 10) || 0), h = (stage.hotel || {}).name, rt = stage.routeToHotel || {}, km = rtKmOf(rt.distanceKm);
       const ret = idx === count - 1 && count > 1 && n === 0, same = String(stage.fromCity || '').trim().toLowerCase() === String(stage.toCity || '').trim().toLowerCase();
       const missH = n > 0 && !String(h || '').trim(), missR = !same && !String(rt.distanceKm || '').trim(), acts = (stage.localAttractions || []).length;
@@ -68,7 +115,7 @@
           <span className="rt2-rail" aria-hidden="true"><span className="rt2-badge">{idx + 1}</span></span>
           <div className="rt2-body">
             <button type="button" data-readonly-allow data-dnd-ok data-stage-open onClick={() => { if (dnd && dnd.wasDrag()) return; onOpen(); }} onPointerDown={dnd && dnd.can ? (e) => dnd.onPointerDown(oi, e) : undefined} onKeyDown={dnd && dnd.can ? (e) => dnd.keyMove(oi, e) : undefined} onContextMenu={dnd && dnd.can ? (e) => { if (dnd.dragging != null) e.preventDefault(); } : undefined} className="rt2-open" aria-label={`Etappe ${idx + 1}: ${stage.fromCity || 'Start'} nach ${to} öffnen`}>
-              <span className="rt2-top"><span className="rt2-name">{dnd && dnd.can && <span className="rt-grip" data-rt-grip aria-hidden="true" title="Gedrückt halten und ziehen zum Sortieren" style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} />}{to}{today && <span className="rt2-tag">Heute</span>}</span><span className="rt2-date">{rtShortDate(stage.dateRange)}{stage.fromCity && !same ? ` · ab ${String(stage.fromCity).split(',')[0]}` : ''}</span></span>
+              <span className="rt2-top"><span className="rt2-name">{dnd && dnd.can && <span className="rt-grip" data-rt-grip aria-hidden="true" title="Gedrückt halten und ziehen zum Sortieren" style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} />}{to}{today && <span className="rt2-tag">Heute</span>}</span><span className="rt2-date" data-stage-arrive>{info ? `Ankunft ${rtFmtD(info.a)}` : rtShortDate(stage.dateRange)}</span></span>
               <span className="rt2-sub">
                 {!ret && (missH ? <span className="rt2-hotel m" data-foot-chip="hotel" data-miss="1">Hotel fehlt</span> : <span className="rt2-hotel" data-foot-chip="hotel">{h}</span>)}
                 <span className="rt2-chips">
@@ -78,6 +125,11 @@
                 </span>
               </span>
             </button>
+            {info && nextTo && <div data-stage-leave className="rt2-leave">{ret ? 'Rückreise' : `Weiterfahrt ${rtFmtD(info.d)}`} → {nextTo}</div>}
+            {!ret && <div className="rt2-ctl v18-edit-only">
+              <span className="rt2-step" data-nights-ctl><button type="button" data-nights-minus aria-label="Eine Nacht weniger" disabled={n <= 1} onClick={() => onNights(-1)}>−</button><b>{n} {n === 1 ? 'Nacht' : 'Nächte'}</b><button type="button" data-nights-plus aria-label="Eine Nacht mehr" disabled={n >= 60} onClick={() => onNights(1)}>+</button></span>
+              <button type="button" data-stage-fix aria-pressed={!!stage.fixedDate} onClick={onFix} className={`rt2-fix${stage.fixedDate ? ' on' : ''}`}>{stage.fixedDate ? `📌 Fixiert auf ${rtFmtD(stage.fixedDate)}` : '📌 Auf Datum fixieren'}</button>
+            </div>}
             <span className="v18-edit-only"><RtStageMenu label={`Etappe ${idx + 1}`} upOff={idx === 0} downOff={idx === count - 1} onUp={onUp} onDown={onDown} onDelete={onDelete} onBasics={onBasics} /></span>
           </div>
         </div>
@@ -524,6 +576,7 @@
         const sumN = (a) => a.reduce((x, s) => x + Math.max(0, parseInt(s.nights, 10) || 0), 0);
         if (/^\d{4}-\d{2}-\d{2}$/.test(m0.startDate || '') && /^\d{4}-\d{2}-\d{2}$/.test(m0.endDate || '')) { const oe = isoAdd(m0.startDate, sumN(stages)), ne = isoAdd(m0.startDate, sumN(st)); if (m0.endDate === oe && ne !== oe) meta = { ...m0, endDate: ne }; }
         st = rtRechain(st, meta, idx === 0 ? from : (stages[0] || {}).fromCity, stale);
+        if (rtGuardFix(st, meta)) return;
         const dm = (x) => `${x.slice(8, 10)}.${x.slice(5, 7)}.${x.slice(0, 4)}`;
         save({ ...trip, meta, stages: st }, meta !== m0 ? `Gespeichert. Reiseende jetzt ${dm(meta.endDate)}.` : (stale.length ? 'Gespeichert. Strecke bitte neu ermitteln.' : 'Gespeichert'));
         rtUndo('Grunddaten geändert', trip); setEdit(null);
