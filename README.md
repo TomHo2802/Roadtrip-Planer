@@ -662,3 +662,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v153
 - Aufräumen Schritt 2: Flug- und Mietwagenzeiten nutzen jetzt dasselbe minutengenaue Zeitfeld wie die übrigen Formulare. Nicht mehr benutzte alte Feld-Bausteine (Auswahlzeit, Check-in-Bereich, Datum mit Flexibel) entfernt.
+
+## v154
+- Aufräumen Schritt 3: Tagesplan und Reisetage-Übersicht zeigen Datum statt „Tag 1“ (Tageszähler „Tag x von y“ bleibt als Zusatz).

@@ -384,7 +384,7 @@
         <div data-today className="rt3-today">
           <section className="space-y-3 rt3-head">
             <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0"><h2 className="text-lg font-bold text-slate-900">{isToday ? 'Heute · ' : ''}Tag {idx + 1} von {days.length}</h2><div className="text-xs text-slate-600">{fmtDayLong(day.iso)} · Etappe {day.stageIdx + 1}: {hotelName(stage)}</div></div>
+              <div className="min-w-0"><h2 className="text-lg font-bold text-slate-900">{isToday ? 'Heute · ' : ''}{fmtDayLong(day.iso)}</h2><div className="text-xs text-slate-600">Tag {idx + 1} von {days.length} · Etappe {day.stageIdx + 1}: {hotelName(stage)}</div></div>
               {days.some((d) => d.iso === todayIso) && !isToday && <button type="button" onClick={() => setSel(todayIso)} className="v18-btn pri sm shrink-0">Heute</button>}
             </div>
             <V18DayChips days={days} sel={day.iso} onSel={setSel} />

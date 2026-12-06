@@ -270,13 +270,13 @@
                       const list = all.filter((x) => x._d === k);
                       return (
                         <div key={k} data-wz-day={k} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 space-y-2">
-                          <div className="text-sm font-bold text-slate-900">{nc > 1 ? `Tag ${k}` : 'Tag'}{rg ? ` · ${ovWeekday(isoAdd(rg.start, k - 1))}` : ''}</div>
+                          <div className="text-sm font-bold text-slate-900">{rg ? rtFmtD(isoAdd(rg.start, k - 1)) : (nc > 1 ? `Tag ${k}` : 'Tag')}</div>
                           {list.length === 0 && <div className="text-xs text-slate-600">Noch nichts geplant.</div>}
                           <ul className="space-y-1">
                             {list.map(({ a }) => (
                               <li key={a.id || a.name} data-wz-act className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm">
                                 <span className="flex-1 min-w-0 break-words text-slate-900">{a.name}</span>
-                                {nc > 1 && <select aria-label="Tag ändern" value={k} onChange={(e) => moveAct(stg, a.id, Number(e.target.value))} className="h-8 px-1 rounded border border-slate-300 bg-white text-xs text-slate-900">{Array.from({ length: nc }, (_, z) => z + 1).map((z) => <option key={z} value={z}>Tag {z}</option>)}</select>}
+                                {nc > 1 && <select aria-label="Tag ändern" value={k} onChange={(e) => moveAct(stg, a.id, Number(e.target.value))} className="h-8 px-1 rounded border border-slate-300 bg-white text-xs text-slate-900">{Array.from({ length: nc }, (_, z) => z + 1).map((z) => <option key={z} value={z}>{rg ? rtFmtD(isoAdd(rg.start, z - 1)) : `Tag ${z}`}</option>)}</select>}
                                 <button type="button" aria-label="Entfernen" onClick={() => rmAct(stg, a.id)} className="h-8 w-8 rounded-full border border-slate-300 text-slate-700">×</button>
                               </li>
                             ))}
