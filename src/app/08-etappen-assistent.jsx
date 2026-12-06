@@ -585,10 +585,11 @@
       }
       sfwTextCache[c.id] = out; return out;
     }
+    const asSelFirst = (list, selId, idOf) => { const f = idOf || ((c) => c.id); const i = selId == null ? -1 : list.findIndex((c) => f(c) === selId); return i > 0 ? [list[i], ...list.slice(0, i), ...list.slice(i + 1)] : list; };
     function asRevealCard(el, fromMap) {
       if (!el) return; let a = el.parentElement; while (a && !(a.scrollHeight > a.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(a).overflowY))) a = a.parentElement;
       if (a && a !== document.body && a !== document.documentElement) { const r = el.getBoundingClientRect(), ar = a.getBoundingClientRect(); a.scrollTo({ top: a.scrollTop + (r.top - ar.top) - (ar.height - r.height) / 2, behavior: 'smooth' }); }
-      else if (fromMap) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      else el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
     const asMapSelect = (fn) => (id) => { window.__asMapClick = true; fn(id); };
     function SfwCard({ c, selected, onSelect, onPick, meta, pickLabel }) {
@@ -664,7 +665,7 @@
               </div>
               {shown.length === 0 && <div className="text-sm rounded-lg bg-slate-50 border border-slate-200 p-3">Nichts passt zu den Filtern. Erhöhe den Umweg oder nimm einen Filter heraus.</div>}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                <div className="order-2 lg:order-1 min-w-0"><ul className="space-y-2 p-0 m-0 lg:max-h-[480px] lg:overflow-y-auto lg:pr-1">{vis.map((c) => <SfwCard key={c.id} c={c} selected={c.id === selId} onSelect={() => setSelId(c.id)} onPick={async (x) => { let t = null; try { t = await sfwLongText(x); } catch (e) {} onAddStop(stage.id, x, t); }} />)}</ul>{shown.length > vis.length && <button type="button" data-readonly-allow data-sfw-morebtn onClick={() => setLim(lim + 10)} className="mt-2 v18-btn w-full">Mehr anzeigen ({shown.length - vis.length} weitere)</button>}<div className="mt-2 text-[11px] text-slate-400">Fotos: Wikimedia Commons / Wikipedia · Karte: © OpenStreetMap</div></div>
+                <div className="order-2 lg:order-1 min-w-0"><ul className="space-y-2 p-0 m-0 lg:max-h-[480px] lg:overflow-y-auto lg:pr-1">{asSelFirst(vis, selId).map((c) => <SfwCard key={c.id} c={c} selected={c.id === selId} onSelect={() => setSelId(c.id)} onPick={async (x) => { let t = null; try { t = await sfwLongText(x); } catch (e) {} onAddStop(stage.id, x, t); }} />)}</ul>{shown.length > vis.length && <button type="button" data-readonly-allow data-sfw-morebtn onClick={() => setLim(lim + 10)} className="mt-2 v18-btn w-full">Mehr anzeigen ({shown.length - vis.length} weitere)</button>}<div className="mt-2 text-[11px] text-slate-400">Fotos: Wikimedia Commons / Wikipedia · Karte: © OpenStreetMap</div></div>
                 <div className="order-1 lg:order-2 min-w-0 lg:sticky lg:top-4 rt-sug-fallback"><RtSugPush items={vis.map((c) => ({ id: c.id, lat: c.lat, lon: c.lon, label: `${c.name} (+${c.detour} min)` }))} selId={selId} onSelect={asMapSelect(setSelId)} anchors={[res.A, res.B]} via={(() => { const c = vis.find((x) => x.id === selId); return c ? [res.A, [c.lat, c.lon], res.B] : null; })()} /><SfwMap key={`${res.A}|${res.B}|${(res.line || []).length}`} A={res.A} B={res.B} line={res.line} items={vis} selId={selId} onSelect={asMapSelect(setSelId)} /></div>
               </div>
             </div>
@@ -834,7 +835,7 @@
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">Sortierung:{[['dist', 'Entfernung'], ['stars', 'Sterne'], ['price', 'Preis (eigene Eingabe)'], ['rating', 'Bewertung (eigene Eingabe)']].map(([k, l]) => <button key={k} type="button" data-readonly-allow data-as-sort={k} aria-pressed={sortBy === k} onClick={() => setSortBy(k)} className={`h-8 px-2.5 rounded-full border font-semibold ${sortBy === k ? 'bg-[#E8EEF7] border-[#1F4E8C] text-[#173B6B]' : 'bg-white border-slate-300 text-slate-700'}`}>{l}</button>)}<span data-as-count>{shown.length} von {res.items.length} Unterkünften</span></div>
               {shown.length === 0 && <div className="text-sm rounded-lg bg-slate-50 border border-slate-200 p-3">Nichts passt zu den Filtern.</div>}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                <ul className="order-2 lg:order-1 space-y-2 p-0 m-0 lg:max-h-[520px] lg:overflow-y-auto lg:pr-1 min-w-0">{shown.map((c) => <AsHotelCard key={c.id} c={c} selected={c.id === selId} onSelect={() => setSelId(c.id)} note={getN(c)} setNote={(pt) => setN(c, pt)} links={linksOf(c)} onPick={pick} />)}</ul>
+                <ul className="order-2 lg:order-1 space-y-2 p-0 m-0 lg:max-h-[520px] lg:overflow-y-auto lg:pr-1 min-w-0">{asSelFirst(shown, selId).map((c) => <AsHotelCard key={c.id} c={c} selected={c.id === selId} onSelect={() => setSelId(c.id)} note={getN(c)} setNote={(pt) => setN(c, pt)} links={linksOf(c)} onPick={pick} />)}</ul>
                 <div className="order-1 lg:order-2 min-w-0 lg:sticky lg:top-4 rt-sug-fallback">{P && <RtSugPush items={shown.map((c) => ({ id: c.id, lat: c.lat, lon: c.lon, label: c.name }))} selId={selId} onSelect={asMapSelect(setSelId)} anchors={[P]} />}{P && <AsMap key={P.join()} P={P} items={shown} selId={selId} onSelect={asMapSelect(setSelId)} nameOf={(c) => c.name} />}</div>
               </div>
             </div>
@@ -899,7 +900,7 @@
               </div>
               {shown.length === 0 && <div className="text-sm rounded-lg bg-slate-50 border border-slate-200 p-3">Nichts passt zu den Filtern. Erhöhe den Umkreis oder nimm einen Filter heraus.</div>}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                <div className="order-2 lg:order-1 min-w-0"><ul className="space-y-2 p-0 m-0 lg:max-h-[520px] lg:overflow-y-auto lg:pr-1">{vis.map((c) => <SfwCard key={c.id} c={c} selected={c.id === selId} onSelect={() => setSelId(c.id)} meta={<><b>{c.dist.toFixed(1).replace('.', ',')} km</b> vom Zentrum{c.kind === 'museum' ? ' · auch bei Regen' : ''}{have.has(c.name.toLowerCase()) ? ' · bereits in der Etappe' : ''}</>} pickLabel="Zu Aktionen hinzufügen" onPick={async (x) => { let t = null; try { t = await sfwLongText(x); } catch (e) {} onAddLocal(stage.id, x, t, day); }} />)}</ul>{shown.length > vis.length && <button type="button" data-readonly-allow data-as-more onClick={() => setLim(lim + 10)} className="mt-2 v18-btn w-full">Mehr anzeigen ({shown.length - vis.length} weitere)</button>}</div>
+                <div className="order-2 lg:order-1 min-w-0"><ul className="space-y-2 p-0 m-0 lg:max-h-[520px] lg:overflow-y-auto lg:pr-1">{asSelFirst(vis, selId).map((c) => <SfwCard key={c.id} c={c} selected={c.id === selId} onSelect={() => setSelId(c.id)} meta={<><b>{c.dist.toFixed(1).replace('.', ',')} km</b> vom Zentrum{c.kind === 'museum' ? ' · auch bei Regen' : ''}{have.has(c.name.toLowerCase()) ? ' · bereits in der Etappe' : ''}</>} pickLabel="Zu Aktionen hinzufügen" onPick={async (x) => { let t = null; try { t = await sfwLongText(x); } catch (e) {} onAddLocal(stage.id, x, t, day); }} />)}</ul>{shown.length > vis.length && <button type="button" data-readonly-allow data-as-more onClick={() => setLim(lim + 10)} className="mt-2 v18-btn w-full">Mehr anzeigen ({shown.length - vis.length} weitere)</button>}</div>
                 <div className="order-1 lg:order-2 min-w-0 lg:sticky lg:top-4 rt-sug-fallback">{P && <RtSugPush items={vis.map((c) => ({ id: c.id, lat: c.lat, lon: c.lon, label: `${c.name} (${c.dist.toFixed(1)} km)` }))} selId={selId} onSelect={asMapSelect(setSelId)} anchors={[P]} />}{P && <AsMap key={P.join()} P={P} items={vis} selId={selId} onSelect={asMapSelect(setSelId)} nameOf={(c) => `${c.name} (${c.dist.toFixed(1)} km)`} />}</div>
               </div>
             </div>

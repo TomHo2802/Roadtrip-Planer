@@ -698,3 +698,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v165
 - Stopps auf der Karte nummeriert (passend zur Liste); fehlender Zeitpunkt wird in der Stopp-Zeile angezeigt und lässt sich per Tipp eintragen; Feld heißt jetzt "Zeitpunkt".
+
+## v166
+- Vorschlagslisten: gewählter Eintrag wird hervorgehoben ("Auf der Karte markiert"), steht ganz oben und wird ins Bild gescrollt.
