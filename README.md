@@ -668,3 +668,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v155
 - Aufräumen Schritt 4: nie mehr wirksame CSS-Regeln der klassischen Ansicht entfernt (Farbvariablen für Buchen/Belege, ein leerer Medienblock). Die Schutzbedingungen „html:not([data-ui=classic])“ bleiben bewusst stehen, weil ihr Entfernen die Rangfolge der Regeln ändern könnte.
+
+## v156
+- Aufräumen Schritt 5 (Teil): Flug, Mietwagen und Reisedaten (Countdown-Knopf) im neuen Formularstil (neue Datei 15-formulare.jsx). Flug: Landung automatisch am Folgetag oder wählbar. Reisedaten: ändert nicht mehr die Zahl der Etappen, sondern rechnet die Daten neu und weist auf abweichende Nächte hin. Kreditkarten und Notfallkontakte bleiben vorerst im alten Fenster.

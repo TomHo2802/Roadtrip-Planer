@@ -270,13 +270,13 @@
     }
 
     // kleines Formularfeld (ungesteuert, wird beim Speichern ausgelesen)
-    function SpF({ label, name, value, type, place, ph, rows, wide, opts, suffix, free }) {
+    function SpF({ label, name, value, type, place, ph, rows, wide, opts, suffix, free, inTrip }) {
       const id = useRef('spf-' + Math.random().toString(36).slice(2)).current;
       if (type === 'time') return (<label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span><RtTimeIn name={name} value={value} suffix={suffix} /></label>);
       if (type === 'date') {
         const iso = rtDeIso(value); const out = iso && RT_RANGE.endDate && iso > RT_RANGE.endDate;
         return (<label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span>
-          <input id={id} name={name} type="date" defaultValue={iso} max={free || out ? undefined : (RT_RANGE.endDate || undefined)} /></label>);
+          <input id={id} name={name} type="date" defaultValue={iso} min={inTrip && !out ? (RT_RANGE.startDate || undefined) : undefined} max={free || out ? undefined : (RT_RANGE.endDate || undefined)} /></label>);
       }
       return (
         <label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span>
