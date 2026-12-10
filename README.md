@@ -723,3 +723,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v172
 - Routen-Assistent: auf breiten Bildschirmen links die scrollbare Etappenliste, rechts die große feststehende Karte; verschobener Stopp wird kurz gelb markiert, die Route wird sofort neu gezeichnet.
+
+## v173
+- Routen-Assistent: Karte zeichnet die Route mit voller Straßengeometrie (overview=full) statt vereinfachter Linie; wird nicht gespeichert, damit der lokale Speicher nicht anwächst.

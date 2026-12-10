@@ -958,10 +958,10 @@ label small{display:block;font-weight:400}
     map.on('click', function (e) { if (!ADDMODE) return; ADDMODE = false; el.classList.remove('adding'); var b = $('[data-add-map]'); if (b) b.setAttribute('aria-pressed', 'false'); addAt([e.latlng.lat, e.latlng.lng], null, ADDKIND); });
     var dashed = L.polyline(seq, { color: '#1F4E8C', weight: 3, opacity: 0.6, dashArray: '6 8' }).addTo(map), mine = map;
     var draw = function (coords) { if (MAP !== mine) return; map.removeLayer(dashed); L.polyline(coords, { color: '#1F4E8C', weight: 5, opacity: 0.85 }).addTo(map); };
-    if (P.geom) draw(P.geom);
+    if (P.geomF) draw(P.geomF);
     else if (seq.length <= 90) {
-      var url = 'https://router.project-osrm.org/route/v1/driving/' + seq.map(function (g) { return g[1] + ',' + g[0]; }).join(';') + '?overview=simplified&geometries=geojson';
-      fetchJ(url, 20000).then(function (j) { var c = j.routes && j.routes[0] && j.routes[0].geometry.coordinates; if (c) { P.geom = c.map(function (x) { return [x[1], x[0]]; }); save(); draw(P.geom); } }).catch(function () {});
+      var url = 'https://router.project-osrm.org/route/v1/driving/' + seq.map(function (g) { return g[1] + ',' + g[0]; }).join(';') + '?overview=full&geometries=geojson';
+      fetchJ(url, 30000).then(function (j) { var c = j.routes && j.routes[0] && j.routes[0].geometry.coordinates; if (c) { var g = c.map(function (x) { return [x[1], x[0]]; }); Object.defineProperty(P, 'geomF', { value: g, enumerable: false, writable: true, configurable: true }); draw(g); } }).catch(function () {});
     }
     $$('[data-stage-row]').forEach(function (r, i) { r.addEventListener('click', function (ev) { if (ev.target.closest('button,input')) return; if (markers[i + 1]) { map.flyTo(pts[i + 1].gps, Math.max(map.getZoom(), 7)); markers[i + 1].openTooltip(); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }); });
     setTimeout(function () { if (MAP === map) { try { map.invalidateSize(); } catch (e) {} } }, 200);
@@ -986,7 +986,7 @@ label small{display:block;font-weight:400}
   }
   async function relegs(i0, i1) { var R = S.proposal.raw; for (var k = Math.max(0, i0); k <= Math.min(i1, R.pts.length - 2); k++) { prog(30 + Math.round(60 * (k - i0 + 1) / (i1 - i0 + 2)), 'Berechne Strecke'); var v = (R.legs[k] && R.legs[k].vias) || []; R.legs[k] = await legVia(R.pts[k].gps, v, R.pts[k + 1].gps); } }
   function recompute() {
-    var P = S.proposal; P.edited = true; P.geom = null; S.climate = null; S.trip = null; if (S.status === 'ready') S.status = 'proposal';
+    var P = S.proposal; P.edited = true; P.geom = null; P.geomF = null; S.climate = null; S.trip = null; if (S.status === 'ready') S.status = 'proposal';
     if (S.editTrip) { if (S.editTrip.keepLen && S.editTrip.end0) { S.input.endDate = S.editTrip.end0; var fe = $('[data-f=endDate]'); if (fe) fe.value = S.input.endDate; } else editEndDate(); }
     var r = plan(S.input, P.raw.pts, P.raw.legs); P.stages = r.stages; P.warns = r.warns; save(); $('[data-prog]').hidden = true; renderResult();
   }
