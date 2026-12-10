@@ -716,3 +716,7 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 - Planungsstand entschlackt: ein Hinweis-Knopf („N Hinweise“) zeigt nur Stimmigkeit, Fristen und offene Etappen; sonst „Alles stimmig“. Kacheln Strecken/Hotels erscheinen nur, wenn etwas fehlt.
 - „Werkzeuge“ aufgelöst: Etappenfinder unter „+ Neue Etappe anlegen“, Strecken berechnen im Listenkopf, „Reise & Zeitraum ändern“ als Stift im Reisekopf.
 - Rückreise-Etappe ohne Nacht in der Liste ausgeblendet, Fahrtband führt in die nächste Etappe, rote Punkte bei unvollständigen Etappen, Überlappung bei Anreise/Rückreise behoben.
+
+## v171
+- Routen-Assistent: Ergebnistabelle durch übersichtliche Karten je Etappe ersetzt (Titel, Strecke, Ankunft, Nächte, Aktionen).
+- Stopps auf dem Weg stehen als Liste in Fahrtreihenfolge und lassen sich mit ↑/↓ umsortieren (Strecke wird neu berechnet), weiter als Etappenziel umwandelbar oder löschbar.
