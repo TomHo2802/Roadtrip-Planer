@@ -332,3 +332,18 @@ html[data-dark="1"] .sp3-tog button.sp3-tgc.on:not(#rt-x):not(#rt-y){background:
 html[data-dark="1"] .sp3-tog button.sp3-tgc.off:not(#rt-x):not(#rt-y){background:#3b1717!important;border-color:#7f1d1d!important;color:#FCA5A5!important}
 
 .sp3 .sp3-seg button.sp3-legb:not(#rt-x):not(#rt-y){border-style:dashed!important;background:transparent!important;color:var(--u-acc,#1d4ed8)!important;font-weight:600!important}
+
+/* v170 */
+.rt3-heroact{display:flex;align-items:center;gap:8px}
+.rt3-edit{width:32px;height:32px;border-radius:16px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:15px;cursor:pointer}
+.rt3-edit:hover{background:rgba(255,255,255,.28)}
+.rt-allok{color:#166534;font-weight:600}
+.rt-lhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 8px;font-size:13px;color:var(--u-mute,#475569)}
+.rt-lm summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--u-line,#cbd5e1);border-radius:18px;background:var(--u-card,#fff);font-size:13px;font-weight:600;color:var(--u-ink,#0f172a)}
+.rt-lm summary::-webkit-details-marker{display:none}
+.rt-lm[open]{flex:1 1 100%}
+.rt-lm-body{margin-top:8px}
+.rt-lhead{flex-wrap:wrap}
+.rt2-drive.click{cursor:pointer}
+.rt2-drive.click:hover{filter:brightness(.97)}
+.rt2-badge{position:relative}.rt-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:5px;background:#dc2626;border:2px solid #fff}

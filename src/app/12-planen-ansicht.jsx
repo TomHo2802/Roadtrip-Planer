@@ -19,7 +19,7 @@
       return (
         <section className="rt3-hero" aria-label="Reise">
           <div>
-            <div className="rt3-hero-top"><h2>{title}</h2><span className="rt3-ver" title="Version der App">{'Version 107'.replace('Version ', 'v')}</span></div>
+            <div className="rt3-hero-top"><h2>{title}</h2><span className="rt3-heroact"><button type="button" data-hero-edit data-readonly-allow className="rt3-edit v18-edit-only" aria-label="Reise und Zeitraum ändern" title="Reise und Zeitraum ändern" onClick={() => window.dispatchEvent(new CustomEvent('rt-wizard', { detail: { step: 'frame' } }))}>✎</button><span className="rt3-ver" title="Version der App">{'Version 107'.replace('Version ', 'v')}</span></span></div>
             {meta2 && <p className="rt3-meta">{meta2}</p>}
           </div>
           {days > 0 && t0 <= b && <div className="rt3-prog"><div className="rt3-prog-top"><span>{left}</span><span>{right}</span></div><div className="rt3-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label="Reisefortschritt"><i style={{ width: pct + '%' }} /></div></div>}
@@ -34,23 +34,24 @@
       const tog = () => { const v = !open; setOpen(v); try { localStorage.setItem('rt_status_open_v1', v ? '1' : '0'); } catch (e) {} };
       if (!n) return <><RtPlanStatus trip={trip} goTab={goTab} /></>;
       const todo = S.rows.filter((r) => r.open > 0).length + (S.datesOk && S.nightsOk ? 0 : 1);
+      const noteN = (() => { try { return rtPlanChecks(trip).length + rtDeadlines(trip).filter((x) => x.d <= 14).length + S.rows.filter((r) => r.open > 0).length + (S.datesOk ? 0 : 1); } catch (e) { return S.rows.filter((r) => r.open > 0).length; } })();
       const km = rtTripKm(trip), firstUnnamed = S.rows.find((r) => !r.named), firstMiss = S.rows.find((r) => r.hotelNeed && !r.hotel), firstRoute = S.rows.find((r) => r.routeNeed && !r.route);
       const msg = !S.datesOk ? <><b>Reisezeitraum fehlt</b></> : firstUnnamed ? <><b>Etappe {firstUnnamed.i + 1}</b> hat noch kein Ziel{S.rows.filter((r) => !r.named).length > 1 ? ` (und ${S.rows.filter((r) => !r.named).length - 1} weitere)` : ''}</> : firstMiss ? <><b>{firstMiss.to}</b> braucht noch ein Hotel{S.hN - S.hOk > 1 ? ` (und ${S.hN - S.hOk - 1} weitere)` : ''}</> : firstRoute ? <>Strecke nach <b>{firstRoute.to}</b> fehlt noch</> : !S.nightsOk ? <><b>Etappen haben {S.sum} Nächte, der Zeitraum hat {S.days - 1}</b>{S.sum > S.days - 1 ? ' – ' + (S.sum - S.days + 1) + ' zu viel' : ' – ' + (S.days - 1 - S.sum) + ' fehlen'}</> : (() => { const w = rtPlanChecks(trip).filter((c) => c.warn).length; return w ? <><b>{w} {w === 1 ? 'Hinweis' : 'Hinweise'}</b> zur Stimmigkeit prüfen</> : <>Hotels und Strecken sind vollständig</>; })();
       return (
         <div data-plan-top className="no-print space-y-3">
           <RtHero trip={trip} />
-          <div className="rt2-stats">
+          <div className="rt2-stats" style={{ gridTemplateColumns: `repeat(${2 + (S.rOk < S.rN ? 1 : 0) + (S.hOk < S.hN ? 1 : 0)}, minmax(0, 1fr))` }}>
             <div className="rt2-tile" data-stat="km"><span className="rt2-num">{km ? km.toLocaleString('de-DE') : '–'}</span><small>Kilometer{rtTripMiles(trip) && km ? <><br />{Math.round(km * 0.621371).toLocaleString('de-DE')} mi</> : null}</small></div>
             <div className="rt2-tile" data-stat="nights"><span className="rt2-num">{S.sum}</span><small>{S.sum === 1 ? 'Nacht' : 'Nächte'}</small></div>
-            <div className="rt2-tile hidden lg:flex" data-stat="routes"><span className="rt2-num">{S.rOk}/{S.rN}</span><small>Strecken</small></div>
-            <button type="button" data-readonly-allow data-status-toggle aria-expanded={open} aria-controls="rt-status-body" onClick={tog} className={`rt2-tile ${S.hOk < S.hN ? 'acc' : ''}`} data-stat="hotels"><span className="rt2-num">{S.hOk}/{S.hN}</span><small>Hotels {open ? '▴' : '▾'}</small></button>
+            {S.rOk < S.rN && <div className="rt2-tile acc" data-stat="routes"><span className="rt2-num">{S.rOk}/{S.rN}</span><small>Strecken</small></div>}
+            {S.hOk < S.hN && <div className="rt2-tile acc" data-stat="hotels"><span className="rt2-num">{S.hOk}/{S.hN}</span><small>Hotels</small></div>}
           </div>
           <div className="rt2-bar">
-            <span className="rt2-msg" data-status-line>{msg}</span>
-            <span className="flex gap-2"><button type="button" data-readonly-allow data-status-more aria-expanded={open} aria-controls="rt-status-body" onClick={tog} className="v18-btn sm">Planungsstand {open ? '▴' : '▾'}</button><button type="button" data-readonly-allow data-tools-toggle aria-expanded={tools} aria-controls="rt-tools-body" onClick={() => setTools(!tools)} className="v18-btn sm v18-edit-only">Werkzeuge {tools ? '▴' : '▾'}</button></span>
+            <span className="rt2-msg" data-status-line>{noteN === 0 ? <span className="rt-allok">✓ Alles stimmig</span> : msg}</span>
+            {noteN > 0 && <button type="button" data-readonly-allow data-status-more aria-expanded={open} aria-controls="rt-status-body" onClick={tog} className="v18-btn sm">{noteN} {noteN === 1 ? 'Hinweis' : 'Hinweise'} {open ? '▴' : '▾'}</button>}
           </div>
-          {open && <div id="rt-status-body"><RtPlanStatus trip={trip} goTab={goTab} /></div>}
-          <div id="rt-tools-body" data-plan-tools hidden={!tools} className="space-y-3">{children}</div>
+          {open && noteN > 0 && <div id="rt-status-body"><RtPlanStatus trip={trip} goTab={goTab} compact /></div>}
+          <div hidden>{children}</div>
         </div>
       );
     }
@@ -133,14 +134,14 @@
           </div>
         </div>, document.body);
     }
-    function RtStageRow({ stage, idx, count, today, onOpen, onBasics, onUp, onDown, onDelete, dnd, oi, info, nextTo, onNights, onFix, nextStage }) {
+    function RtStageRow({ stage, idx, count, today, onOpen, onBasics, onUp, onDown, onDelete, dnd, oi, info, nextTo, onNights, onFix, nextStage, onNext }) {
       const n = Math.max(0, parseInt(stage.nights, 10) || 0), h = (stage.hotel || {}).name, rt = stage.routeToHotel || {}, km = rtKmOf(rt.distanceKm);
       const ret = idx === count - 1 && count > 1 && n === 0, same = String(stage.fromCity || '').trim().toLowerCase() === String(stage.toCity || '').trim().toLowerCase();
       const missH = n > 0 && !String(h || '').trim(), missR = !same && !String(rt.distanceKm || '').trim(), acts = (stage.localAttractions || []).length;
       const to = String(stage.toCity || '').trim() || `Ziel Etappe ${idx + 1}`;
       return (
         <div id={`stage-card-${stage.id}`} data-stage-row2={stage.id} ref={dnd ? dnd.setRef(oi) : undefined} className={`rt2-row ${missH || missR ? 'miss' : ''} ${today ? 'today today-stage' : ''}${dnd && dnd.can ? ' rt-sortable' : ''}${dnd && dnd.can && dnd.dragging === oi ? ' rt-dragging' : ''}`}>
-          <span className="rt2-rail" aria-hidden="true"><span className="rt2-badge">{idx + 1}</span></span>
+          <span className="rt2-rail" aria-hidden="true"><span className="rt2-badge">{idx + 1}{(missH || missR) && <i className="rt-dot" data-miss-dot title="Es fehlt noch etwas" />}</span></span>
           <div className="rt2-body">
             <button type="button" data-readonly-allow data-dnd-ok data-stage-open onClick={() => { if (dnd && dnd.wasDrag()) return; onOpen(); }} onPointerDown={dnd && dnd.can ? (e) => dnd.onPointerDown(oi, e) : undefined} onKeyDown={dnd && dnd.can ? (e) => dnd.keyMove(oi, e) : undefined} onContextMenu={dnd && dnd.can ? (e) => { if (dnd.dragging != null) e.preventDefault(); } : undefined} className="rt2-open" aria-label={`Etappe ${idx + 1}: ${stage.fromCity || 'Start'} nach ${to} öffnen`}>
               <span className="rt2-l"><span className="rt2-top"><span className="rt2-name">{dnd && dnd.can && <span className="rt-grip" data-rt-grip aria-hidden="true" title="Gedrückt halten und ziehen zum Sortieren" style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} />}{to}{today && <span className="rt2-tag">Heute</span>}</span></span>
@@ -156,7 +157,7 @@
                 {info && !ret && n > 0 && (n <= 2 ? Array.from({ length: n }, (_, k) => <span key={k} className="rt2-dl rt2-night"><u>●</u><i>Nacht {k + 1}</i><b>{rtFmtD(isoAdd(info.a, k))}</b></span>) : <span className="rt2-dl rt2-night"><u>●</u><i>Nacht 1–{n}</i><b>{rtFmtD(info.a)} – {rtFmtD(isoAdd(info.a, n - 1))}</b></span>)}
               </span>
             </button>
-            {info && nextTo && (() => { const nr = (nextStage && nextStage.routeToHotel) || {}, nkm = rtKmOf(nr.distanceKm), stops = (nr.stopsOnWay || []).length, nmiss = nextStage && !String(nr.distanceKm || '').trim(); return <div data-stage-leave className="rt2-drive">
+            {info && nextTo && (() => { const nr = (nextStage && nextStage.routeToHotel) || {}, nkm = rtKmOf(nr.distanceKm), stops = (nr.stopsOnWay || []).length, nmiss = nextStage && !String(nr.distanceKm || '').trim(); return <div data-stage-leave role={onNext ? 'button' : undefined} tabIndex={onNext ? 0 : undefined} onClick={onNext} onKeyDown={onNext ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNext(); } } : undefined} className={`rt2-drive${onNext ? ' click' : ''}`}>
               <span className="rt2-dl"><i>{ret ? 'Rückreise' : 'Weiterfahrt'}</i><b>{ret ? '' : rtFmtD(info.d) + ' '}→ {nextTo}</b></span>
               <span className="rt2-dl rt2-dist">{nmiss ? <b className="m" data-foot-chip="way" data-miss="1">Strecke fehlt</b> : <b data-foot-chip="way">{nkm ? rtDist(nkm, rtStageMiles(nextStage)) : String(nr.distanceKm || '')}{stops > 0 ? ` · ${stops} ${stops === 1 ? 'Aktion' : 'Aktionen'} unterwegs` : ''}</b>}<em aria-hidden="true">↓</em></span>
             </div>; })()}
@@ -557,11 +558,11 @@
           <span className="rt2-rail" aria-hidden="true"><span className="rt2-badge">{out ? '✈' : '⌂'}</span></span>
           <div className="rt2-body">
             <button type="button" data-readonly-allow data-stage-open onClick={() => onOpen(id)} className="rt2-open" aria-label={`${title} öffnen`}>
-              <span className="rt2-top"><span className="rt2-name">{title}</span><span className="rt2-date">{day}{(out ? rtLockInfo(trip).out : rtLockInfo(trip).back) ? ' 🔒' : ''}</span></span>
+              <span className="rt2-l"><span className="rt2-top"><span className="rt2-name">{title}</span><span className="rt2-date">{day}{(out ? rtLockInfo(trip).out : rtLockInfo(trip).back) ? ' 🔒' : ''}</span></span>
               <span className="rt2-sub"><span className="rt2-chips">
                 <span className="rt2-chip">{sub}</span>
                 {steps.length ? <span className="rt2-chip ok">{steps.length} {steps.length === 1 ? 'Schritt' : 'Schritte'}{withNav ? ` · ${withNav} mit Navigation` : ''}</span> : <span className="rt2-chip miss" data-miss="1">Ablauf fehlt</span>}
-              </span></span>
+              </span></span></span>
             </button>
           </div>
         </div>);

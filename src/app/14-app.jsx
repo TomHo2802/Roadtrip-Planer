@@ -977,9 +977,7 @@ Quelle: ${lt.url}` : '') }] } });
                 )}
                 {<>
                 <RtPlanTop trip={tripData} goTab={setActiveTab}>
-                  <RouteCalcAll trip={tripData} onSave={saveTripData} />
                   <RtRouteEdit trip={tripData} />
-                  <StageFinder trip={tripData} onPick={handleAddSuggestedStage} />
                 </RtPlanTop>
                 <CardExpiryAlerts trip={tripData} goCards={() => setActiveTab('cards')} />
                 <RtMigrate trip={tripData} onSave={saveTripData} />
@@ -988,13 +986,15 @@ Quelle: ${lt.url}` : '') }] } });
 
                 {/* Stages List with Vertical Timeline Connector */}
                 <div data-stage-wrap className="rt2-split"><div className="rt2-main">
+                {!openStageId && (tripData.stages || []).length > 0 && <div className="rt-lhead no-print"><b>{(tripData.stages || []).filter((x, k) => !rtIsRet(tripData.stages, k)).length} Etappen</b><details className="rt-lm v18-edit-only" data-calc-details><summary>⋯ Strecken berechnen</summary><div className="rt-lm-body"><RouteCalcAll trip={tripData} onSave={saveTripData} /></div></details></div>}
                 <div data-stage-list className={`${openStageId ? 'rt2-page ' : ''}relative space-y-8 before:hidden md:before:block before:absolute before:top-8 before:bottom-8 before:left-5 before:w-0.5 before:bg-slate-200 before:rounded-full`}>
                   {(!openStageId || openStageId === 'travel-out') && <RtTravelStage kind="out" trip={tripData} open={openStageId === 'travel-out'} onOpen={(id) => openStagePage(id || 'travel-out')} onBack={() => setOpenStageId(null)} save={saveTripData} />}
                   <RtDialogHost />
                   {stageDnd.order.map((oi, pos) => { const stage = (tripData.stages || [])[oi]; const sIdx = openStageId ? oi : pos; const dndOi = oi;
                     if (openStageId && stage.id !== openStageId) return null;
+                    if (!openStageId && rtIsRet(tripData.stages || [], oi)) return null;
                     const isPage = openStageId === stage.id; const isExpanded = isPage;
-                    if (!isPage) return <RtStageRow key={stage.id} dnd={stageDnd} oi={dndOi} stage={stage} idx={sIdx} count={(tripData.stages || []).length} today={todayStages.some((item) => item.id === stage.id)} onOpen={() => openStagePage(stage.id)} onBasics={() => { window.__rtEdit = { stageId: stage.id, edit: 'basics' }; openStagePage(stage.id, 'way'); }} onUp={() => handleMoveStage(sIdx, -1)} onDown={() => handleMoveStage(sIdx, 1)} onDelete={() => rtDelStage(stage, sIdx)} nextStage={(tripData.stages || [])[sIdx + 1]} info={rtStageStarts(tripData.stages || [], tripData.meta)[sIdx]} nextTo={String(((tripData.stages || [])[sIdx + 1] || {}).toCity || (sIdx === (tripData.stages || []).length - 1 ? '' : '?')).split(',')[0]} onNights={(dl) => rtAskNights(tripData, sIdx, dl, saveTripData)} onFix={() => rtToggleFix(tripData, sIdx, saveTripData)} />;
+                    if (!isPage) return <RtStageRow key={stage.id} dnd={stageDnd} oi={dndOi} stage={stage} idx={sIdx} count={(tripData.stages || []).length} today={todayStages.some((item) => item.id === stage.id)} onOpen={() => openStagePage(stage.id)} onBasics={() => { window.__rtEdit = { stageId: stage.id, edit: 'basics' }; openStagePage(stage.id, 'way'); }} onUp={() => handleMoveStage(sIdx, -1)} onDown={() => handleMoveStage(sIdx, 1)} onDelete={() => rtDelStage(stage, sIdx)} nextStage={(tripData.stages || [])[sIdx + 1]} onNext={() => { const nx = (tripData.stages || [])[sIdx + 1]; if (nx) openStagePage(nx.id, 'way'); }} info={rtStageStarts(tripData.stages || [], tripData.meta)[sIdx]} nextTo={String(((tripData.stages || [])[sIdx + 1] || {}).toCity || (sIdx === (tripData.stages || []).length - 1 ? '' : '?')).split(',')[0]} onNights={(dl) => rtAskNights(tripData, sIdx, dl, saveTripData)} onFix={() => rtToggleFix(tripData, sIdx, saveTripData)} />;
                     if (isPage) return <RtStagePage key={stage.id} trip={tripData} stage={stage} idx={sIdx} tab={stageTab} setTab={setStageTab} onBack={() => setOpenStageId(null)} onOpen={(id) => openStagePage(id, stageTab)} save={saveTripData} onDelete={() => rtDelStage(stage, sIdx)} onUp={() => handleMoveStage(sIdx, -1)} onDown={() => handleMoveStage(sIdx, 1)} assist={(k) => <StageSectionAssist bare kind={k} trip={tripData} stage={stage} index={sIdx} onAddStop={handleAddWayStop} onSetHotel={handleSetStageHotel} onAddLocal={handleAddLocalFromAssistant} />} legs={[...(sIdx === 0 && rtHasLeg(tripData, 'out') ? [{ kind: 'out' }] : []), ...(sIdx === (tripData.stages || []).length - 1 && rtHasLeg(tripData, 'back') ? [{ kind: 'back' }] : [])]} onLeg={(k) => openStagePage(k === 'out' ? 'travel-out' : 'travel-back')} wayTools={<><RouteCalcBar trip={tripData} stage={stage} index={sIdx} onSave={saveTripData} /></>} />;
                     return null;
                   })}
@@ -1027,6 +1027,7 @@ Quelle: ${lt.url}` : '') }] } });
                     </button>
                   </div>
                 </div>
+                <div className="v18-edit-only no-print"><StageFinder trip={tripData} onPick={handleAddSuggestedStage} /></div>
 
                 {/* VISUAL ROADTRIP TIMELINE BAR */}
                 <div data-ro-ok data-etappen-strip className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 overflow-x-auto no-print">
@@ -1717,7 +1718,7 @@ Quelle: ${lt.url}` : '') }] } });
                     <div data-budget-line className={`rounded-xl border p-3.5 ${rest < 0 ? 'bg-red-50 border-red-300' : 'bg-sky-50 border-sky-200'}`}>
                       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm"><span className="font-bold text-slate-900">Budget {formatEur(bud)}</span><span className={`font-extrabold ${rest < 0 ? 'text-red-800' : 'text-sky-900'}`}>{rest < 0 ? `${formatEur(-rest)} über Budget` : `${formatEur(rest)} übrig`}</span></div>
                       <div className="mt-2 h-2 rounded-full bg-white overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label="Budget verbraucht"><div className={`h-full ${rest < 0 ? 'bg-red-600' : 'bg-sky-600'}`} style={{ width: pct + '%' }} /></div>
-                      <p className="mt-1 text-xs text-slate-700 m-0">{pct} % des Budgets sind eingeplant. Das Budget änderst du unter Planen → Reise & Zeitraum ändern.</p>
+                      <p className="mt-1 text-xs text-slate-700 m-0">{pct} % des Budgets sind eingeplant. Das Budget änderst du über den Stift im Reisekopf (Planen).</p>
                     </div>); })()}
                   {(() => { const m = tripData.meta || {}, km = rtTripKm(tripData), nights = (tripData.stages || []).reduce((a, s) => a + Math.max(0, parseInt(s.nights, 10) || 0), 0), people = Math.max(1, (tripData.participants || []).length); const L100 = Number(m.fuelL100) || 0, price = Number(m.fuelPrice) || 0, nf = Number(m.nightFee) || 0; const fuel = km * L100 / 100 * price, fees = nights * nf, est = fuel + fees, prog = financeSummary.totalNew + est; const setM = (k, v) => setTripData({ ...tripData, meta: { ...m, [k]: v === '' ? null : Number(v) } });
                     return (<div data-fuel-est className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">

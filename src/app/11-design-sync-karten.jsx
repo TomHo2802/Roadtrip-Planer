@@ -838,7 +838,7 @@
       } catch (e) {}
       return L;
     };
-    function RtPlanStatus({ trip, goTab }) {
+    function RtPlanStatus({ trip, goTab, compact }) {
       const S = rtPlanStats(trip), meta = trip.meta || {}, n = S.rows.length;
       const jump = (id, step) => window.dispatchEvent(new CustomEvent('rt-stage-open', { detail: { stageId: id, step } }));
       const frame = () => window.dispatchEvent(new CustomEvent('rt-wizard', { detail: { step: 'frame' } }));
@@ -863,25 +863,25 @@
       const C = rtPlanChecks(trip); const D = rtDeadlines(trip); const goC = (g) => { if (g === 'basics' || g === 'ustools') goTab(g); else if (g && g.stage) jump(g.stage, g.step); else if (g) window.dispatchEvent(new CustomEvent('rt-stage-open', { detail: { stageId: g } })); };
       return (
         <section data-plan-status className="no-print rounded-2xl border border-[#BCCDE6] bg-[#F5F8FC] p-4 space-y-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          {!compact && <><div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-[220px] flex-1">
               <h2 className="text-base font-bold text-slate-900">Planungsstand</h2>
               <p className="text-sm text-slate-800" data-status-summary><b>{S.hOk} von {S.hN}</b> Etappen mit Hotel · <b>{S.rOk} von {S.rN}</b> Strecken · <b>{S.aOk} von {S.aN}</b> mit Aktivitäten</p>
               <div className="mt-2 h-2 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Hotels und Strecken eingetragen"><div className="h-full bg-[#1F4E8C]" style={{ width: `${pct}%` }} /></div>
             </div>
             <button type="button" data-status-frame onClick={frame} className="v18-btn v18-edit-only">Reise &amp; Zeitraum ändern</button>
-          </div>
-          <ul className="flex flex-wrap gap-2" data-status-general>
+          </div></>}
+          {!compact && <ul className="flex flex-wrap gap-2" data-status-general>
             {gen.map((g) => <li key={g.k}><button type="button" data-readonly-allow data-status-gen={g.k} data-state={g.ok ? 'ok' : g.opt ? 'hint' : 'todo'} onClick={g.fix} className={`min-h-[36px] px-3 rounded-full border text-xs ${g.ok ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : g.opt ? 'border-slate-300 bg-white text-slate-700' : 'border-amber-500 bg-amber-50 text-amber-950 font-semibold'}`}>{g.ok ? 'Erledigt: ' : g.opt ? 'Offen (falls nötig): ' : 'Fehlt: '}{g.t}</button></li>)}
-          </ul>
+          </ul>}
           {D.length > 0 && <div data-status-deadlines className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5"><h3 className="text-sm font-bold text-slate-900">Nächste Fristen</h3>
             <ul className="space-y-1.5">{D.map((x) => <li key={x.k}><button type="button" data-readonly-allow data-deadline={x.k} data-level={x.d <= 7 ? 'warn' : 'info'} onClick={() => goC(x.go)} className={`w-full text-left min-h-[36px] px-3 py-1.5 rounded-xl border text-sm ${x.d <= 7 ? 'border-amber-500 bg-amber-50 text-amber-950 font-semibold' : 'border-slate-200 bg-slate-50 text-slate-800'}`}><b>{x.fmt}</b> · {x.t} · {x.d < 0 ? `seit ${-x.d} ${x.d === -1 ? 'Tag' : 'Tagen'} überfällig` : x.d === 0 ? 'heute' : `in ${x.d} ${x.d === 1 ? 'Tag' : 'Tagen'}`}</button></li>)}</ul></div>}
           {C.length > 0 && <div data-status-checks className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5"><h3 className="text-sm font-bold text-slate-900">Hinweise zur Stimmigkeit</h3>
             <ul className="space-y-1.5">{C.map((c) => <li key={c.k}><button type="button" data-readonly-allow data-status-check={c.k} data-level={c.warn ? 'warn' : 'info'} disabled={!c.go} onClick={() => goC(c.go)} className={`w-full text-left min-h-[36px] px-3 py-1.5 rounded-xl border text-sm ${c.warn ? 'border-amber-500 bg-amber-50 text-amber-950 font-semibold' : 'border-slate-200 bg-slate-50 text-slate-800'}`}>{c.warn ? '⚠ ' : 'ℹ '}{c.t}</button></li>)}</ul></div>}
-          <details data-status-list open={S.rows.some((r) => r.open > 0)}>
+          <details data-status-list open={S.rows.some((r) => r.open > 0)} hidden={compact && !S.rows.some((r) => r.open > 0)}>
             <summary className="cursor-pointer text-sm font-semibold text-slate-900 min-h-[36px] flex items-center">{S.rows.some((r) => r.open > 0) ? `Etappen im Einzelnen: bei ${S.rows.filter((r) => r.open > 0).length} fehlt noch etwas` : 'Etappen im Einzelnen: Hotels und Strecken sind vollständig'}</summary>
             <ol className="mt-2 space-y-1.5">
-              {S.rows.map((r) => (
+              {S.rows.filter((r) => !compact || r.open > 0).map((r) => (
                 <li key={r.id} data-status-row={r.id} className="rounded-xl border border-slate-200 bg-white px-3 py-2 flex flex-wrap items-center gap-2">
                   <span className="text-sm text-slate-900 flex-1 min-w-[200px]"><b>{r.i + 1}. {r.from} → {r.to}</b><span className="text-slate-600"> · {r.ret ? 'Rückreise, keine Übernachtung' : `${r.n} ${r.n === 1 ? 'Nacht' : 'Nächte'}`}</span></span>
                   {chip(r.route, r.routeNeed, 'Strecke', !r.routeNeed ? 'nicht nötig' : r.route ? r.km : 'fehlt', () => jump(r.id, 'way'), 'way')}

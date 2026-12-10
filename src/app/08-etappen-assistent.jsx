@@ -77,7 +77,7 @@
               <div className="border-t border-slate-200 pt-4 text-[13px] text-slate-700 space-y-1.5">
                 <div className="flex items-center gap-2"><span style={{ width: 8, height: 8, borderRadius: '50%', background: status.c, display: 'inline-block' }} />{status.t}</div>
                 <div className="text-slate-500">Gesamt: {formatEur(total)}</div><div className="text-[11px] text-slate-400">Version 107</div>
-                <button type="button" data-meta-open onClick={() => window.dispatchEvent(new CustomEvent('rt-wizard', { detail: { step: 'frame' } }))} className="text-[13px] font-semibold" style={{ color: '#173B6B' }}>Reise & Zeitraum ändern</button>
+                
               </div>
               <div className="flex items-center justify-between gap-2 text-[12px] text-slate-500"><span>Darstellung</span><ThemeSwitch /></div>
               <button type="button" data-nav="more" aria-current={g.id === 'more' ? 'page' : undefined} onClick={() => go(V18_GROUPS[3])} className={`v18-btn justify-center ${g.id === 'more' ? 'pri' : ''}`}><V18Icon n="more" />Einstellungen</button>

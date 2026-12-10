@@ -711,3 +711,8 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v169
 - Weg-Reiter ohne Flug-/Rückreisekarte; stattdessen Knopf "Anreise ›" (erste Etappe) bzw. "Rückreise ›" (letzte Etappe) neben den Reitern. Die Seiten Anreise/Rückreise zeigen die Flugkarte oben und haben die Karte rechts (Hotel, Flughafen, Heimat).
+
+## v170
+- Planungsstand entschlackt: ein Hinweis-Knopf („N Hinweise“) zeigt nur Stimmigkeit, Fristen und offene Etappen; sonst „Alles stimmig“. Kacheln Strecken/Hotels erscheinen nur, wenn etwas fehlt.
+- „Werkzeuge“ aufgelöst: Etappenfinder unter „+ Neue Etappe anlegen“, Strecken berechnen im Listenkopf, „Reise & Zeitraum ändern“ als Stift im Reisekopf.
+- Rückreise-Etappe ohne Nacht in der Liste ausgeblendet, Fahrtband führt in die nächste Etappe, rote Punkte bei unvollständigen Etappen, Überlappung bei Anreise/Rückreise behoben.
