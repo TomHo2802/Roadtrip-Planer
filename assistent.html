@@ -17,6 +17,17 @@ h1{font-size:1.5rem;margin:.2rem 0}
 h2{font-size:1.1rem;margin:0 0 .4rem}
 p{margin:.3rem 0}
 .mute{color:var(--mute);font-size:.875rem}
+.rsplit{display:block}
+.rright .map{height:380px}
+@media (min-width:1000px){
+  [data-sec=result]{position:relative;left:50%;width:min(1400px,calc(100vw - 32px));transform:translateX(-50%)}
+  .rsplit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+  .rright{position:sticky;top:12px;order:2}
+  .rright .map{height:calc(100vh - 110px);min-height:420px;margin:0 0 8px}
+  .rleft{order:1;min-width:0}
+}
+.via.moved{animation:vmoved 1.6s ease-out}
+@keyframes vmoved{0%,40%{background:#fde68a}100%{background:transparent}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
 .grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
 @media (max-width:560px){.grid{grid-template-columns:1fr}}
@@ -708,7 +719,7 @@ label small{display:block;font-weight:400}
     var v = s.vias || []; if (!v.length) return '';
     return '<div class="vias" data-vias><div class="mute vh">Stopps auf dem Weg, in dieser Reihenfolge</div><ol>' + v.map(function (x, k) {
       var id = i + ':' + k, nm = esc(first(x.name));
-      return '<li class="via" data-via-chip><span class="vn">◆ ' + nm + '</span><span class="vb">' +
+      return '<li class="via' + (MOVED && MOVED[0] === i && MOVED[1] === k ? ' moved' : '') + '" data-via-chip><span class="vn">◆ ' + nm + '</span><span class="vb">' +
         '<button type="button" data-via-up="' + id + '"' + (k === 0 ? ' disabled' : '') + ' aria-label="' + nm + ' früher anfahren" title="Früher anfahren">↑</button>' +
         '<button type="button" data-via-down="' + id + '"' + (k === v.length - 1 ? ' disabled' : '') + ' aria-label="' + nm + ' später anfahren" title="Später anfahren">↓</button>' +
         '<button type="button" data-via-stay="' + id + '" title="Als Etappenziel mit Übernachtung" aria-label="' + nm + ' als Etappenziel mit Übernachtung">🛏</button>' +
@@ -721,7 +732,8 @@ label small{display:block;font-weight:400}
     var na = P.stages.filter(function (s) { return s.auto; }).length;
     var tk = P.stages.reduce(function (a, s) { return a + s.km; }, 0), tm = P.stages.reduce(function (a, s) { return a + s.min; }, 0);
     var nv = P.stages.reduce(function (a, s) { return a + (s.vias || []).length; }, 0);
-    var h = editorHtml() + '<div data-routemap class="map" role="img" aria-label="Karte der Route"></div><div class="legend" data-legend><span><i class="mk" style="width:16px;height:16px"></i>Etappenziel mit Übernachtung</span><span><i class="mk auto" style="width:14px;height:14px"></i>Zwischenübernachtung (automatisch)</span><span><i class="mk via" style="width:11px;height:11px;margin-right:8px"></i>Stopp auf dem Weg, ohne Übernachtung</span><span>Punkt antippen: umwandeln oder löschen</span></div><div class="note ok" data-summary><b>' + P.stages.length + ' Etappen</b>' + (na ? ' (davon ' + na + ' Zwischenübernachtungen)' : '') + (nv ? ' · ' + nv + ' Stopp' + (nv > 1 ? 's' : '') + ' auf dem Weg' : '') + ' · ' + tk + ' km · ' + hrs(tm) + ' reine Fahrzeit · ' + deY(S.input.startDate) + ' bis ' + deY(S.input.endDate) + '</div>';
+    var MAPH = '<div data-routemap class="map" role="img" aria-label="Karte der Route"></div><div class="legend" data-legend><span><i class="mk" style="width:16px;height:16px"></i>Etappenziel mit Übernachtung</span><span><i class="mk auto" style="width:14px;height:14px"></i>Zwischenübernachtung (automatisch)</span><span><i class="mk via" style="width:11px;height:11px;margin-right:8px"></i>Stopp auf dem Weg, ohne Übernachtung</span><span>Punkt antippen: umwandeln oder löschen</span></div>';
+    var h = editorHtml() + '<div class="note ok" data-summary><b>' + P.stages.length + ' Etappen</b>' + (na ? ' (davon ' + na + ' Zwischenübernachtungen)' : '') + (nv ? ' · ' + nv + ' Stopp' + (nv > 1 ? 's' : '') + ' auf dem Weg' : '') + ' · ' + tk + ' km · ' + hrs(tm) + ' reine Fahrzeit · ' + deY(S.input.startDate) + ' bis ' + deY(S.input.endDate) + '</div>';
     h += resolvedHtml(P);
     if (P.log && P.log.length && !P.edited) h += '<details data-howlog style="margin:8px 0"><summary class="mute" style="cursor:pointer">So ist der Vorschlag entstanden (' + P.log.length + ' Schritte)</summary><ol class="livelog mute" style="max-height:none">' + P.log.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></details>';
     P.warns.forEach(function (w) { h += '<div class="note warn" data-warn>' + esc(w) + '</div>'; });
@@ -741,7 +753,7 @@ label small{display:block;font-weight:400}
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="pri" data-handover>' + (S.editTrip ? 'Änderungen in den Planer übernehmen' : 'Im Planer anlegen und öffnen') + '</button>' + (S.editTrip ? '<button type="button" data-edit-cancel>Abbrechen</button>' : '') + '<button type="button" data-climate>Klima, Feiertage und Richtung prüfen</button><button type="button" data-download>Als Datei speichern</button></div><div data-climate-box></div>';
     if (S.status === 'ready' && !S.editTrip) h += '<div class="note ok" data-ready>Der Vorschlag liegt im Planer bereit. <a href="index.html#adopt"><b>Jetzt im Planer anlegen</b></a></div>';
     if (S.status === 'adopted' && !S.editTrip) h += '<div class="note ok" data-adopted>Dieser Vorschlag wurde im Planer als Reise angelegt. <a href="index.html"><b>Zum Planer</b></a>. Du kannst ihn hier ändern und erneut anlegen, dann entsteht eine weitere Reise.</div>';
-    $('[data-result]').innerHTML = h; renderClimate(); drawMap();
+    $('[data-result]').innerHTML = '<div class="rsplit"><div class="rleft">' + h + '</div><aside class="rright">' + MAPH + '</aside></div>'; renderClimate(); drawMap();
   }
 
 
@@ -958,7 +970,7 @@ label small{display:block;font-weight:400}
 
 
   // ---------- Bearbeiten ----------
-  var ADDMODE = false, MAPVIEW = null, BUSY = false, EDITMSG = '', ADDKIND = 'stay';
+  var MOVED = null, ADDMODE = false, MAPVIEW = null, BUSY = false, EDITMSG = '', ADDKIND = 'stay';
   function nightsCell(s, i, n) {
     var m = i + 1, user = m === n ? true : (S.proposal.raw.pts[m].nights !== '' && S.proposal.raw.pts[m].nights != null);
     return '<span class="nstep' + (user ? ' user' : '') + '"><button type="button" data-n-dec="' + m + '" aria-label="Eine Nacht weniger">−</button><input type="number" min="0" max="30" value="' + s.nights + '" data-n-in="' + m + '" aria-label="Nächte in ' + esc(s.toCity) + '"><button type="button" data-n-inc="' + m + '" aria-label="Eine Nacht mehr">+</button></span>' + (user && m < n ? ' <button type="button" data-n-reset="' + m + '" title="Wieder automatisch verteilen" aria-label="Nächte wieder automatisch">↺</button>' : '');
@@ -1020,7 +1032,7 @@ label small{display:block;font-weight:400}
   function moveVia(j, k, dir) {
     return guarded(async function () {
       var R = S.proposal.raw, vs = ((R.legs[j] || {}).vias || []).slice(), t = k + dir; if (!vs[k] || t < 0 || t >= vs.length) return;
-      var x = vs[k]; vs[k] = vs[t]; vs[t] = x; R.legs[j] = { vias: vs }; await relegs(j, j); EDITMSG = '<b>' + esc(first(x.name)) + '</b> wird jetzt ' + (dir < 0 ? 'früher' : 'später') + ' angefahren.'; recompute();
+      var x = vs[k]; vs[k] = vs[t]; vs[t] = x; MOVED = [j, t]; R.legs[j] = { vias: vs }; await relegs(j, j); EDITMSG = '<b>' + esc(first(x.name)) + '</b> wird jetzt ' + (dir < 0 ? 'früher' : 'später') + ' angefahren.'; recompute();
     });
   }
   function delVia(j, k) {

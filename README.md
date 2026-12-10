@@ -720,3 +720,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 ## v171
 - Routen-Assistent: Ergebnistabelle durch übersichtliche Karten je Etappe ersetzt (Titel, Strecke, Ankunft, Nächte, Aktionen).
 - Stopps auf dem Weg stehen als Liste in Fahrtreihenfolge und lassen sich mit ↑/↓ umsortieren (Strecke wird neu berechnet), weiter als Etappenziel umwandelbar oder löschbar.
+
+## v172
+- Routen-Assistent: auf breiten Bildschirmen links die scrollbare Etappenliste, rechts die große feststehende Karte; verschobener Stopp wird kurz gelb markiert, die Route wird sofort neu gezeichnet.
