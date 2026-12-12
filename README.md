@@ -750,3 +750,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v180
 - Etappenkarte: Button "Ort auf der Karte wählen" steht jetzt über der Karte, die Karte ist niedriger und bleibt beim Klick komplett sichtbar (vorher rutschte sie aus dem Bild, weil die Seite zum Button scrollte).
+
+## v181
+- Kartenwahl: gewählter Punkt wird als orange pulsierende Markierung "Neuer Ort" mit Koordinatenzeile gezeigt, verschwindet bei Abbrechen. Hinweis, wenn Kartenbilder nicht laden. Die Karte zentriert auf den Punkt, Zoom bleibt.

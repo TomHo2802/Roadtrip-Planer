@@ -202,7 +202,9 @@
     };
     function RtRouteMini({ trip, onOpen, maxZoom, onlyKind, pickKind, stageId }) {
       const el = useRef(null), mapRef = useRef(null), grp = useRef(null), hint = useRef(null), fitSig = useRef(null), S = rtPlanStats(trip);
+      const [picked, setPicked] = useState(null), tileRef = useRef(null), [tileErr, setTileErr] = useState(false);
       const [armed, setArmed] = useState(false), armRef = useRef(false), tmpMk = useRef(null), moved = useRef(false); armRef.current = armed;
+      useEffect(() => { const f = () => { if (tmpMk.current && mapRef.current) { try { mapRef.current.removeLayer(tmpMk.current); } catch (e) {} tmpMk.current = null; setPicked(null); } }; window.addEventListener('rt-map-pickclear', f); return () => window.removeEventListener('rt-map-pickclear', f); }, []);
       useEffect(() => { setArmed(false); window.__rtPickStage = stageId || null; window.__rtPickKind = pickKind || null; return () => { window.__rtPickStage = null; window.__rtPickKind = null; }; }, [stageId, pickKind]);
       const pts = ((trip && trip.stages) || []).map((s, i) => { const g = parseGps((s.hotel || {}).gps || '') || parseGps(s.toGps || ''); const r = S.rows[i]; const why = r ? [!r.named ? 'Ziel' : '', r.hotelNeed && !r.hotel ? 'Hotel' : '', r.routeNeed && !r.route ? 'Strecke' : ''].filter(Boolean) : []; return g ? { g, i, id: s.id, ret: rtIsRet((trip && trip.stages) || [], i), name: s.toCity, miss: !!(r && r.open > 0), why, hot: !!(r && r.hotel) } : null; }).filter(Boolean);
       const extra = []; let noGps = 0;
@@ -225,10 +227,10 @@
       useEffect(() => {
         if (!window.L || !el.current || mapRef.current) return; const L = window.L;
         const map = L.map(el.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: true });
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
-        map.on('click', (ev) => { if (!armRef.current) return; armRef.current = false; setArmed(false); try { if (tmpMk.current) map.removeLayer(tmpMk.current); tmpMk.current = L.marker(ev.latlng, { icon: L.divIcon({ className: '', html: '<div class="mk2 sm sel act ok" data-map-new>+</div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 2000 }).addTo(map); } catch (e) {} window.dispatchEvent(new CustomEvent('rt-map-pick', { detail: { stageId: window.__rtPickStage, kind: window.__rtPickKind, lat: +ev.latlng.lat.toFixed(5), lon: +ev.latlng.lng.toFixed(5) } })); });
+        tileRef.current = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map); tileRef.current.on('tileerror', () => setTileErr(true)); tileRef.current.on('tileload', () => setTileErr(false));
+        map.on('click', (ev) => { if (!armRef.current) return; armRef.current = false; setArmed(false); try { if (tmpMk.current) map.removeLayer(tmpMk.current); tmpMk.current = L.marker(ev.latlng, { icon: L.divIcon({ className: '', html: '<div class="rt-pickpin" data-map-new><i></i></div>', iconSize: [40, 40], iconAnchor: [20, 20] }), interactive: false, zIndexOffset: 3000 }).addTo(map); tmpMk.current.bindTooltip('Neuer Ort', { permanent: true, direction: 'top', offset: [0, -14], className: 'rt-pickpin-tip' }).openTooltip(); setPicked([ev.latlng.lat, ev.latlng.lng]); map.panTo(ev.latlng, { animate: true }); setTimeout(() => { try { map.invalidateSize(); if (tileRef.current) tileRef.current.redraw(); } catch (e) {} }, 350); } catch (e) {} window.dispatchEvent(new CustomEvent('rt-map-pick', { detail: { stageId: window.__rtPickStage, kind: window.__rtPickKind, lat: +ev.latlng.lat.toFixed(5), lon: +ev.latlng.lng.toFixed(5) } })); });
         ['pointerdown', 'wheel'].forEach((n) => el.current.addEventListener(n, () => { moved.current = true; }, { passive: true }));
-        mapRef.current = map; grp.current = L.layerGroup().addTo(map); sugGrp.current = L.layerGroup().addTo(map); hint.current = L.layerGroup().addTo(map); map.setView([28, -82], 5);
+        mapRef.current = map; window.__rtMiniMap = map; grp.current = L.layerGroup().addTo(map); sugGrp.current = L.layerGroup().addTo(map); hint.current = L.layerGroup().addTo(map); map.setView([28, -82], 5);
         return () => { try { map.remove(); } catch (e) {} mapRef.current = null; };
       }, []);
       useEffect(() => {
@@ -239,7 +241,7 @@
         const sel = S.items.find((c) => c.id === S.selId); if (sel) { try { map.panTo([sel.lat, sel.lon]); } catch (e) {} } else if (pts.length > 1) { try { map.fitBounds(pts, { padding: [30, 30], maxZoom: 14, animate: false }); } catch (e) {} }
       }, [sugV]);
       useEffect(() => {
-        const L = window.L, map = mapRef.current; if (!L || !map || !grp.current) return; grp.current.clearLayers(); if (tmpMk.current) { try { map.removeLayer(tmpMk.current); } catch (e) {} tmpMk.current = null; }
+        const L = window.L, map = mapRef.current; if (!L || !map || !grp.current) return; grp.current.clearLayers(); if (tmpMk.current) { try { map.removeLayer(tmpMk.current); } catch (e) {} tmpMk.current = null; setPicked(null); }
         const accent = getComputedStyle(document.documentElement).getPropertyValue('--u-acc').trim() || '#2457D6';
         legs.forEach((l) => { const road = rtRoadGet(l.key); if (road) { L.polyline(road, { color: '#fff', weight: 7, opacity: 0.9, interactive: false }).addTo(grp.current); L.polyline(road, { color: accent, weight: 4, opacity: 0.95, interactive: false, data: 'road' }).addTo(grp.current); } else L.polyline(l.w, { color: accent, weight: 3, opacity: 0.6, dashArray: '6 7', interactive: false }).addTo(grp.current); });
         TR.forEach((t) => {
@@ -257,7 +259,9 @@
       useEffect(() => { if (!foc) return; const map = mapRef.current; const e = extra.find((x) => x.id === foc.id && x.row === foc.row); if (!map || !e) return; try { map.setView(e.g, Math.max(map.getZoom(), 12), { animate: true }); } catch (er) {} }, [foc]);
       return (
         <div className="rt2-card" data-route-mini>
-          {pickKind && <><button type="button" data-map-pick aria-pressed={armed} onClick={() => { moved.current = true; setArmed((v) => !v); }} className={`v18-btn v18-edit-only justify-center${armed ? ' pri' : ''}`}>{armed ? 'Tippe jetzt auf die Karte …' : (pickKind === 'act' ? 'Ort auf der Karte wählen (neue Aktion)' : 'Ort auf der Karte wählen (neuer Stopp)')}</button><p className="text-xs text-slate-600 m-0 v18-edit-only" data-map-pick-hint>Vorhandene Punkte lassen sich mit gedrückter Maustaste oder per Finger verschieben, die Koordinaten werden dabei übernommen.</p></>}
+          {pickKind && picked && <p className="m-0 text-xs font-semibold" data-map-picked style={{ color: '#9A3412' }}>Gewählter Punkt: {picked[0].toFixed(5)}, {picked[1].toFixed(5)} · Name links ergänzen und speichern.</p>}
+          {pickKind && tileErr && <p className="m-0 text-xs" data-map-tileerr style={{ color: '#B45309' }}>Die Kartenbilder laden gerade nicht (offline oder zu stark vergrößert). Der Klick zählt trotzdem, die Koordinaten stehen links im Formular. Mit − herauszoomen hilft meist.</p>}
+          {pickKind && <><button type="button" data-map-pick aria-pressed={armed} onClick={() => { moved.current = true; if (tmpMk.current && mapRef.current) { try { mapRef.current.removeLayer(tmpMk.current); } catch (e) {} tmpMk.current = null; setPicked(null); } setArmed((v) => !v); }} className={`v18-btn v18-edit-only justify-center${armed ? ' pri' : ''}`}>{armed ? 'Tippe jetzt auf die Karte …' : (pickKind === 'act' ? 'Ort auf der Karte wählen (neue Aktion)' : 'Ort auf der Karte wählen (neuer Stopp)')}</button><p className="text-xs text-slate-600 m-0 v18-edit-only" data-map-pick-hint>Vorhandene Punkte lassen sich mit gedrückter Maustaste oder per Finger verschieben, die Koordinaten werden dabei übernommen.</p></>}
           <div ref={el} className={`rt2-map${armed ? ' rt2-armed' : ''}`} role="img" aria-label="Karte der Etappen. Ein Klick auf einen Punkt öffnet die Etappe." />
           <p data-map-legend className="text-xs text-slate-700 m-0 flex flex-wrap gap-x-3 gap-y-1 items-center"><span><i className="rt-ld ok" /> Übernachtung mit Hotel</span><span><i className="rt-ld yel" /> Übernachtung, Hotel fehlt noch</span><span><i className="rt-ld rs" /> Stopp unterwegs (Zahl: Reihenfolge)</span><span><RtIco n="plane" /> Flughafen</span><span><RtIco n="car" /> Mietwagen</span><span>★ Aktion</span></p>
           {noGps > 0 && <p className="text-xs text-slate-600 m-0" data-map-nogps>{noGps === 1 ? '1 Aktion oder Stopp hat' : `${noGps} Aktionen oder Stopps haben`} noch keine Koordinaten und fehlt auf der Karte.</p>}
@@ -610,7 +614,7 @@
       useEffect(() => { window.__rtEditStage = stage.id; return () => { if (window.__rtEditStage === stage.id) window.__rtEditStage = null; }; }, [stage.id]);
       const [selRow, setSelRow] = useState(null);
       const [pre, setPre] = useState(null); const editRef = useRef(null); editRef.current = edit;
-      useEffect(() => { if (edit !== 'act:new' && edit !== 'stop:new') setPre(null); }, [edit]);
+      useEffect(() => { if (edit !== 'act:new' && edit !== 'stop:new') { setPre(null); window.dispatchEvent(new CustomEvent('rt-map-pickclear')); } }, [edit]);
       useEffect(() => {
         const setIn = (nm, v, force) => { const f = document.querySelector(`[data-sp-form] [name="${nm}"]`); if (f && (force || !String(f.value || '').trim())) { f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); } };
         const onPick = async (ev) => {
