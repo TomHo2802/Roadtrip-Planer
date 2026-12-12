@@ -735,3 +735,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v175
 - Verbundene Geräte: Jedes Gerät meldet beim Abgleich Namen und Zeitpunkt; Einstellungen → Synchronisation → „Verbundene Geräte“ zeigt Bearbeiter und Mitleser mit „zuletzt gesehen“, Gerätename änderbar, Einträge entfernbar. Lese-Links können einen Namen tragen („Für wen?“). Alte Scripts werden erkannt und mit Hinweis zum Aktualisieren versehen.
+
+## v176
+- Karte der Etappen: Orte mit Übernachtung haben das Hotel-Symbol (grün = Hotel festgelegt, gelb = Hotel fehlt noch), Zwischenstopps ohne Übernachtung sind rot und je Etappe in Reihenfolge nummeriert; Rückreise-Etappe ohne Nacht hat keinen Hotel-Marker; Legende angepasst.
