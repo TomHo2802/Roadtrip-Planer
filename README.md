@@ -732,3 +732,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 - Einrichtung in den Einstellungen (Script kopieren, einfügen, Web-App-URL einfügen); weiteres Gerät per Kopplungs-Link (`#sync=`).
 - Lese-Link für Mitreisende (`#lesen=`): Nur-Lesen-Start mit automatischem Nachladen; der Server liefert nur Etappen, Hotels, Aktionen, Tagesplan, Flüge, Mietwagen und Teilnehmernamen, ohne Codes, Preise, Karten, Notfallkontakte, Dokumente. Lese-Link lässt sich erneuern.
 - Einstellungen in vier Blöcke aufgeräumt (Reise · Synchronisation & Sicherung · Unterwegs · Darstellung & Routen) plus eingeklapptes „Mehr“. Doppelte Funktionen zusammengeführt, Datei-Verbindung und Link-Tresor entfernt (alte Verbindung nur noch zum Trennen sichtbar).
+
+## v175
+- Verbundene Geräte: Jedes Gerät meldet beim Abgleich Namen und Zeitpunkt; Einstellungen → Synchronisation → „Verbundene Geräte“ zeigt Bearbeiter und Mitleser mit „zuletzt gesehen“, Gerätename änderbar, Einträge entfernbar. Lese-Links können einen Namen tragen („Für wen?“). Alte Scripts werden erkannt und mit Hinweis zum Aktualisieren versehen.
