@@ -753,3 +753,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v181
 - Kartenwahl: gewählter Punkt wird als orange pulsierende Markierung "Neuer Ort" mit Koordinatenzeile gezeigt, verschwindet bei Abbrechen. Hinweis, wenn Kartenbilder nicht laden. Die Karte zentriert auf den Punkt, Zoom bleibt.
+
+## v182
+- Fix: Beim Klick auf "Ort auf der Karte wählen" verschwanden die Kartenbilder, weil React die Leaflet-CSS-Klassen der Karte überschrieb. Der Auswahlmodus wird jetzt per classList gesetzt.
