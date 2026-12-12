@@ -205,6 +205,7 @@ function App() {
 
       // Drive-Abgleich: lokale Änderungen bleiben im Cache. Server prüft erwartete Version atomar.
       const driveRead = () => new Promise((resolve, reject) => {
+        if (rtSyncOn()) return rtHttpRead(rtSyncCfg()).then(resolve, reject);
         if (!(window.google && google.script && google.script.run)) {
           // No JSON chosen means local-only mode, not a read error.
           return window.__roadtripFallbackRead ? window.__roadtripFallbackRead().then(resolve,reject) : resolve({ version: 0, payload: null });
@@ -212,13 +213,14 @@ function App() {
         google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).readTripData();
       });
       const driveWrite = (data, expectedVersion, force=false) => new Promise((resolve, reject) => {
+        if (rtSyncOn()) return rtHttpWrite(rtSyncCfg(), data, expectedVersion, force).then(resolve, reject);
         if (!(window.google && google.script && google.script.run)) return window.__roadtripFallbackWrite ? window.__roadtripFallbackWrite(data,expectedVersion,force).then(resolve,reject) : reject(new Error('Apps-Script-Verbindung fehlt.'));
         google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).writeTripData(data, expectedVersion, force);
       });
       const canonicalSame = (a,b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
       if (!(window.google && google.script && google.script.run)) { const picker=document.getElementById('fallback-file-pick'); if(picker) picker.style.display='block'; }
       const commitToDrive = async (data=tripDataRef.current, force=false) => {
-        if (!(window.google && google.script && google.script.run) && !window.__roadtripHandle) {
+        if (!rtSyncOn() && !(window.google && google.script && google.script.run) && !window.__roadtripHandle) {
           setSyncStatus('local');
           return false;
         }
@@ -241,9 +243,20 @@ function App() {
         } catch (e) { console.error('Drive-Sync:', e); setSyncStatus('error'); showToast('Drive-Sync nicht möglich. Änderungen bleiben lokal zwischengespeichert.'); return false; }
       };
       const checkDrive = async () => {
-        if (isReadOnly) { setSyncStatus('readonly'); return; }
+        if (isReadOnly) {
+          const ro = rtRoCfg(); if (!ro) { setSyncStatus('readonly'); return; }
+          if (!navigator.onLine) { setSyncStatus('offline'); return; }
+          try {
+            const res = await rtHttpRead(ro);
+            if (res.payload) {
+              if (Number(res.version) !== Number(ro.version)) { const r = normalizeTrip(res.payload); try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(r)); localStorage.setItem(RT_RO_KEY, JSON.stringify({ ...ro, version: res.version })); } catch (e) {} tripDataRef.current = r; setTripData(r); }
+              setSyncStatus('synced');
+            } else setSyncStatus('cloud-empty');
+          } catch (e) { setSyncStatus('error'); }
+          return;
+        }
         if (!navigator.onLine) { setSyncStatus('offline'); return; }
-        if (!(window.google && google.script && google.script.run) && !window.__roadtripHandle) {
+        if (!rtSyncOn() && !(window.google && google.script && google.script.run) && !window.__roadtripHandle) {
           setSyncStatus('local');
           return;
         }
@@ -264,7 +277,8 @@ function App() {
           cloudVersionRef.current=rv; setCloudVersion(rv);
           if (remote && !canonicalSame(remote,local)) {
             const localVer=Number(local.meta?.version)||1, remoteVer=Number(remote.meta?.version)||rv;
-            if (remoteVer > localVer) { tripDataRef.current=remote; setTripData(remote); setSyncStatus('synced'); }
+            if (remoteVer > localVer || (rtSyncOn() && hasTripData(remote) && !hasTripData(local))) { tripDataRef.current=remote; setTripData(remote); setSyncStatus('synced'); }
+            else if (rtSyncOn() && localVer > remoteVer) { dirtyRef.current = true; await commitToDrive(local, false); }
             else { setCloudConflict({remote,version:rv,localVersion:localVer}); setSyncStatus('conflict'); }
           } else setSyncStatus(remote ? 'synced' : 'cloud-empty');
         } catch(e) {
@@ -284,6 +298,7 @@ function App() {
         window.addEventListener('online',online);
         return ()=>{clearInterval(timer);window.removeEventListener('online',online);};
       }, []);
+      window.__rtCheckDrive = checkDrive;
       const syncNow = async () => { dirtyRef.current=true; await checkDrive(); };
 
       // Einheitliche lokale Versionierung. Cloud-Uploads nur über explizite Konflikt-/Sync-Aktion.
@@ -296,7 +311,7 @@ function App() {
         catch(e) { setStorageError('Änderung nicht gespeichert: ' + e.message); showToast('Eingaben ungültig – bitte prüfen.'); return; }
         tripDataRef.current = withTimestamp; setTripData(withTimestamp);
         // Autosave effect creates the rolling snapshot from the prior locally persisted state.
-        dirtyRef.current = true; setSyncStatus(navigator.onLine ? 'local-ahead' : 'offline');
+        dirtyRef.current = true; setSyncStatus(navigator.onLine ? 'local-ahead' : 'offline'); if (rtSyncOn()) { clearTimeout(window.__rtPushT); window.__rtPushT = setTimeout(() => { try { window.__rtCheckDrive && window.__rtCheckDrive(); } catch (e) {} }, 2500); }
         if (toastText) showToast(toastText);
       };
       const uploadCloud = async (data=tripData, force=false) => { dirtyRef.current=true; return commitToDrive(data,force); };
@@ -2345,176 +2360,55 @@ Quelle: ${lt.url}` : '') }] } });
             {activeTab === 'cloud' && (
               <AppErrorBoundary>
               <div className="space-y-6">
-                <RtGroupHead title="Reise" sub="Reisen wechseln, laden und als Vorlage speichern." />
+                <RtGroupHead title="Reise" sub="Reisen wechseln, neu anlegen, als Vorlage speichern." />
                 <a href="assistent.html" data-open-assistant-opt data-readonly-allow className="block rounded-xl border border-slate-300 bg-white p-3 text-sm font-semibold text-[#1F4E8C] no-underline">Routen-Vorschlag: neue Reise aus Start, Ziel und Fixpunkten aufbauen</a>
                 <TripsCard trip={tripData} />
                 <TemplateBar trip={tripData} onSave={saveTripData} />
-                <RtGroupHead title="Unterwegs ohne Netz" sub="Karten vorab laden und Termine in den Kalender übernehmen." />
+                <RtGroupHead title="Synchronisation & Sicherung" sub="Laptop und Handy abgleichen, Mitreisende mitlesen lassen, Daten sichern." />
+                <RtSyncCard syncStatus={syncStatus} onSyncNow={syncNow} trip={tripData} />
+                <details data-backup-details className="v18-adv rounded-2xl border border-slate-200 bg-white" data-readonly-allow>
+                  <summary className="cursor-pointer px-5 py-4"><span className="text-base font-bold text-slate-900">Sicherung & Export</span><span className="block text-[13px] text-slate-500 font-normal">Datei sichern und einlesen, frühere Stände, Komplettkopie</span></summary>
+                  <div className="space-y-4 p-5 pt-0">
+                    <p className="text-sm text-slate-600">Die Sicherungsdatei enthält die Reise <b>und alle Dokumente</b>. Lege sie zusätzlich in Drive, dann ist sie auch bei Geräteverlust sicher.</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" data-readonly-allow onClick={handleExportJson} className="v18-btn pri">⬇ Sicherungsdatei speichern</button>
+                      <label className="v18-btn cursor-pointer">⬆ Sicherungsdatei einlesen<input type="file" accept=".json" onChange={handleImportJson} className="hidden" /></label>
+                      <button type="button" onClick={restoreRollingBackup} className="v18-btn">↶ Letzten lokalen Stand wiederherstellen</button>
+                    </div>
+                    <RtSnapList />
+                  </div>
+                </details>
+                <RtGroupHead title="Unterwegs" sub="Karten vorab laden und Termine in den Kalender übernehmen." />
                 <RtOfflineMaps trip={tripData} />
                 <div data-ro-ok className="sp3"><div className="sp3-card"><h2 className="sp3-h2">Termine in den Kalender</h2><p className="sp3-txt">Flüge, Mietwagen, Hotels (Anreise bis Abreise), Aktionen mit Uhrzeit und Storno-Fristen mit Erinnerung als .ics-Datei. Die Uhrzeiten gelten als Ortszeit.</p><div className="sp3-acts"><RtIcsButton trip={tripData} className="sp3-btn pri" /></div></div></div>
-                <RtGroupHead title="Daten & Sicherung" sub="Deine Reise als Datei sichern oder mit Drive verbinden." />
-                <DeviceDataCard trip={tripData} />
-                <RtSnapList />
-                <RtGroupHead title="Routen" sub="Wie Strecken und Fahrzeiten berechnet werden." />
-                <RtRouteBar />
-                <RtGroupHead title="Darstellung" sub="Handy-, Tablet- oder Laptop-Ansicht." />
-                <RtViewBar />
-                <details className="v18-adv rounded-2xl border border-slate-200 bg-white">
-                  <summary className="cursor-pointer px-5 py-4"><span className="text-base font-bold text-slate-900">Erweitert</span><span className="block text-[13px] text-slate-500 font-normal">Sicherungen, Export und Hintergrund – selten gebraucht</span></summary>
-                  <div className="space-y-6 p-5 pt-0">
-                    <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={handleDownloadStandaloneHtml} className="v18-btn sm" title="Speichert diese komplette HTML-Datei inklusive deiner aktuellen Eingaben">Offline-HTML speichern</button>
-                    </div>
-                    <section className="rounded-2xl border border-blue-200 bg-blue-50 p-5 space-y-3">
-                  <h2 className="text-base sm:text-lg font-bold text-blue-950">Teilen / Nur-Lesen</h2>
-                  <p className="text-sm leading-relaxed text-blue-950"><strong>Empfohlen:</strong> Lege die HTML-Datei in Google Drive und gib Mitreisenden ausschließlich die Rolle <strong>„Betrachter“</strong>. Der Besitzer bearbeitet den Planer am Laptop. Mitreisende öffnen die Datei nur zum Lesen; Änderungen von Betrachtern werden nicht in Drive gespeichert. Google-Drive-Freigaben und der lokale Ansichtsmodus sind keine Verschlüsselung.</p>
-                  <div className="flex flex-wrap gap-2">
-                    <button data-readonly-allow type="button" onClick={handleDownloadReadOnlyHtml} className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800">⬇ Nur-Lesen-Version exportieren</button>
-                    <button data-readonly-allow type="button" onClick={()=>setIsReadOnly(v=>!v)} className="rounded-xl border border-blue-300 bg-white px-4 py-2.5 text-sm font-bold text-blue-950 hover:bg-blue-100">{isReadOnly ? '🔓 Ansichtsmodus beenden' : 'Ansichtsmodus einschalten'}</button>
-                  </div>
-                  <p className="text-xs text-blue-800">Die exportierte Kopie enthält den aktuellen Datenstand und blendet Bearbeitungs-/Lösch-/Anlegen-Steuerelemente aus. Sie bleibt eine HTML-Datei; zum Verteilen in Drive zusätzlich Betrachterrechte setzen. Der Schalter hier ist nur eine Anzeige-Sperre, kein Zugriffsschutz.</p>
-                </section>
-                {/* 1. OFFLINE-LINK-TRESOR & APP-CACHE */}
-                <details className="rounded-2xl border border-teal-200 bg-teal-50 p-4" open>
-                  <summary className="cursor-pointer font-bold text-teal-950 focus-visible:ring-2">Hilfe: Drive, Offline und Datenübertragung</summary>
-                  <div className="mt-3 space-y-2 text-sm text-teal-950"><p><strong>Empfohlen:</strong> Auf dem Laptop im Planer JSON-Backup herunterladen; die .json-Datei in Drive speichern. Auf Android in Drive „Offline verfügbar“ aktivieren, die HTML-Datei herunterladen und – falls der Drive-Viewer nicht funktioniert – über Dateimanager/„Öffnen mit“ Chrome starten. In der App JSON-Backup einlesen und Vorschau bestätigen. Nach Änderungen erneut exportieren und die Datei in Drive ersetzen/Versionierung beachten.</p><p><strong>Grenzen:</strong> localStorage ist je Gerät, Browser und teils je Datei-/Origin getrennt; er wird nicht durch Drive synchronisiert. file:// kann Speicher-/Browserfunktionen einschränken; private Tabs löschen Daten oft. Offline öffnen lädt nur die HTML-App und gespeicherte Reisedaten – Karten-Tiles, Wetter, Routing, Geocoding, Webseiten, Firebase und Karten-App-Links brauchen Internet oder separate Offline-Karten. Vor jedem Import/Reset ein Backup aufbewahren.</p><p><strong>Einschätzung:</strong> Drive-Datei plus expliziter JSON-Export/Import ist praktikabel für gelegentliche Übertragung, aber fehleranfällig bei gleichzeitigen Änderungen und manuellem Austausch. Bequemer ist Hosting über HTTPS mit PWA/IndexedDB plus abgesicherte Synchronisation; GitHub Pages/Netlify allein synchronisieren jedoch keine Nutzerdaten und ersetzen kein Backend/Backup.</p></div>
-                </details>
-                <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                    <div>
-                      <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                        📴 Offline-Link-Tresor & lokaler Datenspeicher
-                      </h2>
-                      <p className="text-xs text-slate-600">
-                        Speichert alle angegebenen Web-Links, Restaurant-Seiten, Adressen, Beschreibungen und GPS-Koordinaten fest im lokalen Offline-Speicher, sodass du unterwegs in den Everglades oder auf den Keys auch komplett ohne Funknetz die lokal gespeicherten Reisedaten parat hast. Webseiten werden dadurch nicht offline gespeichert.
-                      </p>
-                    </div>
-                    <button
-                      onClick={handleCacheForOffline}
-                      className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 shadow-xs transition"
-                    >
-                      ⚡ Reisedaten & Link-Verzeichnis lokal sichern
-                    </button>
-                  </div>
-
-                  {offlineCacheStatus.cachedAt && (
-                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 px-3.5 py-2 rounded-xl text-xs flex items-center justify-between">
-                      <span>
-                        ✓ <strong>Offline-Speicher aktiv:</strong> Zuletzt gesichert am {offlineCacheStatus.cachedAt} ({allGpsPoints.length} GPS-Ziele & {allExtractedLinks.length} Web-Links inkl. Notizen)
-                      </span>
-                      <span className="font-bold">Status: Bereit für Flugmodus</span>
-                    </div>
-                  )}
-
-                  {/* Cached Web Links Directory with Offline Snapshot Info */}
-                  <div className="space-y-2">
-                    <h3 className="text-xs font-bold uppercase text-slate-500">
-                      Zwischengespeicherte Web-Links & Restaurant-Infos ({allExtractedLinks.length})
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {allExtractedLinks.map((lnk, idx) => (
-                        <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-slate-900">{lnk.title}</span>
-                            <span className="text-[11px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-semibold">
-                              {lnk.stageLabel}
-                            </span>
-                          </div>
-                          <div className="font-mono text-blue-700 break-all">{lnk.url}</div>
-                          {lnk.notes && (
-                            <p className="text-slate-600 bg-white p-2 rounded border border-slate-200">
-                              <strong>Offline-Info:</strong> {lnk.notes}
-                            </p>
-                          )}
-                          <div className="flex items-center justify-between pt-1">
-                            <span className="text-slate-500 font-mono"><Ic n="pin" />{lnk.gps || lnk.address || '—'}</span>
-                            <div className="flex gap-1.5">
-                              <button
-                                onClick={() => copyToClipboard(lnk.url, 'Link kopiert')}
-                                className="px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 font-semibold"
-                              >
-                                Copy URL
-                              </button>
-                              <a
-                                href={lnk.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="px-2.5 py-1 rounded bg-slate-900 text-white font-semibold"
-                              >
-                                Öffnen ↗
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <details className="mt-5 rounded-xl border border-rose-200 bg-rose-50/70 p-4">
-                    <summary className="cursor-pointer select-none text-sm font-bold text-rose-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2 rounded">
-                      ⚠️ Gefahrenbereich: Neue Reise starten / alle Daten löschen
-                    </summary>
-                    <p className="mt-2 text-xs leading-relaxed text-rose-900">
-                      Löscht lokale Reisedaten, Einstellungen und Offline-Caches. Bei aktivierter Cloud kann auch das Cloud-Backup entfernt werden.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => { setDeleteConfirmModal({type:'reset',title:'alle lokalen Reisedaten, Einstellungen und Offline-Caches',detail:'Cloud-Daten werden nicht automatisch gelöscht.'}); setDeletePhrase(''); setDeleteBackup(true); }}
-                      className="mt-3 rounded-lg border border-rose-400 bg-rose-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-rose-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 focus-visible:ring-offset-2"
-                      title="Gesamte App zurücksetzen; zusätzliche Sicherheitsabfragen folgen"
-                    >
-                      ＋ Neue Reise / Alle Daten löschen
-                    </button>
-                  </details>
-                </section>
-
-                {/* 2. DATEI-EXPORT & CLOUD-SYNC */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                      💾 1. Komplette HTML-Einzeldatei inkl. Daten speichern
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                      Lädt diese komplette App inklusive deiner aktuellen Eingaben, Teilnehmer-Abrechnungen und Offline-Daten als eine einzige `.html`-Datei herunter:
-                    </p>
-
-                    <div className="space-y-3 pt-2">
-                      <button
-                        onClick={handleDownloadStandaloneHtml}
-                        className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-xs text-sm flex items-center justify-center gap-2 transition"
-                      >
-                        ⬇ Komplette HTML-App inkl. aktueller Daten herunterladen
-                      </button>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <button
-                          onClick={handleExportJson}
-                          className="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 px-3 rounded-xl text-xs"
-                        >
-                          ⬇ JSON-Backup speichern
-                        </button>
-                        <button type="button" onClick={restoreRollingBackup} className="bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2.5 px-3 rounded-xl text-xs">↶ Letztes Geräte-Backup wiederherstellen</button>
-                        <label className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold py-2.5 px-3 rounded-xl text-xs text-center cursor-pointer">
-                          ⬆ JSON-Backup einlesen
-                          <input type="file" accept=".json" onChange={handleImportJson} className="hidden" />
-                        </label>
+                <RtGroupHead title="Darstellung & Routen" sub="Ansicht für dein Gerät und Art der Streckenberechnung." />
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"><RtViewBar /><RtRouteBar /></div>
+                <details data-more-details className="v18-adv rounded-2xl border border-slate-200 bg-white">
+                  <summary className="cursor-pointer px-5 py-4"><span className="text-base font-bold text-slate-900">Mehr</span><span className="block text-[13px] text-slate-500 font-normal">Komplettkopie, Nur-Lesen-Datei, alles löschen</span></summary>
+                  <div className="space-y-5 p-5 pt-0">
+                    <div className="space-y-2">
+                      <h3 className="text-sm font-bold text-slate-900 m-0">Komplette App als eine Datei</h3>
+                      <p className="text-xs text-slate-600 m-0">Speichert die App samt deinen aktuellen Daten als eine einzige HTML-Datei, die offline funktioniert.</p>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" data-readonly-allow onClick={handleDownloadStandaloneHtml} className="v18-btn">⬇ HTML-Datei mit Daten speichern</button>
+                        <button data-readonly-allow type="button" onClick={handleDownloadReadOnlyHtml} className="v18-btn">⬇ Nur-Lesen-Kopie speichern</button>
                       </div>
+                      <p className="text-xs text-slate-500 m-0">Die Nur-Lesen-Kopie ist ein Schnappschuss. Für immer aktuelle Daten nutzt du stattdessen den Lese-Link oben.</p>
+                    </div>
+                    <RtOldFileLink />
+                    <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 space-y-2">
+                      <h3 className="text-sm font-bold text-rose-800 m-0">⚠️ Alles löschen</h3>
+                      <p className="text-xs leading-relaxed text-rose-900 m-0">Löscht Reisedaten, Einstellungen und Offline-Speicher auf diesem Gerät. Die Daten im Abgleich (Drive) bleiben bestehen.</p>
+                      <button
+                        type="button"
+                        onClick={() => { setDeleteConfirmModal({type:'reset',title:'alle lokalen Reisedaten, Einstellungen und Offline-Caches',detail:'Cloud-Daten werden nicht automatisch gelöscht.'}); setDeletePhrase(''); setDeleteBackup(true); }}
+                        className="rounded-lg border border-rose-400 bg-rose-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-rose-800"
+                        title="Gesamte App zurücksetzen; zusätzliche Sicherheitsabfragen folgen"
+                      >Alle Daten auf diesem Gerät löschen</button>
                     </div>
                   </div>
-
-                  <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900">☁️ Google Drive-Synchronisierung</h2>
-                    <p className="text-sm text-slate-600 leading-relaxed">Diese persönliche Apps-Script-Web-App speichert Reisedaten als <code>roadtrip-daten.json</code> in deinem Google Drive. Zugriff ist auf dein Konto begrenzt; Konflikte werden nicht still überschrieben.</p>
-                    <div role="status" aria-live="polite" className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs"><strong>Sync-Status:</strong> {({local:'Nur lokal',connecting:'Verbinde …',synced:'Drive und lokal abgeglichen',conflict:'Konflikt – Entscheidung nötig',offline:'Offline – im Cache gespeichert',error:'Sync-Fehler – lokal zwischengespeichert','cloud-empty':'Drive-Datei wird beim ersten Sync angelegt','local-ahead':'Lokale Änderungen warten auf Sync'})[syncStatus]||syncStatus} · Drive-Version {cloudVersion}</div>
-                    <button id="fallback-file-pick" type="button" style={{ display: 'none' }} onClick={() => window.__roadtripChooseFile && window.__roadtripChooseFile()} className="w-full bg-slate-700 hover:bg-slate-800 text-white font-bold px-4 py-3 rounded-lg">Drive-JSON-Datei wählen (Laptop/Chrome)</button>
-                    <button type="button" onClick={syncNow} className="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold px-4 py-3 rounded-lg">↻ Jetzt synchronisieren</button>
-                    <p className="text-xs text-slate-500">Abgleich erfolgt außerdem automatisch etwa alle 20 Sekunden und nach Wiederherstellung der Verbindung. Änderungen bleiben zusätzlich im Browser-Cache und im vorhandenen JSON-Backup-Workflow.</p>
-                    <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3">Offline sind nur bereits geladene App und lokal gespeicherte Daten nutzbar. Beim nächsten erfolgreichen Aufruf werden Änderungen mit der Drive-Version abgeglichen. Bei gleichzeitig geänderten Versionen erscheint der Konfliktdialog.</p>
-                  </div>
-                </div>
-              </div>
                 </details>
-                </div>
+              </div>
               </AppErrorBoundary>
             )}
           </main>

@@ -80,7 +80,6 @@ function DataGate({ onSkip }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <label data-readonly-allow className="min-h-[44px] inline-flex items-center px-4 rounded-xl bg-blue-700 text-white text-sm font-bold cursor-pointer">Reise aus Datei laden<input type="file" accept=".json,application/json" onChange={onFile} className="hidden" /></label>
-            {mode !== 'readonly' && FS_SUPPORTED && <button data-readonly-allow type="button" disabled={busy} onClick={onConnect} className="min-h-[44px] px-4 rounded-xl bg-[#1F4E8C] text-white text-sm font-bold">Reise per Datei verbinden</button>}
             {mode !== 'readonly' && <button data-readonly-allow type="button" disabled={busy} onClick={onBlank} className="min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white text-sm font-bold">Neue / andere Reise</button>}
           </div>
           <p className="text-xs text-indigo-900">Beim Wechsel wird die aktuelle Reise samt Dokumenten auf diesem Gerät gesichert. Eine Datei, die zur selben Reise gehört, ersetzt deren Stand (so holst du Planänderungen aufs Handy).</p>

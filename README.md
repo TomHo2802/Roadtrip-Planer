@@ -726,3 +726,9 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v173
 - Routen-Assistent: Karte zeichnet die Route mit voller Straßengeometrie (overview=full) statt vereinfachter Linie; wird nicht gespeichert, damit der lokale Speicher nicht anwächst.
+
+## v174
+- Neue Synchronisation zwischen Geräten über eine eigene Google-Apps-Script-Adresse (Daten in deinem Drive als roadtrip-sync.json): automatischer Abgleich etwa alle 20 s, Versionsprüfung mit Konfliktdialog, Änderungen werden nach ca. 2,5 s hochgeladen, offline wird später abgeglichen. Dokumente bleiben außen vor.
+- Einrichtung in den Einstellungen (Script kopieren, einfügen, Web-App-URL einfügen); weiteres Gerät per Kopplungs-Link (`#sync=`).
+- Lese-Link für Mitreisende (`#lesen=`): Nur-Lesen-Start mit automatischem Nachladen; der Server liefert nur Etappen, Hotels, Aktionen, Tagesplan, Flüge, Mietwagen und Teilnehmernamen, ohne Codes, Preise, Karten, Notfallkontakte, Dokumente. Lese-Link lässt sich erneuern.
+- Einstellungen in vier Blöcke aufgeräumt (Reise · Synchronisation & Sicherung · Unterwegs · Darstellung & Routen) plus eingeklapptes „Mehr“. Doppelte Funktionen zusammengeführt, Datei-Verbindung und Link-Tresor entfernt (alte Verbindung nur noch zum Trennen sichtbar).
