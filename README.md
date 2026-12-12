@@ -738,3 +738,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v176
 - Karte der Etappen: Orte mit Übernachtung haben das Hotel-Symbol (grün = Hotel festgelegt, gelb = Hotel fehlt noch), Zwischenstopps ohne Übernachtung sind rot und je Etappe in Reihenfolge nummeriert; Rückreise-Etappe ohne Nacht hat keinen Hotel-Marker; Legende angepasst.
+
+## v177
+- Etappenseite: Klick auf eine Aktion (Vor Ort) oder einen Stopp (Weg) markiert die Zeile und hebt den Punkt auf der Karte hervor (vergrößert, mit Ring) und zentriert die Karte darauf; erneuter Klick hebt die Auswahl auf.

@@ -209,6 +209,7 @@
         ((s.routeToHotel || {}).stopsOnWay || []).forEach((a, ai) => { const g = parseGps(a.gps || ''); if (!g) { noGps++; return; } const why = [!String(a.name || '').trim() ? 'Name' : '', !String(a.time || '').trim() ? 'Zeitpunkt' : ''].filter(Boolean); extra.push({ g, kind: 'stop', n: ai + 1, row: 'stop:' + ai, tab: 'way', id: s.id, name: a.name || 'Stopp', ok: !why.length, why }); });
       });
       const TR = ['out', 'back'].filter((k) => !onlyKind || k === onlyKind).map((k) => ({ k, ...rtTravelMapPts(trip, k) })).map((t) => ({ ...t, pts: t.pts.filter((q) => !pts.some((p) => haversineM(p.g, q.g) < 150)) }));
+      const [foc, setFoc] = useState(null); useEffect(() => { const f = (ev) => { const d = ev.detail || {}; setFoc(d.row ? { id: d.stageId, row: d.row } : null); }; window.addEventListener('rt-map-focus', f); return () => window.removeEventListener('rt-map-focus', f); }, []);
       const [geoV, setGeoV] = useState(0); const sugGrp = useRef(null); const [sugV, setSugV] = useState(0); useEffect(() => { const f = () => setSugV((v) => v + 1); window.addEventListener('rt-sug', f); return () => window.removeEventListener('rt-sug', f); }, []);
       const legs = []; { let prev = null; ((trip && trip.stages) || []).forEach((s, i) => { const p = pts.find((q) => q.i === i); if (!p) return; const via = ((s.routeToHotel || {}).stopsOnWay || []).map((a) => parseGps(a.gps || '')).filter(Boolean); if (prev) legs.push({ w: [prev, ...via, p.g] }); prev = p.g; }); TR.forEach((t) => { if (t.pts.length > 1) legs.push({ w: t.pts.map((q) => q.g) }); }); legs.forEach((l) => { l.key = rtRoadKey(l.w); }); }
       const legSig = legs.map((l) => l.key).join('|');
@@ -240,7 +241,7 @@
         TR.forEach((t) => {
           t.pts.forEach((q) => L.marker(q.g, { title: q.ok ? q.label : `${q.label} (Uhrzeit fehlt)`, zIndexOffset: -100, icon: L.divIcon({ className: '', html: `<div class="mk2 tr ${q.ok ? 'ok' : 'bad'}" data-map-travel="${t.k}" data-map-ico="${rtIcoOf(q.type)}">${rtIcoSvg(rtIcoOf(q.type), 16)}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }).on('click', () => jump(RT_TRAVEL_ID[t.k], 'way', q.row)).addTo(grp.current));
         });
-        extra.forEach((e) => L.marker(e.g, { title: e.ok ? e.name : `${e.name} (fehlt: ${e.why.join(', ')})`, zIndexOffset: -50, icon: L.divIcon({ className: '', html: `<div class="mk2 sm ${e.kind} ${e.kind === 'stop' ? 'rs' : (e.ok ? 'ok' : 'bad')}" data-map-${e.kind}>${e.kind === 'act' ? '★' : (e.n || '')}</div>`, iconSize: [18, 18], iconAnchor: [9, 9] }) }).on('click', () => jump(e.id, e.tab, e.row)).addTo(grp.current));
+        extra.forEach((e) => { const isSel = !!(foc && foc.id === e.id && foc.row === e.row); L.marker(e.g, { title: e.ok ? e.name : `${e.name} (fehlt: ${e.why.join(', ')})`, zIndexOffset: isSel ? 1000 : -50, icon: L.divIcon({ className: '', html: `<div class="mk2 sm ${isSel ? 'sel ' : ''}${e.kind} ${e.kind === 'stop' ? 'rs' : (e.ok ? 'ok' : 'bad')}" data-map-${e.kind}>${e.kind === 'act' ? '★' : (e.n || '')}</div>`, iconSize: [18, 18], iconAnchor: [9, 9] }) }).on('click', () => jump(e.id, e.tab, e.row)).addTo(grp.current); });
         pts.forEach((p) => { if (p.ret) return; L.marker(p.g, { title: p.miss ? `${p.name} (fehlt: ${p.why.join(', ')})` : p.name, zIndexOffset: 100, icon: L.divIcon({ className: '', html: `<div class="mk2 hot ${p.hot ? 'ok' : 'yel'}" data-map-stage="${p.i + 1}" data-map-ico="hotel" data-hotel-set="${p.hot ? 1 : 0}">${rtIcoSvg('hotel', 17)}<b>${p.i + 1}</b></div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).on('click', () => jump(p.id, p.why && p.why.includes('Hotel') ? 'hotel' : p.why && p.why.includes('Strecke') ? 'way' : 'hotel', null)).addTo(grp.current); });
         const drawHint = () => { if (!hint.current) return; hint.current.clearLayers(); TR.forEach((t) => { if (!t.ref || !t.anchor) return; const a = map.latLngToContainerPoint(t.anchor), r = map.latLngToContainerPoint(t.ref); const dx = r.x - a.x, dy = r.y - a.y, len = Math.hypot(dx, dy); if (len < 40) return; const f = Math.min(1, 90 / len); const end = map.containerPointToLatLng(L.point(a.x + dx * f, a.y + dy * f)); L.polyline([t.anchor, end], { color: '#64748B', weight: 3, opacity: 0.9, dashArray: '2 8', lineCap: 'round', interactive: false }).addTo(hint.current); }); };
         const allG = [...pts.map((p) => p.g), ...extra.map((e) => e.g), ...TR.flatMap((t) => t.pts.map((q) => q.g))];
@@ -248,7 +249,8 @@
         map.on('zoomend', drawHint); let t = 0; if (fitSig.current !== sig) { fitSig.current = sig; fit(); t = setTimeout(fit, 120); } else drawHint();
         let ro = null; if (window.ResizeObserver && el.current) { ro = new ResizeObserver(() => fit()); ro.observe(el.current); }
         return () => { clearTimeout(t); map.off('zoomend', drawHint); if (hint.current) hint.current.clearLayers(); if (ro) ro.disconnect(); };
-      }, [sig, geoV]);
+      }, [sig, geoV, foc]);
+      useEffect(() => { if (!foc) return; const map = mapRef.current; const e = extra.find((x) => x.id === foc.id && x.row === foc.row); if (!map || !e) return; try { map.setView(e.g, Math.max(map.getZoom(), 12), { animate: true }); } catch (er) {} }, [foc]);
       return (
         <div className="rt2-card" data-route-mini>
           <div ref={el} className="rt2-map" role="img" aria-label="Karte der Etappen. Ein Klick auf einen Punkt öffnet die Etappe." />
@@ -600,6 +602,10 @@
       const keepEdit = useRef(false);
       useEffect(() => { const q = window.__rtEdit; const mine = q && q.stageId === stage.id ? q.edit : null; if (mine) { window.__rtEdit = null; keepEdit.current = true; } setEdit(mine); setOpenRow(null); setDay(0); }, [stage.id]);
       useEffect(() => { if (keepEdit.current) { keepEdit.current = false; return; } setEdit(null); setOpenRow(null); }, [tabNow]);
+      const [selRow, setSelRow] = useState(null);
+      const pickRow = (key, e) => { if (e && e.target && e.target.closest && e.target.closest('button,a,input,select,textarea,label,[data-rt-grip]')) return; const nx = selRow === key ? null : key; setSelRow(nx); window.dispatchEvent(new CustomEvent('rt-map-focus', { detail: { stageId: stage.id, row: nx } })); };
+      useEffect(() => { setSelRow(null); window.dispatchEvent(new CustomEvent('rt-map-focus', { detail: { stageId: stage.id, row: null } })); }, [tabNow, day, stage.id]);
+      useEffect(() => () => { window.dispatchEvent(new CustomEvent('rt-map-focus', { detail: { stageId: null, row: null } })); }, []);
       useEffect(() => { const f = window.__rtFocusRow; if (!f || f.stageId !== stage.id) return; window.__rtFocusRow = null; setOpenRow(f.row); setTimeout(() => { try { const el = document.querySelector(`[data-row-key="${f.row}"]`); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 200); }, [stage.id, tabNow]);
       const hasHotel = !!(h && String(h.name || '').trim());
       const miss = !isRet && !hasHotel;
@@ -728,7 +734,7 @@
             <section aria-label="Stopps auf dem Weg" className="sp3-card list">
               {!stops.length && edit !== 'stop:new' && <p className="sp3-empty">Noch keine Stopps. Direktfahrt zum {isRet ? 'Ziel' : 'Hotel'}.</p>}
               {dndStops.order.map((i, pos) => { const s = stops[i]; return edit === 'stop:' + i ? <div key={s.id || i} className="sp3-in">{stopForm(i)}</div> : (
-                <div key={s.id || i} ref={dndStops.setRef(i)} data-row-key={'stop:' + i} data-sp-row data-stop-row className={`sp3-row sp3-srow${dndStops.can ? ' rt-sortable' : ''}${dndStops.can && dndStops.dragging === i ? ' rt-dragging' : ''}`}>
+                <div key={s.id || i} ref={dndStops.setRef(i)} data-row-key={'stop:' + i} data-sp-row data-stop-row onClick={(e) => pickRow('stop:' + i, e)} aria-current={selRow === 'stop:' + i ? 'true' : undefined} className={`sp3-row sp3-srow${selRow === 'stop:' + i ? ' sel' : ''}${dndStops.can ? ' rt-sortable' : ''}${dndStops.can && dndStops.dragging === i ? ' rt-dragging' : ''}`}>
                   <div className="sp3-srow-in" data-dnd-ok onPointerDown={dndStops.can ? (e) => { if (e.target.closest('button,a')) return; dndStops.onPointerDown(i, e); } : undefined} onKeyDown={dndStops.can ? (e) => dndStops.keyMove(i, e) : undefined} onContextMenu={dndStops.can ? (e) => { if (dndStops.dragging != null) e.preventDefault(); } : undefined} tabIndex={dndStops.can ? 0 : undefined}>
                     {dndStops.can && <span className="rt-grip" data-rt-grip aria-hidden="true" title="Gedrückt halten und ziehen zum Sortieren" />}
                     <span className="sp3-lead">{pos + 1}</span>
@@ -829,7 +835,7 @@
             <section aria-label="Aktionen vor Ort" className="sp3-card list">
               {!shownActs.length && edit !== 'act:new' && <p className="sp3-empty">{acts.length ? 'An diesem Tag ist nichts geplant.' : `Noch keine Aktionen in ${stage.toCity || 'diesem Ort'}.`}</p>}
               {shownActs.map(({ a, i, d }) => edit === 'act:' + i ? <div key={a.id || i} className="sp3-in">{actForm(i)}</div> : (
-                <div key={a.id || i} data-row-key={'act:' + i} data-sp-row data-act-row className="sp3-row sp3-srow">
+                <div key={a.id || i} data-row-key={'act:' + i} data-sp-row data-act-row onClick={(e) => pickRow('act:' + i, e)} aria-current={selRow === 'act:' + i ? 'true' : undefined} className={'sp3-row sp3-srow' + (selRow === 'act:' + i ? ' sel' : '')}>
                   <div className="sp3-srow-in">
                     <span className="sp3-lead">{/^\d{1,2}:\d{2}/.test(String(a.time || '')) ? String(a.time).slice(0, 5) : String(i + 1)}</span>
                     <span className="sp3-grow"><span className="sp3-rt">{a.name || 'Aktion'}</span>{(()=>{ const sb = [nightsC >= 2 ? `Tag ${d}` : '', /^\d{1,2}:\d{2}/.test(String(a.time || '')) ? '' : a.time, a.category, a.booked, ...rtActTags(a), rtNum(a.priceEur) > 0 ? formatEur(a.priceEur) : ''].filter(Boolean).join(' · '); return sb ? <span className="sp3-mute">{sb}</span> : null; })()}{a.notes && <span className="sp3-mute sp3-clip">{a.notes}</span>}</span>

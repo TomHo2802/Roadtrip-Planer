@@ -359,3 +359,8 @@ html[data-dark="1"] .sp3-tog button.sp3-tgc.off:not(#rt-x):not(#rt-y){background
 .rt2-map .mk2.hot.yel svg{color:#1C1204}
 .rt2-map .mk2.sm.stop.rs:not(#rt-x){background:#D32F2F;border-color:#fff;color:#fff}
 .rt-ld.yel{background:#F5B301}.rt-ld.rs{background:#D32F2F}
+
+/* v177: Auswahl Liste <-> Karte */
+.sp3-row.sel{background:#EFF6FF;box-shadow:inset 3px 0 0 #1F4E8C}
+.sp3-srow{cursor:pointer}
+.rt2-map .mk2.sm.sel:not(#rt-x){transform:scale(1.8);box-shadow:0 0 0 3px #fff,0 0 0 6px #1F4E8C;z-index:1000}
