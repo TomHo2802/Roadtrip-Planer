@@ -613,6 +613,7 @@
       useEffect(() => { if (keepEdit.current) { keepEdit.current = false; return; } setEdit(null); setOpenRow(null); }, [tabNow]);
       useEffect(() => { window.__rtEditStage = stage.id; return () => { if (window.__rtEditStage === stage.id) window.__rtEditStage = null; }; }, [stage.id]);
       const [selRow, setSelRow] = useState(null);
+      const [mapOn, setMapOn] = useState(() => document.documentElement.classList.contains('rt-showmap')); useEffect(() => () => { document.documentElement.classList.remove('rt-showmap'); }, []);
       const [pre, setPre] = useState(null); const editRef = useRef(null); editRef.current = edit;
       useEffect(() => { if (edit !== 'act:new' && edit !== 'stop:new') { setPre(null); window.dispatchEvent(new CustomEvent('rt-map-pickclear')); } }, [edit]);
       useEffect(() => {
@@ -732,6 +733,7 @@
                 <p className="sp3-hint wide">Die Daten ergeben sich aus dem Reisebeginn und den Nächten der Etappen davor. Folgende Etappen rücken automatisch nach.</p>
               </SpForm>
             )}
+            <button type="button" data-readonly-allow data-map-toggle className="sp3-maptog" aria-pressed={mapOn} onClick={() => { const on = !document.documentElement.classList.contains('rt-showmap'); document.documentElement.classList.toggle('rt-showmap', on); setMapOn(on); setTimeout(() => window.dispatchEvent(new Event('resize')), 60); }}>{mapOn ? 'Karte ausblenden' : 'Karte anzeigen'}</button>
             <div role="tablist" aria-label="Teil der Etappe" className="sp3-seg" style={{ gridTemplateColumns: `repeat(${tabs.length + ((legs || []).length)}, minmax(0, 1fr))` }}>
               {tabs.map(([k, l, c]) => <button key={k} type="button" role="tab" data-readonly-allow data-stage-tab={k} data-tabk={k} aria-selected={tabNow === k} onClick={() => setTab(k)}><svg className="sp3-ti" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{k === 'way' ? <path d="M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4" /> : k === 'hotel' ? <path d="M3 19V7M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6M7 12.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" /> : <path d="M5 8h2l1.5-2h7L17 8h2a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" />}</svg>{l}{c === '!' ? <span className="sp3-dot" aria-label="fehlt noch" /> : c ? <span className="sp3-cnt">{c}</span> : null}</button>)}
               {(legs || []).map((g) => <button key={g.kind} type="button" role="link" data-readonly-allow data-leg-btn={g.kind} className="sp3-legb" onClick={() => onLeg && onLeg(g.kind)}>{g.kind === 'out' ? '✈ Anreise' : '⌂ Rückreise'} <span aria-hidden="true">›</span></button>)}

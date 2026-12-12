@@ -759,3 +759,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v183
 - Hotel-Tab: Die Karte zeigt jetzt auch alle Aktionen von "Vor Ort" dieser Etappe, damit sich ein zentral gelegenes Hotel finden lässt. Der Ausschnitt umfasst Hotel und Aktionen.
+
+## v184
+- Handy-Ansicht: Sicherungs-Hinweis einzeilig und kompakt, Etappen-Tabs ohne Umbruch (ohne Icons), Aktions-/Stopp-Zeilen mit mehr Platz für den Namen (Löschen nur noch im Bearbeiten-Formular), neuer Button "Karte anzeigen" auf der Etappenseite: Karte klebt unten über der Navigation, während die Liste scrollt; Ort-wählen, Verschieben und Hotel-Ansicht funktionieren dort.

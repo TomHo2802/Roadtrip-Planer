@@ -381,3 +381,26 @@ html:not([data-ui="classic"]) .stage-page-mode .rt2-stagemap .rt2-map:not(#rt-x)
 @keyframes rtpp{0%{box-shadow:0 0 0 0 rgba(234,88,12,.5)}100%{box-shadow:0 0 0 18px rgba(234,88,12,0)}}
 .rt-pickpin-tip{background:#EA580C;color:#fff;border:0;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .rt-pickpin-tip:before{border-top-color:#EA580C!important}
+
+/* v184: Handy-Ansicht */
+.sp3-maptog{display:none}
+@media (max-width:1099px){
+  .sp3-maptog:not(#rt-x){display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px;border-radius:12px;border:1px solid var(--u-line,#cbd5e1);background:var(--u-card,#fff);color:var(--u-ink,#0f172a);font:600 14px Inter,sans-serif}
+  .sp3-maptog[aria-pressed="true"]:not(#rt-x){background:var(--u-acc,#2457D6);color:#fff;border-color:transparent}
+  html.rt-showmap:not([data-ui="classic"]) .stage-page-mode .rt2-split>.rt2-mapbox.rt2-stagemap:not(#rt-x){display:block!important;position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));top:auto;z-index:45;margin-top:10px;padding:6px;border-radius:16px;box-shadow:0 -6px 24px rgba(0,0,0,.35);background:var(--u-card,#fff)}
+  html.rt-showmap:not([data-ui="classic"]) .stage-page-mode .rt2-stagemap .rt2-map:not(#rt-x){height:28vh;min-height:180px}
+  html.rt-showmap .rt-bkbar{display:none!important}
+  html.rt-showmap .rt2-stagemap [data-map-legend],html.rt-showmap .rt2-stagemap [data-map-pick-hint],html.rt-showmap .rt2-stagemap [data-map-nogps],html.rt-showmap .rt2-stagemap [data-map-tileerr]{display:none}
+  html.rt-showmap .rt2-stagemap [data-map-pick]{min-height:40px;margin-bottom:6px;font-size:14px}
+}
+@media (max-width:640px){
+  .rt-bkbar:not(#rt-x){flex-wrap:nowrap;gap:6px;padding:6px 8px;font-size:12px;border-radius:12px;bottom:calc(70px + env(safe-area-inset-bottom))}
+  .rt-bkbar span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rt-bkbar button:not(#rt-x){min-height:32px;padding:0 10px;font-size:12px;white-space:nowrap;flex:0 0 auto}
+  .sp3-seg button:not(#rt-x){white-space:nowrap;padding:0 4px!important;gap:3px!important;font-size:14px!important}
+  .sp3-seg button .sp3-ti{display:none}
+  .sp3-srow-in [data-sp-del-row]{display:none}
+  .sp3-srow-in .sp3-btn.sm:not(#rt-x){min-height:40px;padding:0 10px;font-size:13px}
+  .sp3-srow-in{gap:6px}
+  .sp3-rt{font-size:16px}
+}

@@ -401,7 +401,7 @@
       if (now < snooze || days < (last ? 7 : 1)) return null;
       return (
         <div role="status" data-backup-bar className="rt-bkbar">
-          <span>{last ? `Letzte Sicherung vor ${days} Tagen.` : 'Deine Reise ist noch nicht als Datei gesichert.'}</span>
+          <span>{last ? `Letzte Sicherung vor ${days} Tagen.` : 'Noch nicht als Datei gesichert.'}</span>
           <button type="button" data-readonly-allow onClick={() => downloadTripFile(normalizeTrip(trip), 'roadtrip-daten.json')}>Jetzt sichern</button>
           <button type="button" data-readonly-allow className="ghost" onClick={() => { rtLsSet(RT_SNOOZE_KEY, String(Date.now() + 3 * 864e5)); f((x) => x + 1); }}>Später</button>
         </div>
