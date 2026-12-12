@@ -756,3 +756,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v182
 - Fix: Beim Klick auf "Ort auf der Karte wählen" verschwanden die Kartenbilder, weil React die Leaflet-CSS-Klassen der Karte überschrieb. Der Auswahlmodus wird jetzt per classList gesetzt.
+
+## v183
+- Hotel-Tab: Die Karte zeigt jetzt auch alle Aktionen von "Vor Ort" dieser Etappe, damit sich ein zentral gelegenes Hotel finden lässt. Der Ausschnitt umfasst Hotel und Aktionen.
