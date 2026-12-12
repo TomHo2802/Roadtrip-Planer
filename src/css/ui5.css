@@ -369,3 +369,6 @@ html[data-dark="1"] .sp3-tog button.sp3-tgc.off:not(#rt-x):not(#rt-y){background
 .rt2-map.rt2-armed,.rt2-map.rt2-armed .leaflet-grab{cursor:crosshair!important}
 .rt2-map.rt2-armed{outline:3px solid var(--u-acc,#2457D6);outline-offset:-3px}
 .mk2[data-map-new]{display:flex;align-items:center;justify-content:center;font-weight:800}
+
+.rt2-stagemap [data-map-pick]{width:100%}
+html:not([data-ui="classic"]) .stage-page-mode .rt2-stagemap .rt2-map:not(#rt-x){height:calc(100vh - 250px);min-height:360px}

@@ -747,3 +747,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v179
 - Etappenseite (Weg / Vor Ort): Karte bleibt im gewählten Ausschnitt. Neuer Button "Ort auf der Karte wählen": Klick auf die Karte legt eine Aktion (Vor Ort) bzw. einen Stopp (Weg) an, GPS-Koordinaten und, falls online, Name und Adresse werden vorausgefüllt. Ist ein Eintrag zum Bearbeiten offen, setzt der Klick dessen Koordinaten. Vorhandene Punkte lassen sich auf der Karte verschieben, die GPS-Position wird gespeichert.
+
+## v180
+- Etappenkarte: Button "Ort auf der Karte wählen" steht jetzt über der Karte, die Karte ist niedriger und bleibt beim Klick komplett sichtbar (vorher rutschte sie aus dem Bild, weil die Seite zum Button scrollte).
