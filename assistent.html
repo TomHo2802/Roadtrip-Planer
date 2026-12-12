@@ -732,7 +732,7 @@ label small{display:block;font-weight:400}
     var na = P.stages.filter(function (s) { return s.auto; }).length;
     var tk = P.stages.reduce(function (a, s) { return a + s.km; }, 0), tm = P.stages.reduce(function (a, s) { return a + s.min; }, 0);
     var nv = P.stages.reduce(function (a, s) { return a + (s.vias || []).length; }, 0);
-    var MAPH = '<div data-routemap class="map" role="img" aria-label="Karte der Route"></div><div class="legend" data-legend><span><i class="mk" style="width:16px;height:16px"></i>Etappenziel mit Übernachtung</span><span><i class="mk auto" style="width:14px;height:14px"></i>Zwischenübernachtung (automatisch)</span><span><i class="mk via" style="width:11px;height:11px;margin-right:8px"></i>Stopp auf dem Weg, ohne Übernachtung</span><span>Punkt antippen: umwandeln oder löschen</span></div>';
+    var MAPH = '<div data-routemap class="map" role="img" aria-label="Karte der Route"></div><div class="legend" data-legend><span><i class="mk" style="width:16px;height:16px"></i>Etappenziel mit Übernachtung</span><span><i class="mk auto" style="width:14px;height:14px"></i>Zwischenübernachtung (automatisch)</span><span><i class="mk via" style="width:11px;height:11px;margin-right:8px"></i>Stopp auf dem Weg, ohne Übernachtung</span><span>Punkt antippen: umwandeln oder löschen</span></div><button type="button" class="btn" data-map-all hidden style="margin-top:6px">Gesamte Route zeigen</button>';
     var h = editorHtml() + '<div class="note ok" data-summary><b>' + P.stages.length + ' Etappen</b>' + (na ? ' (davon ' + na + ' Zwischenübernachtungen)' : '') + (nv ? ' · ' + nv + ' Stopp' + (nv > 1 ? 's' : '') + ' auf dem Weg' : '') + ' · ' + tk + ' km · ' + hrs(tm) + ' reine Fahrzeit · ' + deY(S.input.startDate) + ' bis ' + deY(S.input.endDate) + '</div>';
     h += resolvedHtml(P);
     if (P.log && P.log.length && !P.edited) h += '<details data-howlog style="margin:8px 0"><summary class="mute" style="cursor:pointer">So ist der Vorschlag entstanden (' + P.log.length + ' Schritte)</summary><ol class="livelog mute" style="max-height:none">' + P.log.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></details>';
@@ -919,7 +919,7 @@ label small{display:block;font-weight:400}
 
 
   // ---------- Karte ----------
-  var MAP = null;
+  var MAP = null, FOCUS = null, FOCUSIDX = null;
   function drawMap() {
     var el = $('[data-routemap]'), P = S.proposal; if (!el || !P || !P.raw) return;
     if (MAP) { try { MAPVIEW = { c: MAP.getCenter(), z: MAP.getZoom() }; MAP.remove(); } catch (e) {} MAP = null; }
@@ -953,7 +953,14 @@ label small{display:block;font-weight:400}
         vm.on('dragend', function () { dragVia(i, k, vm.getLatLng()); });
       });
     });
-    if (MAPVIEW) map.setView(MAPVIEW.c, MAPVIEW.z); else map.fitBounds(L.latLngBounds(seq), { padding: [30, 30] });
+    var fj = -1;
+    if (FOCUS && !MAPVIEW) { fj = P.stages.findIndex(function (x) { return nrm(x.toCity) === nrm(FOCUS.to); }); if (fj < 0 || !pts[fj + 1]) fj = -1; }
+    if (MAPVIEW) map.setView(MAPVIEW.c, MAPVIEW.z);
+    else if (fj >= 0) {
+      var fb = [pts[fj].gps, pts[fj + 1].gps].concat(((R.legs[fj] || {}).vias || []).map(function (v) { return v.gps; }));
+      map.fitBounds(L.latLngBounds(fb), { padding: [50, 50], maxZoom: 13 }); FOCUSIDX = fj; FOCUS = null;
+      setTimeout(function () { var rows = $$('[data-stage-row]'), r = rows[fj]; if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); setTimeout(function () { r.classList.remove('flash'); }, 1800); } var b = $('[data-map-all]'); if (b) b.hidden = false; }, 300);
+    } else map.fitBounds(L.latLngBounds(seq), { padding: [30, 30] });
     if (ADDMODE) el.classList.add('adding');
     map.on('click', function (e) { if (!ADDMODE) return; ADDMODE = false; el.classList.remove('adding'); var b = $('[data-add-map]'); if (b) b.setAttribute('aria-pressed', 'false'); addAt([e.latlng.lat, e.latlng.lng], null, ADDKIND); });
     var dashed = L.polyline(seq, { color: '#1F4E8C', weight: 3, opacity: 0.6, dashArray: '6 8' }).addTo(map), mine = map;
@@ -1083,6 +1090,7 @@ label small{display:block;font-weight:400}
     else if ((v = g('data-wp-down')) != null) moveWaypoint(v, 1);
     else if ((v = g('data-wp-del')) != null) delWaypoint(v);
     else if ((v = g('data-wp-via')) != null) toVia(v);
+    else if (t.hasAttribute('data-map-all')) { FOCUSIDX = null; if (MAP) { try { MAP.remove(); } catch (e) {} MAP = null; } MAPVIEW = null; drawMap(); t.hidden = true; }
     else if (t.hasAttribute('data-via-up') || t.hasAttribute('data-via-down')) { var up = t.hasAttribute('data-via-up'), a3 = t.getAttribute(up ? 'data-via-up' : 'data-via-down').split(':'); moveVia(+a3[0], +a3[1], up ? -1 : 1); }
     else if (t.hasAttribute('data-via-del')) { var a1 = t.getAttribute('data-via-del').split(':'); delVia(+a1[0], +a1[1]); }
     else if (t.hasAttribute('data-via-stay')) { var a2 = t.getAttribute('data-via-stay').split(':'); toStay(+a2[0], +a2[1]); }
@@ -1293,7 +1301,7 @@ label small{display:block;font-weight:400}
   }
 
   load(); fillForm(); fillWishes(); syncEdit();
-  var editReq = null; if (location.hash === '#edit') { try { editReq = JSON.parse(localStorage.getItem(EDIT_KEY) || 'null'); history.replaceState(null, '', location.pathname); } catch (e) { editReq = null; } }
+  var editReq = null; if (location.hash === '#edit') { try { FOCUS = JSON.parse(localStorage.getItem('rt_edit_focus_v1') || 'null'); localStorage.removeItem('rt_edit_focus_v1'); } catch (e) { FOCUS = null; } try { editReq = JSON.parse(localStorage.getItem(EDIT_KEY) || 'null'); history.replaceState(null, '', location.pathname); } catch (e) { editReq = null; } }
   if (editReq && editReq.stages) importTrip(editReq); else if (S.proposal && S.status !== 'input') renderResult();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   window.__assistant = { aiPrompt: function () { return aiPrompt(); }, aiExtract: aiExtract, plan: plan, S: function () { return S; }, mergedTrip: function () { return mergedTrip(); }, splitFracs: splitFracs, legLimit: legLimit, clearCache: function () { FJC = {}; FJN = 0; TOWNC = {}; S.score = {}; } };

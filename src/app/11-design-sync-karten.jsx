@@ -722,6 +722,7 @@
       const go = () => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test((trip.meta || {}).startDate || '')) { window.rtNotice('Die Reise braucht ein Startdatum. Bitte zuerst unter „Reise & Zeitraum ändern“ eintragen.'); return; }
         try { localStorage.setItem('rt_edit_trip_v1', JSON.stringify(trip)); } catch (e) { window.rtNotice('Die Reise konnte nicht übergeben werden (Speicher voll).'); return; }
+        try { const f = (trip.stages || []).find((x) => x.id === window.__rtEditStage); if (f) localStorage.setItem('rt_edit_focus_v1', JSON.stringify({ to: f.toCity || '', from: f.fromCity || '' })); else localStorage.removeItem('rt_edit_focus_v1'); } catch (e) {}
         location.href = 'assistent.html#edit';
       };
       return (

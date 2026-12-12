@@ -741,3 +741,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v177
 - Etappenseite: Klick auf eine Aktion (Vor Ort) oder einen Stopp (Weg) markiert die Zeile und hebt den Punkt auf der Karte hervor (vergrößert, mit Ring) und zentriert die Karte darauf; erneuter Klick hebt die Auswahl auf.
+
+## v178
+- "Route auf der Karte bearbeiten" aus einer Etappe öffnet den Routen-Assistenten direkt auf dieser Etappe (Kartenausschnitt und Liste), nicht mehr auf der Gesamtroute. Button "Gesamte Route zeigen" blendet alles ein.

@@ -602,6 +602,7 @@
       const keepEdit = useRef(false);
       useEffect(() => { const q = window.__rtEdit; const mine = q && q.stageId === stage.id ? q.edit : null; if (mine) { window.__rtEdit = null; keepEdit.current = true; } setEdit(mine); setOpenRow(null); setDay(0); }, [stage.id]);
       useEffect(() => { if (keepEdit.current) { keepEdit.current = false; return; } setEdit(null); setOpenRow(null); }, [tabNow]);
+      useEffect(() => { window.__rtEditStage = stage.id; return () => { if (window.__rtEditStage === stage.id) window.__rtEditStage = null; }; }, [stage.id]);
       const [selRow, setSelRow] = useState(null);
       const pickRow = (key, e) => { if (e && e.target && e.target.closest && e.target.closest('button,a,input,select,textarea,label,[data-rt-grip]')) return; const nx = selRow === key ? null : key; setSelRow(nx); window.dispatchEvent(new CustomEvent('rt-map-focus', { detail: { stageId: stage.id, row: nx } })); };
       useEffect(() => { setSelRow(null); window.dispatchEvent(new CustomEvent('rt-map-focus', { detail: { stageId: stage.id, row: null } })); }, [tabNow, day, stage.id]);
