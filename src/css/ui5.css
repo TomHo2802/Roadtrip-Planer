@@ -364,3 +364,8 @@ html[data-dark="1"] .sp3-tog button.sp3-tgc.off:not(#rt-x):not(#rt-y){background
 .sp3-row.sel{background:#EFF6FF;box-shadow:inset 3px 0 0 #1F4E8C}
 .sp3-srow{cursor:pointer}
 .rt2-map .mk2.sm.sel:not(#rt-x){transform:scale(1.8);box-shadow:0 0 0 3px #fff,0 0 0 6px #1F4E8C;z-index:1000}
+
+/* v179: Ort auf der Karte wählen */
+.rt2-map.rt2-armed,.rt2-map.rt2-armed .leaflet-grab{cursor:crosshair!important}
+.rt2-map.rt2-armed{outline:3px solid var(--u-acc,#2457D6);outline-offset:-3px}
+.mk2[data-map-new]{display:flex;align-items:center;justify-content:center;font-weight:800}

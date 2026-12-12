@@ -744,3 +744,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v178
 - "Route auf der Karte bearbeiten" aus einer Etappe öffnet den Routen-Assistenten direkt auf dieser Etappe (Kartenausschnitt und Liste), nicht mehr auf der Gesamtroute. Button "Gesamte Route zeigen" blendet alles ein.
+
+## v179
+- Etappenseite (Weg / Vor Ort): Karte bleibt im gewählten Ausschnitt. Neuer Button "Ort auf der Karte wählen": Klick auf die Karte legt eine Aktion (Vor Ort) bzw. einen Stopp (Weg) an, GPS-Koordinaten und, falls online, Name und Adresse werden vorausgefüllt. Ist ein Eintrag zum Bearbeiten offen, setzt der Klick dessen Koordinaten. Vorhandene Punkte lassen sich auf der Karte verschieben, die GPS-Position wird gespeichert.
