@@ -667,7 +667,7 @@
       // --- Hotel
       const rtHotelExtra = (v) => { const o = {}; ['bookingCode', 'bookingLink', 'hotelLink', 'rating', 'creditCard', 'chargeAnnounced', 'cardCharged', 'parkingGarageName', 'parkingGarageAddress', 'parkingGarageGps'].forEach((k) => { if (v[k] !== undefined) o[k] = v[k]; }); ['priceOldEur', 'priceUsd'].forEach((k) => { if (v[k] !== undefined) o[k] = v[k] === '' ? '' : rtNum(v[k]); }); return o; };
       const hotelBase = () => ({ name: '', rating: '', address: '', gps: '', checkIn: '', checkOut: '', breakfast: '', parking: '', cancelUntil: '', priceOldEur: '', priceNewEur: '', priceUsd: '', prepaid: '', creditCard: '', paidBy: '', splitAmong: [], parkingGarageName: '', parkingGarageAddress: '', parkingGarageGps: '', remarks: '', chargeAnnounced: '', cardCharged: '' });
-      const saveHotel = (v) => { put((s) => ({ hotel: { ...hotelBase(), ...(s.hotel || {}), name: v.name, address: v.address, gps: v.gps, checkIn: v.checkIn, checkOut: v.checkOut, priceNewEur: v.priceNewEur === '' ? '' : rtNum(v.priceNewEur), cancelUntil: v.cancelMode === 'flex' ? 'Flexibel' : v.cancelUntil, rooms: v.rooms || '', roomPlan: v.roomPlan || '', remarks: v.remarks, ...rtHotelExtra(v) } }), `Hotel „${v.name || 'ohne Namen'}“ gespeichert`); setEdit(null); };
+      const saveHotel = (v) => { put((s) => ({ hotel: { ...hotelBase(), ...(s.hotel || {}), name: v.name, address: v.address, gps: v.gps, checkIn: v.checkIn, checkOut: v.checkOut, priceNewEur: v.priceNewEur === '' ? '' : rtNum(v.priceNewEur), cancelUntil: v.cancelMode === 'flex' ? 'Flexibel' : v.cancelUntil, rooms: v.rooms || '', roomPlan: v.roomPlan || '', remarks: v.remarks, ...['breakfast', 'parking', 'prepaid'].reduce((o, k) => { const orig = (s.hotel || {})[k]; o[k] = v[k] === 'ja' ? (isPositiveValue(orig) ? orig : 'ja') : (orig && !isPositiveValue(orig) ? orig : 'nein'); return o; }, {}), ...rtHotelExtra(v) } }), `Hotel „${v.name || 'ohne Namen'}“ gespeichert`); setEdit(null); };
       const toggleHotel = (k) => put((s) => ({ hotel: { ...(s.hotel || {}), [k]: isPositiveValue((s.hotel || {})[k]) ? 'nein' : 'ja' } }), '');
       const delHotel = () => { const nm = h && h.name; put(() => ({ hotel: null }), '', `Hotel „${nm || 'ohne Namen'}“ entfernt`); setEdit(null); };
       // --- Aktionen
@@ -794,6 +794,9 @@
                   <SpF label="Check-out" name="checkOut" type="time" suffix=" Uhr" value={h && h.checkOut} />
                   <SpF label="Stornierung" name="cancelMode" value={h && /flexibel/i.test(h.cancelUntil || '') ? 'flex' : 'date'} opts={[['date', 'Mit Frist (Datum rechts)'], ['flex', 'Flexibel, jederzeit kostenlos']]} />
                   <SpF label="Kostenlos stornierbar bis" name="cancelUntil" type="date" value={h && h.cancelUntil} />
+                  <SpF label="Frühstück" name="breakfast" value={isPositiveValue(h && h.breakfast) ? 'ja' : 'nein'} opts={[['ja', 'inklusive'], ['nein', 'nein']]} />
+                  <SpF label="Parkplatz" name="parking" value={isPositiveValue(h && h.parking) ? 'ja' : 'nein'} opts={[['ja', 'vorhanden'], ['nein', 'nein']]} />
+                  <SpF label="Vorab bezahlt" name="prepaid" value={isPositiveValue(h && h.prepaid) ? 'ja' : 'nein'} opts={[['ja', 'ja, schon bezahlt'], ['nein', 'nein, Zahlung vor Ort']]} />
                   <SpF label="Zimmer und Betten" name="rooms" value={h && h.rooms} ph="z. B. 2 Doppelzimmer, 1 Zustellbett" wide />
                   <SpF label="Wer schläft wo" name="roomPlan" value={h && h.roomPlan} ph="z. B. Zimmer 1: Anna und Ben, Zimmer 2: Chris und Dana" rows={2} wide />
                   <SpF label="Bemerkungen" name="remarks" value={h && h.remarks} rows={3} wide />
@@ -806,7 +809,7 @@
                       <SpF label="Hotel-Link" name="hotelLink" value={h && h.hotelLink} wide />
                       <SpF label="Preis ursprünglich €" name="priceOldEur" value={h && h.priceOldEur} type="number" />
                       <SpF label="Preis $" name="priceUsd" value={h && h.priceUsd} type="number" />
-                      <SpF label="Kreditkarte" name="creditCard" value={h && h.creditCard} opts={[['', '— keine —']].concat((trip.creditCards || []).map((c) => [c.name, c.name])).concat(h && h.creditCard && !(trip.creditCards || []).some((c) => c.name === h.creditCard) ? [[h.creditCard, h.creditCard]] : [])} />
+                      <SpF label="Kreditkarte" name="creditCard" value={h && h.creditCard} opts={[['', '— keine —']].concat((trip.creditCards || []).map((c) => [c.name, c.name + rtCard4(c)])).concat(h && h.creditCard && !(trip.creditCards || []).some((c) => c.name === h.creditCard) ? [[h.creditCard, h.creditCard]] : [])} />
                       <span />
                       <SpF label="Abbuchung angekündigt" name="chargeAnnounced" type="date" free value={h && h.chargeAnnounced} />
                       <SpF label="Karte belastet am" name="cardCharged" type="date" free value={h && h.cardCharged} />
@@ -815,7 +818,7 @@
                       <SpF label="Parkhaus GPS" name="parkingGarageGps" value={h && h.parkingGarageGps} />
                     </div>
                   </details>
-                  <p className="sp3-hint wide">Frühstück, Parkplatz und Vorab bezahlt schaltest du im Hotel mit einem Tipp um.</p>
+                  <p className="sp3-hint wide">Frühstück, Parkplatz und Vorab bezahlt kannst du hier setzen oder auf der Hotelkarte mit einem Tipp umschalten.</p>
                 </SpForm>
               </section>
             ) : hasHotel ? (

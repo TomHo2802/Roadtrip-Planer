@@ -762,3 +762,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v184
 - Handy-Ansicht: Sicherungs-Hinweis einzeilig und kompakt, Etappen-Tabs ohne Umbruch (ohne Icons), Aktions-/Stopp-Zeilen mit mehr Platz für den Namen (Löschen nur noch im Bearbeiten-Formular), neuer Button "Karte anzeigen" auf der Etappenseite: Karte klebt unten über der Navigation, während die Liste scrollt; Ort-wählen, Verschieben und Hotel-Ansicht funktionieren dort.
+
+## v185
+- Hotel-Maske: Frühstück, Parkplatz und Vorab bezahlt sind jetzt direkt beim Eintragen/Bearbeiten wählbar. Kreditkarten-Auswahl und Karten-Chip zeigen die letzten 4 Ziffern (z. B. "easy Bank ···· 4417").

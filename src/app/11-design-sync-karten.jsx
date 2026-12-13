@@ -348,10 +348,11 @@
     }
 
     // ===== v77: Kartenanzeige bei Hotels =====
+    const rtCard4 = (c) => { const d = String((c && c.cardNumber) || '').replace(/\D/g, '').slice(-4); return d ? ' ···· ' + d : ''; };
     function RtCardChip({ name, cards, dark }) {
       const has = !!name && (name === RT_NO_CARD || (cards || []).some((c) => c.name === name));
       return has
-        ? <span data-card-chip="ok" className={'inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold border ' + (dark ? 'bg-emerald-400/20 border-emerald-300/50 text-emerald-100' : 'bg-emerald-200 text-emerald-950 border-emerald-400')}><Ic n="card" />{name}</span>
+        ? <span data-card-chip="ok" className={'inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold border ' + (dark ? 'bg-emerald-400/20 border-emerald-300/50 text-emerald-100' : 'bg-emerald-200 text-emerald-950 border-emerald-400')}><Ic n="card" />{name}{rtCard4((cards || []).find((c) => c.name === name))}</span>
         : <span data-card-chip="missing" className="inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold border bg-red-600 text-white border-red-700"><Ic n="warn" />Karte auswählen</span>;
     }
 
