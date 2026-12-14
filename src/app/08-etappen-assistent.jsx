@@ -300,7 +300,7 @@
       useEffect(() => {
         if (!window.L || !el.current) return; const L = window.L;
         const map = L.map(el.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: true }).setView(origin, 6);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap-Mitwirkende' }).addTo(map);
+        rtTileLayer(L).addTo(map);
         mapRef.current = map; grp.current = L.layerGroup().addTo(map);
         const t = setTimeout(() => map.invalidateSize(), 200); const onR = () => map.invalidateSize(); window.addEventListener('resize', onR);
         return () => { clearTimeout(t); window.removeEventListener('resize', onR); map.remove(); mapRef.current = null; };
@@ -548,7 +548,7 @@
       useEffect(() => {
         if (!window.L || !el.current) return; const L = window.L;
         const map = L.map(el.current, { scrollWheelZoom: true }).setView(A, 8);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap-Mitwirkende' }).addTo(map);
+        rtTileLayer(L).addTo(map);
         const pl = L.polyline(line, { color: '#8FA9CF', weight: 5, opacity: 0.9 }).addTo(map); map.fitBounds(pl.getBounds(), { padding: [30, 30] });
         mapRef.current = map; grp.current = L.layerGroup().addTo(map);
         const t = setTimeout(() => map.invalidateSize(), 200); const onR = () => map.invalidateSize(); window.addEventListener('resize', onR);
@@ -701,7 +701,7 @@
       useEffect(() => {
         if (!window.L || !el.current) return; const L = window.L;
         const map = L.map(el.current, { scrollWheelZoom: true }).setView(P, 12);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap-Mitwirkende' }).addTo(map);
+        rtTileLayer(L).addTo(map);
         mapRef.current = map; grp.current = L.layerGroup().addTo(map);
         const t = setTimeout(() => map.invalidateSize(), 200); const onR = () => map.invalidateSize(); window.addEventListener('resize', onR);
         return () => { clearTimeout(t); window.removeEventListener('resize', onR); map.remove(); mapRef.current = null; };

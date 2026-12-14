@@ -1,4 +1,4 @@
-const V = 'roadtrip-v185';
+const V = 'roadtrip-v186';
 const CORE = ['./', 'index.html', 'assistent.html', 'ortwahl.js', 'fonts/Inter-Regular.woff', 'fonts/Inter-Medium.woff', 'fonts/Inter-SemiBold.woff', 'fonts/Inter-Bold.woff', 'fonts/SpaceGrotesk-Medium.woff2', 'fonts/SpaceGrotesk-Bold.woff2', 'leaflet/leaflet.js', 'leaflet/leaflet.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V && !k.startsWith('rt-tiles') && !k.startsWith('rt-ocr')).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -10,8 +10,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // Kartenkacheln: vorab geladene Ausschnitte aus dem Speicher, sonst Netz
-  if (req.method === 'GET' && /(^|\.)tile\.openstreetmap\.org$/.test(url.hostname)) {
-    const key = 'https://tile.openstreetmap.org' + url.pathname;
+  if (req.method === 'GET' && (/(^|\.)tile\.openstreetmap\.org$/.test(url.hostname) || /(^|\.)basemaps\.cartocdn\.com$/.test(url.hostname) || url.hostname === 'server.arcgisonline.com')) {
+    const host = /openstreetmap/.test(url.hostname) ? 'tile.openstreetmap.org' : /cartocdn/.test(url.hostname) ? 'a.basemaps.cartocdn.com' : url.hostname;
+    const key = 'https://' + host + url.pathname;
     e.respondWith(caches.open('rt-tiles-v1').then((c) => c.match(key)).then((hit) => hit || fetch(req)).catch(() => fetch(req)));
     return;
   }

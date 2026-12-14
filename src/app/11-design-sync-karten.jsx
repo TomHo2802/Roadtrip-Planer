@@ -468,7 +468,7 @@
       useEffect(() => {
         if (!org || !window.L || !el.current) return; const L = window.L;
         const map = L.map(el.current, { zoomControl: true, scrollWheelZoom: true }).setView(org, 7);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap-Mitwirkende' }).addTo(map);
+        rtTileLayer(L).addTo(map);
         mapRef.current = map; layer.current = L.layerGroup().addTo(map);
         map.on('click', (e) => pick(e.latlng.lat, e.latlng.lng));
         const t = setTimeout(() => map.invalidateSize(), 200); const onR = () => map.invalidateSize(); window.addEventListener('resize', onR);

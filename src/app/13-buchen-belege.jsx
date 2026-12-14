@@ -143,7 +143,7 @@
     const TILE_CACHE = 'rt-tiles-v1';
     const tX = (lon, z) => Math.floor((lon + 180) / 360 * 2 ** z);
     const tY = (lat, z) => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
-    const tUrl = (k) => `https://tile.openstreetmap.org/${k}.png`;
+    const tUrl = (k) => rtTileUrl(k);
     function rtTripGeo(trip) {
       const route = [], spots = [], add = (L, g) => { const p = parseGps(String(g || '')); if (p) L.push(p); };
       (trip.stages || []).forEach((s) => { const g = rtStageGps(s) || parseGps(String((s.hotel || {}).gps || '')); if (g) route.push(g); add(spots, (s.hotel || {}).gps); ((s.routeToHotel || {}).stopsOnWay || []).forEach((x) => add(spots, x.gps)); (s.localAttractions || []).forEach((x) => add(spots, x.gps)); });

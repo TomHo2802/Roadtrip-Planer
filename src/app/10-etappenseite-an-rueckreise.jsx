@@ -550,7 +550,7 @@
     rtViewApply(); try { window.addEventListener('resize', rtViewApply); window.addEventListener('rt-view-pref', rtViewApply); } catch (e) {}
     const RT_VIEW_NAME = { phone: 'Handy', tablet: 'Tablet', laptop: 'Laptop' };
     function RtViewBar() {
-      const [p, setP] = useState(rtViewPref);
+      const [p, setP] = useState(rtViewPref); const [, setTk] = useState(0);
       const set = (v) => { try { if (v === 'auto') localStorage.removeItem(RT_VIEW_KEY); else localStorage.setItem(RT_VIEW_KEY, v); } catch (e) {} setP(v); try { window.dispatchEvent(new CustomEvent('rt-view-pref')); } catch (e) {} };
       return (
         <section data-view-bar className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
@@ -560,6 +560,12 @@
             {[['auto', `Automatisch (${RT_VIEW_NAME[rtViewAuto()]})`], ['phone', 'Handy'], ['tablet', 'Tablet'], ['laptop', 'Laptop']].map(([k, l]) => (
               <button key={k} type="button" data-view-btn={k} aria-pressed={p === k} onClick={() => set(k)} className={`min-h-[40px] px-3 rounded-lg border text-xs font-semibold ${p === k ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'}`}>{l}</button>
             ))}
+          </div>
+          <h3 className="text-sm font-bold text-slate-900 pt-2">Kartenstil</h3>
+          <p className="text-xs text-slate-600">Gilt ab dem nächsten Öffnen einer Karte. Offline-Karten gelten nur für den Stil, mit dem sie geladen wurden.</p>
+          <div className="flex flex-wrap gap-2">
+            {Object.keys(RT_TILES).map((k) => { const on = rtTileCfg() === RT_TILES[k]; return (
+              <button key={k} type="button" data-tile-btn={k} aria-pressed={on} onClick={() => { try { localStorage.setItem(RT_TILE_KEY, k); } catch (e) {} setP((x) => x); setTk((n) => n + 1); }} className={`min-h-[40px] px-3 rounded-lg border text-xs font-semibold ${on ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-800 border-slate-300'}`}>{RT_TILES[k].label}</button>); })}
           </div>
         </section>
       );

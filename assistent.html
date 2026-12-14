@@ -545,7 +545,7 @@ label small{display:block;font-weight:400}
   function liveStart() {
     liveEnd(); var box = $('[data-result]'); box.innerHTML = '<div data-livemap class="map" role="img" aria-label="Karte: Aufbau des Vorschlags"></div><p class="mute" style="margin:0"><b>So entsteht der Vorschlag</b></p><ol class="livelog mute" data-livelog aria-live="polite"></ol>';
     LIVE = { map: null, pts: [], log: [], t0: Date.now(), step: 160 };
-    if (window.L) { try { var m = window.L.map($('[data-livemap]'), { scrollWheelZoom: true, zoomControl: false }); window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap-Mitwirkende' }).addTo(m); m.setView([20, 0], 2); LIVE.map = m; } catch (e) { LIVE.map = null; } }
+    if (window.L) { try { var m = window.L.map($('[data-livemap]'), { scrollWheelZoom: true, zoomControl: false }); tileLayer(window.L).addTo(m); m.setView([20, 0], 2); LIVE.map = m; } catch (e) { LIVE.map = null; } }
     $('[data-sec=result]').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
   }
   function liveEnd() { if (LIVE && LIVE.map) { try { LIVE.map.remove(); } catch (e) {} } LIVE = null; }
@@ -919,13 +919,15 @@ label small{display:block;font-weight:400}
 
 
   // ---------- Karte ----------
+  var RT_T = { voyager: { u: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', s: 'abcd', a: '© OpenStreetMap-Mitwirkende © CARTO' }, esri: { u: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', s: 'abc', a: 'Tiles © Esri' }, osm: { u: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', s: 'abc', a: '© OpenStreetMap-Mitwirkende' } };
+  function tileLayer(L) { var k = ''; try { k = localStorage.getItem('rt_tilestyle_v1') || ''; } catch (e) {} var c = RT_T[k] || RT_T.voyager; return L.tileLayer(c.u, { maxZoom: 19, subdomains: c.s, attribution: c.a }); }
   var MAP = null, FOCUS = null, FOCUSIDX = null;
   function drawMap() {
     var el = $('[data-routemap]'), P = S.proposal; if (!el || !P || !P.raw) return;
     if (MAP) { try { MAPVIEW = { c: MAP.getCenter(), z: MAP.getZoom() }; MAP.remove(); } catch (e) {} MAP = null; }
     if (!window.L) { el.innerHTML = '<div style="padding:16px" class="mute">Die Karte konnte nicht geladen werden.</div>'; return; }
     var L = window.L, R = P.raw, pts = R.pts, map = L.map(el, { scrollWheelZoom: true }); MAP = map;
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap-Mitwirkende' }).addTo(map);
+    tileLayer(L).addTo(map);
     var markers = [], seq = [];
     var pop = function (m, title, sub, btns) {
       var h = '<div data-pp-box><div class="pp-t">' + esc(title) + '</div><div class="pp-s">' + sub + '</div>' + btns.map(function (b, k) { return '<button type="button" data-pp="' + b.id + '"' + (b.del ? ' class="del"' : '') + '>' + esc(b.label) + '</button>'; }).join('') + '</div>';

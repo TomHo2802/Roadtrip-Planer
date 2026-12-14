@@ -765,3 +765,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v185
 - Hotel-Maske: Frühstück, Parkplatz und Vorab bezahlt sind jetzt direkt beim Eintragen/Bearbeiten wählbar. Kreditkarten-Auswahl und Karten-Chip zeigen die letzten 4 Ziffern (z. B. "easy Bank ···· 4417").
+
+## v186
+- Kartenstil: Standard ist jetzt "Carto Voyager" (hell, klare Straßen und Ortsnamen, Google-ähnlich) statt der OpenStreetMap-Standardkarte. Unter Optionen wählbar: Voyager, Esri Straßen, OpenStreetMap. Gilt für alle Karten inkl. Routen-Assistent, Offline-Karten laden jetzt im gewählten Stil (alte OSM-Offline-Karten bleiben unter OSM nutzbar).
