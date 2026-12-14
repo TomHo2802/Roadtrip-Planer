@@ -919,8 +919,8 @@ label small{display:block;font-weight:400}
 
 
   // ---------- Karte ----------
-  var RT_T = { voyager: { u: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', s: 'abcd', a: '© OpenStreetMap-Mitwirkende © CARTO' }, esri: { u: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', s: 'abc', a: 'Tiles © Esri' }, osm: { u: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', s: 'abc', a: '© OpenStreetMap-Mitwirkende' } };
-  function tileLayer(L) { var k = ''; try { k = localStorage.getItem('rt_tilestyle_v1') || ''; } catch (e) {} var c = RT_T[k] || RT_T.voyager; return L.tileLayer(c.u, { maxZoom: 19, subdomains: c.s, attribution: c.a }); }
+  var RT_T = { esri: { u: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', s: 'abc', a: 'Tiles © Esri' }, osm: { u: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', s: 'abc', a: '© OpenStreetMap-Mitwirkende' } };
+  function tileLayer(L) { var k = ''; try { k = localStorage.getItem('rt_tilestyle_v1') || ''; } catch (e) {} var c = RT_T[k] || RT_T.esri; return L.tileLayer(c.u, { maxZoom: 19, subdomains: c.s, attribution: c.a }); }
   var MAP = null, FOCUS = null, FOCUSIDX = null;
   function drawMap() {
     var el = $('[data-routemap]'), P = S.proposal; if (!el || !P || !P.raw) return;

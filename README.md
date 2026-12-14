@@ -768,3 +768,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v186
 - Kartenstil: Standard ist jetzt "Carto Voyager" (hell, klare Straßen und Ortsnamen, Google-ähnlich) statt der OpenStreetMap-Standardkarte. Unter Optionen wählbar: Voyager, Esri Straßen, OpenStreetMap. Gilt für alle Karten inkl. Routen-Assistent, Offline-Karten laden jetzt im gewählten Stil (alte OSM-Offline-Karten bleiben unter OSM nutzbar).
+
+## v187
+- Fix: Carto Voyager verlangt inzwischen einen API-Schlüssel (Wasserzeichen). Standard ist jetzt die Esri-Straßenkarte (ohne Schlüssel); Voyager entfernt. Auswahl unter Optionen: Esri oder OpenStreetMap. Ein früher gespeicherter Voyager-Stil fällt automatisch auf Esri zurück.

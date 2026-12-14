@@ -3,14 +3,13 @@
 
     const LOCAL_STORAGE_KEY = 'roadtrip_florida_complete_v4';
     const DRIVE_SETTINGS_KEY = 'roadtrip_planner_cloud_config_v1';
-    /* v186: Kartenstil (Standard: Carto Voyager, hell und Google-ähnlich), wählbar unter Optionen */
+    /* v186: Kartenstil (Standard: Esri Straßenkarte, kein Schlüssel nötig), wählbar unter Optionen */
     const RT_TILE_KEY = 'rt_tilestyle_v1';
     const RT_TILES = {
-      voyager: { label: 'Hell und klar (Carto Voyager), Google-ähnlich', url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', sub: 'abcd', max: 19, attr: '© OpenStreetMap-Mitwirkende © CARTO', path: (k, r) => `https://a.basemaps.cartocdn.com/rastertiles/voyager/${k}${r}.png` },
-      esri: { label: 'Straßenkarte (Esri)', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', sub: 'abc', max: 19, attr: 'Tiles © Esri', path: (k) => { const [z, x, y] = k.split('/'); return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`; } },
+      esri: { label: 'Straßenkarte (Esri), Google-ähnlich, Standard', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', sub: 'abc', max: 19, attr: 'Tiles © Esri', path: (k) => { const [z, x, y] = k.split('/'); return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`; } },
       osm: { label: 'OpenStreetMap (Standard)', url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', sub: 'abc', max: 19, attr: '© OpenStreetMap-Mitwirkende', path: (k) => `https://tile.openstreetmap.org/${k}.png` }
     };
-    const rtTileCfg = () => { let k = ''; try { k = localStorage.getItem(RT_TILE_KEY) || ''; } catch (e) {} return RT_TILES[k] || RT_TILES.voyager; };
+    const rtTileCfg = () => { let k = ''; try { k = localStorage.getItem(RT_TILE_KEY) || ''; } catch (e) {} return RT_TILES[k] || RT_TILES.esri; };
     const rtTileLayer = (L) => { const c = rtTileCfg(); return L.tileLayer(c.url, { maxZoom: c.max, subdomains: c.sub, attribution: c.attr }); };
     const rtTileUrl = (k) => rtTileCfg().path(k, (window.devicePixelRatio || 1) > 1 ? '@2x' : '');
     const OFFLINE_CACHE_STATUS_KEY = 'roadtrip_offline_cache_status_v1';
