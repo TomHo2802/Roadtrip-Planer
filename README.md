@@ -777,3 +777,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v189
 - Handy (Laptop unverändert), Planen/Etappen: Kopfkarte kompakter ohne Versions-Chip, Kennzahlen als schmale Zeile, Etappenkarten flach mit kleinerem Zähler, eine Datumszeile statt zwei, Weiterfahrt als schlanke Zeile statt Kasten.
+
+## v190
+- Handy (Laptop unverändert), Buchen/Buchungen: Kennzahlen als schmale 3er-Zeile, Buchungszeilen ohne Symbolkachtel (Status-Chip zeigt „offen/gebucht"), kompaktere Abstände, flache Karten ohne Schatten.
