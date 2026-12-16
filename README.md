@@ -774,3 +774,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v188
 - Handy (nur Handy-Ansicht, Laptop unverändert), Unterwegs/Heute: "Als Nächstes"-Karte zuerst, kompakter (ohne Ziel/Hotel-Doppelung), Tagesplan als flache Liste mit Ausklapp-Pfeil, Wetter einzeilig, Hotelkarte flacher (150 px), Datumsleiste und Tab-Leiste ohne Scroll-Balken, Hinweis zur Vorschau als schmale Textzeile. Notfall als Icon in der Kopfzeile, Kassenzettel als runder Kamera-Button unten rechts, Version und "Drive gespeichert" nur noch bei Fehler/Speichern sichtbar.
+
+## v189
+- Handy (Laptop unverändert), Planen/Etappen: Kopfkarte kompakter ohne Versions-Chip, Kennzahlen als schmale Zeile, Etappenkarten flach mit kleinerem Zähler, eine Datumszeile statt zwei, Weiterfahrt als schlanke Zeile statt Kasten.

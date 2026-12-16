@@ -459,3 +459,35 @@ html[data-view="phone"] .rt-sched article>div:first-child:not(#rt-x){margin:0;ju
 html[data-view="phone"] .rt3-sun:not(#rt-x){font-size:12px;padding:3px 8px;margin-top:-4px}
 html[data-view="phone"] .rt-sched [data-ov-rain-toggle]:not(#rt-x){min-height:40px;font-size:14px;padding:0 12px}
 html[data-view="phone"] .rt-sched article:not(#rt-x){gap:8px}
+/* v189 Handy: Planen / Etappen */
+html[data-view="phone"] .rt3-ver:not(#rt-x){display:none}
+html[data-view="phone"] .rt3-hero:not(#rt-x){border-radius:16px;padding:12px 14px;box-shadow:none}
+html[data-view="phone"] .rt3-hero h2:not(#rt-x){font-size:20px}
+html[data-view="phone"] .rt3-edit:not(#rt-x){width:36px;height:36px}
+html[data-view="phone"] .rt2-stats:not(#rt-x){gap:8px}
+html[data-view="phone"] .rt2-tile:not(#rt-x){display:flex;flex-direction:row;align-items:baseline;gap:8px;padding:8px 12px;border-radius:12px;box-shadow:none;border:1px solid var(--u-line,#e5e7eb)}
+html[data-view="phone"] .rt2-tile .rt2-num:not(#rt-x){font-size:18px}
+html[data-view="phone"] .rt2-row:not(#rt-x){border-radius:14px;padding:10px 12px;gap:10px;box-shadow:none;border:1px solid var(--u-line,#e5e7eb);align-items:flex-start}
+html[data-view="phone"] .rt2-badge:not(#rt-x){width:32px;height:32px;border-radius:10px;font-size:16px}
+html[data-view="phone"] .rt2-body:not(#rt-x){gap:6px}
+html[data-view="phone"] .rt2-name:not(#rt-x){font-size:16px}
+html[data-view="phone"] .rt2-open.rt2-open:not(#rt-x){gap:4px!important;min-height:0;flex-wrap:wrap}
+html[data-view="phone"] .rt2-side:not(#rt-x){flex:1 1 100%;display:flex!important;flex-direction:row;gap:12px;justify-content:flex-start;font-size:12.5px}
+html[data-view="phone"] .rt2-side .rt2-dl:not(#rt-x){display:flex;gap:6px}
+html[data-view="phone"] .rt2-side .rt2-dl u:not(#rt-x),html[data-view="phone"] .rt2-side .rt2-night:not(#rt-x){display:none}
+html[data-view="phone"] .rt2-drive:not(#rt-x){flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 0;margin:2px 0 0;background:none;border-top:1px dashed var(--u-line,#e5e7eb);border-radius:0}
+html[data-view="phone"] .rt2-drive .rt2-dl:first-child:not(#rt-x){min-width:0;overflow:hidden;text-overflow:ellipsis}
+html[data-view="phone"] .rt2-drive .rt2-dist:not(#rt-x){flex:0 0 auto;gap:6px}
+html[data-view="phone"] [data-stage-more]:not(#rt-x){min-width:36px;min-height:36px;position:absolute;top:6px;right:6px}
+html[data-view="phone"] .rt2-row:not(#rt-x){position:relative}
+html[data-view="phone"] .rt2-chip:not(#rt-x){font-size:12px;padding:2px 8px}
+html[data-view="phone"] .rt2-stats:not(#rt-x){align-items:start}
+html[data-view="phone"] .rt2-tile:not(#rt-x){min-height:0;height:auto;align-self:start}
+html[data-view="phone"] .rt2-body .v18-edit-only:not(#rt-x),html[data-view="phone"] .rt2-body .v18-edit-only .relative:not(#rt-x){position:static}
+html[data-view="phone"] .rt2-chips:not(#rt-x){display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}
+html[data-view="phone"] .rt2-row:not(#rt-x){padding-right:48px}
+html[data-view="phone"] .rt2-row:not(#rt-x){padding-right:12px;overflow:hidden}
+html[data-view="phone"] .rt2-open.rt2-open:not(#rt-x){padding-right:40px}
+html[data-view="phone"] .rt2-drive:not(#rt-x){box-sizing:border-box;max-width:100%;min-width:0;flex:1 1 100%}
+html[data-view="phone"] .rt2-drive .rt2-dl:first-child b:not(#rt-x){overflow:hidden;text-overflow:ellipsis;min-width:0}
+html[data-view="phone"] .rt2-drive .rt2-dl:first-child:not(#rt-x){flex:1 1 auto}
