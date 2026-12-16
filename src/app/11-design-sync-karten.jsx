@@ -155,7 +155,7 @@
             <span>Drive-Verbindung pausiert ({fs.name}). Bitte kurz bestätigen.</span>
             <button type="button" disabled={busy} onClick={() => run(() => fsSync.renew(trip))}>Verbindung erneuern</button>
           </div>}
-          {fs.status === 'connected' && !fs.incoming && <div className="rt-fspill" title={fs.error || ('Datei: ' + fs.name)}>{fs.error ? 'Drive: Fehler' : fs.dirty ? 'Drive: speichert …' : hh ? 'Drive gespeichert ' + hh : 'Drive verbunden'}</div>}
+          {fs.status === 'connected' && !fs.incoming && <div className={`rt-fspill${fs.error ? ' err' : ''}${fs.dirty ? ' dirty' : ''}`} title={fs.error || ('Datei: ' + fs.name)}>{fs.error ? 'Drive: Fehler' : fs.dirty ? 'Drive: speichert …' : hh ? 'Drive gespeichert ' + hh : 'Drive verbunden'}</div>}
         </>
       );
     }

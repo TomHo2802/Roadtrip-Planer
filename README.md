@@ -771,3 +771,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v187
 - Fix: Carto Voyager verlangt inzwischen einen API-Schlüssel (Wasserzeichen). Standard ist jetzt die Esri-Straßenkarte (ohne Schlüssel); Voyager entfernt. Auswahl unter Optionen: Esri oder OpenStreetMap. Ein früher gespeicherter Voyager-Stil fällt automatisch auf Esri zurück.
+
+## v188
+- Handy (nur Handy-Ansicht, Laptop unverändert), Unterwegs/Heute: "Als Nächstes"-Karte zuerst, kompakter (ohne Ziel/Hotel-Doppelung), Tagesplan als flache Liste mit Ausklapp-Pfeil, Wetter einzeilig, Hotelkarte flacher (150 px), Datumsleiste und Tab-Leiste ohne Scroll-Balken, Hinweis zur Vorschau als schmale Textzeile. Notfall als Icon in der Kopfzeile, Kassenzettel als runder Kamera-Button unten rechts, Version und "Drive gespeichert" nur noch bei Fehler/Speichern sichtbar.

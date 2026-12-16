@@ -171,10 +171,10 @@
         <article className={`rounded-2xl border bg-white p-4 space-y-3 ${isToday ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-slate-200'}`}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <div className="text-sm font-extrabold text-slate-900">{fmtDayLong(day.iso)}{isToday ? ' · Heute' : ''}</div>
-              <div className="text-xs text-slate-600">Etappe {day.stageIdx + 1} · {day.kind === 'travel' ? `Anreise ${stage.fromCity || ''} → ${stage.toCity || ''}` : day.kind === 'stay' ? `Aufenthalt in ${stage.toCity || ''} (Tag ${day.dayInStage})` : `Abreise aus ${stage.toCity || ''}`}</div>
+              <div className="rt3-dc-t"><div className="text-sm font-extrabold text-slate-900">{fmtDayLong(day.iso)}{isToday ? ' · Heute' : ''}</div>
+              <div className="text-xs text-slate-600">Etappe {day.stageIdx + 1} · {day.kind === 'travel' ? `Anreise ${stage.fromCity || ''} → ${stage.toCity || ''}` : day.kind === 'stay' ? `Aufenthalt in ${stage.toCity || ''} (Tag ${day.dayInStage})` : `Abreise aus ${stage.toCity || ''}`}</div></div>
             </div>
-            {sun && <div className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1"><Ic n="sunrise" />{fmtHM(sun.sunrise)} · <Ic n="sunset" />{fmtHM(sun.sunset)}</div>}
+            {sun && <div className="rt3-sun text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1"><Ic n="sunrise" />{fmtHM(sun.sunrise)} · <Ic n="sunset" />{fmtHM(sun.sunset)}</div>}
           </div>
           {!hideWx && <WxChip stage={stage} iso={day.iso} />}
           <OvRainToggle trip={trip} day={day} onSave={onSave} />
@@ -427,6 +427,8 @@
           </div>
 
           {wide && hotelCard}
+
+          <button type="button" data-readonly-allow data-today-fab aria-label="Kassenzettel fotografieren" title="Kassenzettel" className="rt-fab" onClick={() => window.dispatchEvent(new Event('rt-new-receipt'))}><RtI n="cam" s={24} /></button>
 
         </div>
       );

@@ -404,3 +404,58 @@ html:not([data-ui="classic"]) .stage-page-mode .rt2-stagemap .rt2-map:not(#rt-x)
   .sp3-srow-in{gap:6px}
   .sp3-rt{font-size:16px}
 }
+
+/* v188: Handy "Unterwegs / Heute" aufgeräumt (nur data-view=phone, Laptop unverändert) */
+.rt-fab,.rt-sos-btn,.wx-short{display:none}
+html[data-view="phone"] .rt-sos-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #F3C2C2;background:#FEF2F2;color:#B42318}
+html[data-view="phone"] .rt-ver{display:none}
+html[data-view="phone"] .rt-fspill:not(.err):not(.dirty){display:none}
+html[data-view="phone"] .rt-fab:not(#rt-x){display:flex;align-items:center;justify-content:center;position:fixed;right:14px;bottom:calc(80px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:var(--u-acc,#1F4E8C);color:#fff;box-shadow:0 6px 18px rgba(16,24,40,.3);z-index:40}
+html[data-view="phone"] .rt3-today:not(#rt-x){gap:10px}
+html[data-view="phone"] .rt3-today>div.rt3-left:not(#rt-x){display:contents}
+html[data-view="phone"] .rt3-today>.rt3-head:not(#rt-x){order:0}
+html[data-view="phone"] .rt3-today .v18-hero:not(#rt-x){order:1;margin:0}
+html[data-view="phone"] .rt3-today>section.rt3-left:not(#rt-x){order:2;margin:0}
+html[data-view="phone"] .rt3-today>.rt3-right:not(#rt-x){order:3}
+html[data-view="phone"] .rt3-today .rt3-wx:not(#rt-x){order:4;margin:0}
+html[data-view="phone"] .rt3-today [data-quick]:not(#rt-x){display:none}
+/* Kopf */
+html[data-view="phone"] .rt3-head h2{font-size:17px}
+html[data-view="phone"] .v18-chips:not(#rt-x){scrollbar-width:none;gap:6px;scroll-snap-type:x proximity}
+html[data-view="phone"] .v18-chips::-webkit-scrollbar{display:none}
+html[data-view="phone"] .v18-day:not(#rt-x){width:46px;height:54px;border-radius:10px;scroll-snap-align:center;flex:0 0 auto}
+html[data-view="phone"] .rt3-banner:not(#rt-x){background:none!important;border:0!important;padding:0!important;color:var(--u-mute,#5A6678)!important;font-size:12px}
+html[data-view="phone"] .v18-seg:not(#rt-x){overflow-x:auto;padding:2px;scrollbar-width:none;scroll-snap-type:x proximity}
+html[data-view="phone"] .v18-seg::-webkit-scrollbar{display:none}
+html[data-view="phone"] .v18-seg button:not(#rt-x){padding:0 10px;font-size:13px!important;flex:0 0 auto;scroll-snap-align:start}
+/* Hero: als Nächstes */
+html[data-view="phone"] .v18-hero:not(#rt-x){border-radius:16px!important;padding:14px!important}
+html[data-view="phone"] .v18-hero h3:not(#rt-x){font-size:18px!important}
+html[data-view="phone"] .v18-hero .v18-facts{display:none}
+html[data-view="phone"] .v18-hero .v18-btn:not(#rt-x){min-height:48px;margin-top:12px;width:100%}
+/* Wetter einzeilig */
+html[data-view="phone"] .rt3-wx.empty:not(#rt-x){display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px}
+html[data-view="phone"] .rt3-wx.empty .rt3-wx-h{font-size:11px}
+html[data-view="phone"] .rt3-wx.empty p{margin:0;flex:1;font-size:13px}
+html[data-view="phone"] .rt3-wx.empty .wx-long{display:none}
+html[data-view="phone"] .rt3-wx.empty .wx-short{display:inline}
+html[data-view="phone"] .rt3-wx:not(.empty):not(#rt-x){padding:12px;border-radius:14px}
+html[data-view="phone"] .rt3-wx-ic{font-size:32px}
+/* Tagesplan flach */
+html[data-view="phone"] .rt-sched>summary:not(#rt-x){min-height:40px;border:0!important;background:none!important;box-shadow:none!important;padding:0 2px!important;font-size:15px}
+html[data-view="phone"] .rt-sched>summary span{display:none}
+html[data-view="phone"] .rt-sched>summary::after{content:'▾';margin-left:auto;color:var(--u-mute,#5A6678);transition:transform .15s}
+html[data-view="phone"] .rt-sched:not([open])>summary::after{transform:rotate(-90deg)}
+html[data-view="phone"] .rt-sched>summary{display:flex;align-items:center}
+html[data-view="phone"] .rt-sched>div>article:not(#rt-x){border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}
+html[data-view="phone"] .rt-sched .rt3-dc-t{display:none}
+/* Hotelkarte flacher */
+html[data-view="phone"] .rt3-daymap-el:not(#rt-x){height:150px}
+html[data-view="phone"] .rt3-daymap-h{display:none}
+html[data-view="phone"] section.rt3-left:not(#rt-x),html[data-view="phone"] .rt-sched section.rt3-left:not(#rt-x){border-radius:14px;padding:12px}
+
+html[data-view="phone"]:has(.rt-bkbar) .rt-fab:not(#rt-x){bottom:calc(150px + env(safe-area-inset-bottom))}
+html[data-view="phone"] .rt-sched article>div:first-child:not(#rt-x){margin:0;justify-content:flex-start}
+html[data-view="phone"] .rt3-sun:not(#rt-x){font-size:12px;padding:3px 8px;margin-top:-4px}
+html[data-view="phone"] .rt-sched [data-ov-rain-toggle]:not(#rt-x){min-height:40px;font-size:14px;padding:0 12px}
+html[data-view="phone"] .rt-sched article:not(#rt-x){gap:8px}

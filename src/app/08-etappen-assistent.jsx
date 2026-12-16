@@ -86,8 +86,9 @@
             </div>
           </aside>
           <header className="v18-mhead md:hidden">
-            <div className="font-bold text-[17px]">{g.label}<span className="ml-2 text-[10px] font-normal text-slate-400">{'Version 107'.replace('Version ', 'v')}</span>{trip.meta && trip.meta.tripId === 'demo-florida-v1' && <span className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">DEMO</span>}</div>
+            <div className="font-bold text-[17px]">{g.label}<span className="rt-ver ml-2 text-[10px] font-normal text-slate-400">{'Version 107'.replace('Version ', 'v')}</span>{trip.meta && trip.meta.tripId === 'demo-florida-v1' && <span className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">DEMO</span>}</div>
             <div className="flex items-center gap-2 shrink-0">
+              <button type="button" data-readonly-allow data-sos-top onClick={() => setActiveTab('cards')} aria-label="Notfall" title="Notfall" className="rt-sos-btn"><Ic n="sos" size={20} /></button>
               <button type="button" data-readonly-allow data-help-open onClick={rtOpenHelp} aria-label="Hilfe: Erste Schritte" title="Hilfe" className="rt-help-btn">?</button>
               <ThemeSwitch compact />
               <button type="button" onClick={() => setActiveTab('cloud')} title={status.t} aria-label={status.t} className="rt-stat-btn"><span style={{ width: 10, height: 10, borderRadius: '50%', background: status.c, display: 'inline-block' }} /><span className="rt-stat-t">{status.t}</span></button>

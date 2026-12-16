@@ -50,7 +50,7 @@
       if (!w) return (
         <section data-wx-card className="rt3-wx empty">
           <div className="rt3-wx-h"><span>Wetter</span></div>
-          <p>{navigator.onLine ? (wx.loading ? 'Wetter wird geladen …' : 'Für diesen Tag liegt noch keine Vorhersage vor (bis 16 Tage im Voraus).') : 'Offline, keine gespeicherte Vorhersage für diesen Tag.'}</p>
+          <p><span className="wx-long">{navigator.onLine ? (wx.loading ? 'Wetter wird geladen …' : 'Für diesen Tag liegt noch keine Vorhersage vor (bis 16 Tage im Voraus).') : 'Offline, keine gespeicherte Vorhersage für diesen Tag.'}</span><span className="wx-short">{navigator.onLine ? (wx.loading ? 'Wetter wird geladen …' : 'Noch keine Vorhersage') : 'Offline, keine Vorhersage'}</span></p>
           {navigator.onLine && !wx.loading && <button type="button" data-readonly-allow className="v18-btn sm" onClick={() => wxStore.ensure(trip, true)}>Wetter laden</button>}
         </section>
       );
