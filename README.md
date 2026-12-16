@@ -780,3 +780,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v190
 - Handy (Laptop unverändert), Buchen/Buchungen: Kennzahlen als schmale 3er-Zeile, Buchungszeilen ohne Symbolkachtel (Status-Chip zeigt „offen/gebucht"), kompaktere Abstände, flache Karten ohne Schatten.
+
+## v191
+- Handy: Versionsnummer wieder sichtbar (Kopfzeile und Reisekarte). Unterwegs: Karten sind standardmäßig fixiert (Seite lässt sich über die Karte scrollen), Button „Karte bewegen" schaltet Verschieben/Zoomen frei, Button „Zum Punkt" zentriert auf die markierten Punkte. Laptop unverändert.

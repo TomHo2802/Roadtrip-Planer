@@ -408,7 +408,6 @@ html:not([data-ui="classic"]) .stage-page-mode .rt2-stagemap .rt2-map:not(#rt-x)
 /* v188: Handy "Unterwegs / Heute" aufgeräumt (nur data-view=phone, Laptop unverändert) */
 .rt-fab,.rt-sos-btn,.wx-short{display:none}
 html[data-view="phone"] .rt-sos-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #F3C2C2;background:#FEF2F2;color:#B42318}
-html[data-view="phone"] .rt-ver{display:none}
 html[data-view="phone"] .rt-fspill:not(.err):not(.dirty){display:none}
 html[data-view="phone"] .rt-fab:not(#rt-x){display:flex;align-items:center;justify-content:center;position:fixed;right:14px;bottom:calc(80px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:var(--u-acc,#1F4E8C);color:#fff;box-shadow:0 6px 18px rgba(16,24,40,.3);z-index:40}
 html[data-view="phone"] .rt3-today:not(#rt-x){gap:10px}
@@ -460,7 +459,6 @@ html[data-view="phone"] .rt3-sun:not(#rt-x){font-size:12px;padding:3px 8px;margi
 html[data-view="phone"] .rt-sched [data-ov-rain-toggle]:not(#rt-x){min-height:40px;font-size:14px;padding:0 12px}
 html[data-view="phone"] .rt-sched article:not(#rt-x){gap:8px}
 /* v189 Handy: Planen / Etappen */
-html[data-view="phone"] .rt3-ver:not(#rt-x){display:none}
 html[data-view="phone"] .rt3-hero:not(#rt-x){border-radius:16px;padding:12px 14px;box-shadow:none}
 html[data-view="phone"] .rt3-hero h2:not(#rt-x){font-size:20px}
 html[data-view="phone"] .rt3-edit:not(#rt-x){width:36px;height:36px}
@@ -503,3 +501,9 @@ html[data-view="phone"] .sp3-rt:not(#rt-x){font-size:15px;line-height:1.25}
 html[data-view="phone"] .sp3-row .sp3-mute:not(#rt-x){font-size:12.5px;line-height:1.3}
 html[data-view="phone"] .sp3-row .sp3-chip:not(#rt-x){font-size:12px;padding:2px 8px}
 html[data-view="phone"] .sp3-h:not(#rt-x){font-size:12px;margin:14px 0 6px}
+/* v191 Handy: Unterwegs-Karten fixiert */
+.rt3-daymap-wrap{position:relative}
+.rt3-daymap-btns{display:none}
+html[data-view="phone"] .rt3-daymap-btns:not(#rt-x){display:flex;position:absolute;right:8px;top:8px;z-index:500;gap:6px;user-select:none;-webkit-user-select:none}
+html[data-view="phone"] .rt3-daymap-btns button:not(#rt-x){min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--u-line,#cbd5e1);background:var(--u-card,#fff);color:var(--u-ink,#0f172a);font-size:13px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+html[data-view="phone"] .rt3-daymap-btns button.on:not(#rt-x){background:#1F4E8C;border-color:#1F4E8C;color:#fff}

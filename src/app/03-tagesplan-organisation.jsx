@@ -319,6 +319,15 @@
     function RtDayMap({ pts, label, cls }) {
       const el = useRef(null), mapRef = useRef(null), grp = useRef(null);
       const sig = pts.map((p) => p.g.join(',') + ':' + p.n).join('|');
+      const ptsRef = useRef(pts); ptsRef.current = pts;
+      const [canLock, setCanLock] = useState(false);
+      const [free, setFree] = useState(false);
+      useEffect(() => { setCanLock(document.documentElement.getAttribute('data-view') === 'phone' && !!document.querySelector('[data-mobile-tab="go"].on')); }, []);
+      useEffect(() => {
+        const map = mapRef.current; if (!map || !canLock) return;
+        ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard'].forEach((h) => { try { free ? map[h].enable() : map[h].disable(); } catch (e) {} });
+      }, [free, sig, canLock]);
+      const toPoint = () => { const L = window.L, map = mapRef.current, ps = ptsRef.current; if (!L || !map || !ps.length) return; try { map.invalidateSize(); map.fitBounds(L.latLngBounds(ps.map((p) => p.g)), { padding: [40, 40], maxZoom: 15, animate: true }); } catch (e) {} };
       useEffect(() => {
         if (!window.L || !el.current || mapRef.current) return; const L = window.L;
         const map = L.map(el.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: true });
@@ -336,7 +345,7 @@
         return () => { clearTimeout(t); if (ro) ro.disconnect(); };
       }, [sig]);
       if (!pts.length) return null;
-      return <div data-day-map className={`rt3-daymap rt3-daymap-${cls}`}><div className="rt3-daymap-h">{label}</div><div ref={el} className="rt3-daymap-el" role="img" aria-label={label} /></div>;
+      return <div data-day-map className={`rt3-daymap rt3-daymap-${cls}`}><div className="rt3-daymap-h">{label}</div><div className="rt3-daymap-wrap"><div ref={el} className="rt3-daymap-el" role="img" aria-label={label} />{canLock && <div className="rt3-daymap-btns"><button type="button" data-map-free className={free ? 'on' : ''} aria-pressed={free} onClick={() => setFree((v) => !v)}>{free ? 'Karte fixieren' : 'Karte bewegen'}</button><button type="button" data-map-topoint onClick={toPoint}>Zum Punkt</button></div>}</div></div>;
     }
     const useWide = () => {
       const q = '(min-width:1100px)'; const [w, setW] = useState(() => window.matchMedia(q).matches);
