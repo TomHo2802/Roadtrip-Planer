@@ -551,3 +551,21 @@ html:not([data-view="laptop"]) [data-calc-details]:not(#rt-x){order:2}
 [data-calc-details]>summary::-webkit-details-marker{display:none}
 html[data-dark="1"] [data-calc-details] summary span{color:inherit}
 html:not([data-view="laptop"]) .v18-seg:not(#rt-x){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);padding-right:22px}
+
+/* v207: Nächte-Stepper und Zwischenstopps in der Etappenliste (wie im Routen-Assistenten) */
+.rt2-nstep{flex:0 0 100%;order:1;box-sizing:border-box;display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:13px;color:var(--u-mute,#64748b)}
+.rt2-nstep button{width:36px;height:36px;border-radius:10px;border:1px solid var(--u-line,#cbd5e1);background:var(--u-card,#fff);font-size:18px;font-weight:700;color:var(--u-ink,#0f172a);cursor:pointer}
+.rt2-nstep button:disabled{opacity:.4;cursor:default}
+.rt2-nstep output{min-width:34px;text-align:center;font-weight:700;font-size:16px;color:var(--u-ink,#0f172a)}
+.rt2-vias{display:flex;flex-direction:column;gap:6px;align-items:stretch;align-self:stretch;width:100%;box-sizing:border-box;text-align:left;margin-top:6px;cursor:default;white-space:normal}
+.rt2-vias small{font-size:12px;color:var(--u-mute,#64748b)}
+.rt2-via{display:flex;width:100%;box-sizing:border-box;white-space:normal;align-items:center;gap:8px;background:var(--u-card,#fff);border-radius:10px;padding:6px 8px}
+.rt2-vn{flex:0 0 auto;min-width:26px;text-align:center;background:#f59e0b;color:#1c1204;border-radius:6px;padding:1px 5px;font-size:12px}
+.rt2-vt{flex:1 1 0;min-width:0;overflow-wrap:break-word;word-break:normal;font-size:14px;color:var(--u-ink,#0f172a)}
+.rt2-vb{display:flex;gap:4px;flex:0 0 auto}
+.rt2-vb button{width:36px;height:36px;border-radius:10px;border:1px solid var(--u-line,#cbd5e1);background:var(--u-card,#fff);font-size:15px;color:var(--u-ink,#0f172a);cursor:pointer}
+.rt2-vb button:disabled{opacity:.35;cursor:default}
+.rt2-map .mk2.sm.rs{width:26px;border-radius:9px;background:#f59e0b;border-color:#fff;color:#1c1204;font-size:10px}
+.rt2-drive:has(.rt2-vias){flex-wrap:wrap}
+html[data-view="phone"] .rt2-drive:has(.rt2-vias):not(#rt-x){flex-wrap:wrap}
+.rt2-drive .rt2-vias:not(#rt-x){flex:0 0 100%;order:5;width:100%;min-width:0}

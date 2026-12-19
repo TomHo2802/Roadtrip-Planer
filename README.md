@@ -832,3 +832,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v206
 - Etappenliste im Planer: Jede Nacht wird einzeln mit Datum aufgeführt, auch ab drei Nächten (bisher als Bereich „Nacht 1–3“).
+
+## v207
+- Etappenliste im Planer wie im Routen-Assistenten: Nächte direkt in der Karte mit − / + einstellbar (mit derselben Rückfrage, woher die Nacht kommt) und in der Fahrt-Zeile alle Zwischenstopps in Reihenfolge, nummeriert (2a, 2b, …) und mit Hoch / Runter / Entfernen. Die Stopp-Marker auf der Karte tragen dieselben Nummern.
