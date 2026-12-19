@@ -825,3 +825,7 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v204
 - Service Worker: Neue Versionen werden beim Installieren und beim Laden immer beim Server nachgeprüft (kein veralteter Browser-Zwischenspeicher mehr). Vorher konnte die Assistent-Seite bis zu 10 Minuten nach einem Update noch alt sein.
+
+## v205
+- Etappenkarte im Planer: Wird der Ortsname einer Etappe geändert, springt der Marker auf den neuen Ort. Bisher blieb er am Hotel des alten Ortes stehen. Liegt ein Hotel weit (über 30 km) vom Etappenort, gilt der Ortsname, und der Punkt ist mit „Hotel liegt nicht im Ort“ markiert. Bis die neue Koordinate geladen ist, wird kein alter Punkt gezeigt.
+- Routen-Assistent (Route bearbeiten): Nach einer Namensänderung wird der neue Ort gesucht und nicht mehr die Koordinate des alten Hotels übernommen.

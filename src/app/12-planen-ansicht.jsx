@@ -200,13 +200,20 @@
       } catch (e) {} finally { clearTimeout(tm); }
       return null;
     };
+    /* v205: Kartenpunkt einer Etappe. Der Ortsname hat Vorrang, ein Hotel zählt nur, wenn es zum Ort passt. */
+    const rtStagePt = (s) => {
+      const hg = parseGps((s.hotel || {}).gps || ''), tg = parseGps(s.toGps || ''), city = rtStageGps(s);
+      if (city) return hg && haversineM(city, hg) > 30000 ? { g: city, far: true } : { g: hg || city };
+      if (tg && s.toGpsFor) return { g: null };           // Ortsname wurde geändert, Koordinate wird nachgeladen
+      return { g: hg || tg };
+    };
     function RtRouteMini({ trip, onOpen, maxZoom, onlyKind, pickKind, stageId }) {
       const el = useRef(null), mapRef = useRef(null), grp = useRef(null), hint = useRef(null), fitSig = useRef(null), S = rtPlanStats(trip);
       const [picked, setPicked] = useState(null), tileRef = useRef(null), [tileErr, setTileErr] = useState(false);
       const [armed, setArmed] = useState(false), armRef = useRef(false), tmpMk = useRef(null), moved = useRef(false); armRef.current = armed; useEffect(() => { if (el.current) el.current.classList.toggle('rt2-armed', armed); }, [armed]);
       useEffect(() => { const f = () => { if (tmpMk.current && mapRef.current) { try { mapRef.current.removeLayer(tmpMk.current); } catch (e) {} tmpMk.current = null; setPicked(null); } }; window.addEventListener('rt-map-pickclear', f); return () => window.removeEventListener('rt-map-pickclear', f); }, []);
       useEffect(() => { setArmed(false); window.__rtPickStage = stageId || null; window.__rtPickKind = pickKind || null; return () => { window.__rtPickStage = null; window.__rtPickKind = null; }; }, [stageId, pickKind]);
-      const pts = ((trip && trip.stages) || []).map((s, i) => { const g = parseGps((s.hotel || {}).gps || '') || parseGps(s.toGps || ''); const r = S.rows[i]; const why = r ? [!r.named ? 'Ziel' : '', r.hotelNeed && !r.hotel ? 'Hotel' : '', r.routeNeed && !r.route ? 'Strecke' : ''].filter(Boolean) : []; return g ? { g, i, id: s.id, ret: rtIsRet((trip && trip.stages) || [], i), name: s.toCity, miss: !!(r && r.open > 0), why, hot: !!(r && r.hotel) } : null; }).filter(Boolean);
+      const pts = ((trip && trip.stages) || []).map((s, i) => { const sp = rtStagePt(s), g = sp.g; const r = S.rows[i]; const why = sp.far ? ['Hotel liegt nicht im Ort'] : r ? [!r.named ? 'Ziel' : '', r.hotelNeed && !r.hotel ? 'Hotel' : '', r.routeNeed && !r.route ? 'Strecke' : ''].filter(Boolean) : []; return g ? { g, i, id: s.id, ret: rtIsRet((trip && trip.stages) || [], i), name: s.toCity, miss: !!(sp.far || (r && r.open > 0)), why, hot: !!(r && r.hotel) } : null; }).filter(Boolean);
       const extra = []; let noGps = 0;
       ((trip && trip.stages) || []).forEach((s) => {
         (s.localAttractions || []).forEach((a, ai) => { const g = parseGps(a.gps || ''); if (!g) { noGps++; return; } const why = [!String(a.name || '').trim() ? 'Name' : '', !String(a.time || '').trim() ? 'Uhrzeit' : ''].filter(Boolean); extra.push({ g, kind: 'act', row: 'act:' + ai, tab: 'do', id: s.id, name: a.name || 'Aktion', ok: !why.length, why }); });

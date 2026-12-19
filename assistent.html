@@ -1298,7 +1298,7 @@ label small{display:block;font-weight:400}
       editTrip: { tripId: meta.tripId || '', title: meta.title || '', startStageId: hasStart ? st[0].id : null },
       input: { mode: car ? 'car' : 'flight', home: '', homeAirport: '', title: meta.title || '', start: startName, startDate: meta.startDate, end: String(last.toCity).trim(), endDate: meta.startDate, startNights: hasStart ? nN(st[0].nights) : 0, endNights: car ? 0 : nN(last.nights), roundTrip: nrm(startName) === nrm(last.toCity), minKm: 0, maxKm: Math.max(300, Math.round((Number(meta.maxDriveHours) > 0 ? Number(meta.maxDriveHours) : 6) * 85 / 10) * 10), edgeKm: '', keepDays: true, fixpoints: [] } };
     fillForm(); syncEdit(); msg(); $('[data-sec=result]').hidden = false; liveStart();
-    var failed = [], gpsOf = async function (s) { var g = parseG(s.toGps); if (g && nrm(s.toGpsFor) === nrm(s.toCity)) return g; g = parseG((s.hotel || {}).gps); if (g) return g; try { return await geocode(String(s.toCity).trim()); } catch (e) { return null; } };
+    var failed = [], gpsOf = async function (s) { var g = parseG(s.toGps); if (g && nrm(s.toGpsFor) === nrm(s.toCity)) return g; if (!(g && s.toGpsFor)) { g = parseG((s.hotel || {}).gps); if (g) return g; } try { return await geocode(String(s.toCity).trim()); } catch (e) { return null; } };
     try {
       prog(5, 'Lese die Reise'); var g0 = hasStart ? await gpsOf(st[0]) : null;
       if (!g0) { try { g0 = await geocode(startName); } catch (e) { g0 = null; } }
