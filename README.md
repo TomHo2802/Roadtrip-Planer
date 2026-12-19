@@ -816,3 +816,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v201
 - Routen-Assistent: Der Start hat eine eigene Karte in der Liste (mit Nächten am Start, Abreise und „weiter nach …“), das Ende zeigt seine Nächte. Nummerierung ohne S und Z: der Start ist 1, danach geht es fortlaufend bis zum Ziel. Zwischenstopps tragen die Nummer ihrer Fahrt (2a, 2b …). Die Kartenschilder zeigen Nächte und Datum auch bei Start und Ziel.
+
+## v202
+- Routen-Assistent: Die Liste ist jetzt eine Abfolge von Orten und Fahrten. Jeder Ort (Start 1, Übernachtungen, Ziel) ist eine Karte mit Nummer, Name, Ankunft, Nächten und Abreise. Dazwischen steht die Fahrt mit Strecke, Fahrzeit und den Zwischenstopps (2a, 2b …).

@@ -57,7 +57,11 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 .mk.end{background:#16a34a;border-color:#fff}
 .mk.hl{outline:3px solid #f59e0b}
 li.flash{background:var(--warn)}
-.stgs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.stgs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.stg.drv{border:0;background:transparent;cursor:default;margin:0 0 0 20px;padding:4px 0 4px 16px;border-left:3px dotted #1F4E8C88;border-radius:0}
+.stg.drv .dh{font-size:.9rem;color:var(--mute)}
+.stg.drv .dh b{color:var(--ink,#111)}
+.stg.drv .vias{margin-top:4px}
 .stg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--card,#fff)}
 .stg .sh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
 .stg .st{font-size:1rem;font-weight:600}
@@ -750,16 +754,17 @@ label small{display:block;font-weight:400}
     h += '<p class="mute" data-start-info>' + (S.editTrip ? editInfo() : startInfo()) + '</p>';
     h += '<ol class="stgs" data-table>';
     { var sN1 = S.input.mode === 'car' ? 0 : Math.max(0, Number(S.input.startNights) || 0), sDep = addDays(S.input.startDate, sN1);
-      h += '<li class="stg" data-start-row><div class="sh"><div class="st"><span class="bd" title="Nummer auf der Karte">1</span> ' + esc(first(P.start && P.start.name ? P.start.name : S.input.start)) + ' <span class="mute">(Start)</span></div></div>' +
-        '<div class="sd" data-stage-dates>' + (sN1 ? 'Ankunft <b>' + wd(S.input.startDate) + '</b> · <b>' + nTxt(sN1) + '</b> · Abreise <b>' + wd(sDep) + '</b>' : 'Abfahrt <b>' + wd(S.input.startDate) + '</b> · keine Übernachtung am Start') + ' → weiter nach <b>' + esc(first(P.stages[0].toCity)) + '</b>' + (sN1 ? '' : '') + '</div>' + (sN1 ? '<div class="sx mute">Nächte am Start ändern: oben bei den Eckpunkten.</div>' : '') + '</li>'; }
+      h += '<li class="stg place" data-place-row data-start-row><div class="sh"><div class="st"><span class="bd" title="Nummer auf der Karte">1</span> ' + esc(first(P.start && P.start.name ? P.start.name : S.input.start)) + ' <span class="mute">· Start</span></div></div>' +
+        '<div class="sd" data-stage-dates>' + (sN1 ? 'Ankunft <b>' + wd(S.input.startDate) + '</b> · <b>' + nTxt(sN1) + '</b> · Abreise <b>' + wd(sDep) + '</b>' : 'Abfahrt <b>' + wd(S.input.startDate) + '</b> · keine Übernachtung am Start') + '</div>' + (sN1 ? '<div class="sx mute">Nächte am Start ändern: oben bei den Eckpunkten.</div>' : '') + '</li>'; }
     P.stages.forEach(function (s, i) {
-      var wx = wxCell(s), fl = s.flags.length ? s.flags.filter(function (f) { return !(s.vias || []).length || f.indexOf('Stopp auf dem Weg') !== 0; }).map(function (f) { return '<div class="mute">' + esc(f) + '</div>'; }).join('') : '';
-      h += '<li class="stg" data-stage-row><div class="sh"><div class="st"><span class="bd' + (s.auto ? ' auto' : '') + (i === P.stages.length - 1 ? ' end' : '') + '" title="Nummer auf der Karte">' + (i + 2) + '</span> ' + esc(first(s.fromCity)) + ' → ' + esc(first(s.toCity)) + (s.auto ? ' <span class="mute">(automatisch vorgeschlagen)</span>' : '') + '</div>' +
-        '<div class="sm"><span>' + s.km + ' km · ' + hrs(s.min) + ' Fahrt</span></div></div>' +
-        '<div class="sd" data-stage-dates>Ankunft <b>' + wd(s.arrive) + '</b>' + (i === P.stages.length - 1 ? (s.nights ? ' · <b>' + nTxt(s.nights) + '</b> · Abreise <b>' + wd(s.depart) + '</b> · Ende der Reise' : ' · Ende der Reise') : ' · <b>' + nTxt(s.nights) + '</b> · ' + (s.nights ? 'Abreise <b>' + wd(s.depart) + '</b>' : 'weiter am selben Tag') + ' → weiter nach <b>' + esc(first(P.stages[i + 1].toCity)) + '</b>') + '</div>' +
+      var last = i === P.stages.length - 1, wx = wxCell(s), plc = [], drv = [];
+      (s.flags || []).forEach(function (f) { if (f.indexOf('Stopp auf dem Weg') === 0 && (s.vias || []).length) return; (/^(\+|KI:|Zwischenübernachtung)/.test(f) ? plc : drv).push(f); });
+      var fm = function (a) { return a.map(function (f) { return '<div class="mute">' + esc(f) + '</div>'; }).join(''); };
+      h += '<li class="stg drv" data-drive-row><div class="dh"><span aria-hidden="true">↓</span> Fahrt nach <b>' + esc(first(s.toCity)) + '</b> · ' + s.km + ' km · ' + hrs(s.min) + '</div>' + viaChips(s, i) + (drv.length ? '<div class="sx">' + fm(drv) + '</div>' : '') + '</li>';
+      h += '<li class="stg place" data-place-row data-stage-row><div class="sh"><div class="st"><span class="bd' + (s.auto ? ' auto' : '') + (last ? ' end' : '') + '" title="Nummer auf der Karte">' + (i + 2) + '</span> ' + esc(first(s.toCity)) + (last ? ' <span class="mute">· Ziel</span>' : '') + (s.auto ? ' <span class="mute">· automatisch vorgeschlagen</span>' : '') + '</div></div>' +
+        '<div class="sd" data-stage-dates>Ankunft <b>' + wd(s.arrive) + '</b>' + (last ? (s.nights ? ' · <b>' + nTxt(s.nights) + '</b> · Abreise <b>' + wd(s.depart) + '</b>' : ' · Ende der Reise') : ' · <b>' + nTxt(s.nights) + '</b> · ' + (s.nights ? 'Abreise <b>' + wd(s.depart) + '</b>' : 'weiter am selben Tag')) + '</div>' +
         '<div class="sc"><div class="sn"><span class="mute">Nächte</span> ' + nightsCell(s, i, P.stages.length) + '</div><div class="act">' + actCell(i, P.stages.length) + '</div></div>' +
-        viaChips(s, i) +
-        (fl ? '<div class="sx">' + fl + '</div>' : '') +
+        (plc.length ? '<div class="sx">' + fm(plc) + '</div>' : '') +
         (wx && wx.indexOf('keine Daten') < 0 && wx !== '<span class="mute">–</span>' ? '<div class="sx" data-wx>' + wx + '</div>' : '<span data-wx hidden></span>') + '</li>';
     });
     h += '</ol><p class="mute">Automatisch vorgeschlagene Übernachtungen liegen entlang der Route (größte Stadt im Umkreis von 30 km). Zwischenstopps sind Halte ohne Übernachtung, sie werden im Planer als Punkte auf dem Weg der Etappe angelegt. Tippe auf einen Punkt der Karte, um ihn umzuwandeln oder zu löschen. Freie Tage gehen bevorzugt an Orte mit vielen Sehenswürdigkeiten (Dichte an Wikipedia-Artikeln im Umkreis von 10 km, höchstens 3 zusätzliche Tage je Ort). Du kannst Zwischenorte auf der Karte verschieben (ziehen), mit „Ort hinzufügen“ ergänzen, mit den Pfeilen umsortieren, entfernen und die Nächte je Ort einstellen. Von dir gesetzte Nächte (blauer Rahmen) bleiben fest, freie Tage verteilt der Assistent auf die übrigen Orte. Im Planer kannst du danach alles weiter bearbeiten.</p>';
@@ -969,7 +974,7 @@ label small{display:block;font-weight:400}
         vm.bindTooltip('<b>' + esc(String(v.name).split(',')[0]) + '</b><br>Zwischenstopp, ohne Übernachtung');
         pop(vm, String(v.name).split(',')[0], 'Zwischenstopp, ohne Übernachtung · auf Etappe ' + (i + 1), [{ id: 'stay', label: 'Als Übernachtung (eigene Etappe)', fn: function () { toStay(i, k); } }, { id: 'del', label: 'Punkt löschen', del: true, fn: function () { delVia(i, k); } }]);
         vm.on('dragend', function () { dragVia(i, k, vm.getLatLng()); });
-        vm.on('click', function () { var rows = $$('[data-stage-row]'), r = rows[i]; if (!r) return; r.classList.add('flash'); setTimeout(function () { r.classList.remove('flash'); }, 1600); var chip = r.querySelectorAll('[data-via-chip]')[k]; if (chip) chip.classList.add('moved'); });
+        vm.on('click', function () { var rows = $$('[data-drive-row]'), r = rows[i]; if (!r) return; r.classList.add('flash'); setTimeout(function () { r.classList.remove('flash'); }, 1600); var chip = r.querySelectorAll('[data-via-chip]')[k]; if (chip) chip.classList.add('moved'); });
       });
     });
     var fj = -1;
