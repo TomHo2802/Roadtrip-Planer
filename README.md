@@ -819,3 +819,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v202
 - Routen-Assistent: Die Liste ist jetzt eine Abfolge von Orten und Fahrten. Jeder Ort (Start 1, Übernachtungen, Ziel) ist eine Karte mit Nummer, Name, Ankunft, Nächten und Abreise. Dazwischen steht die Fahrt mit Strecke, Fahrzeit und den Zwischenstopps (2a, 2b …).
+
+## v203
+- Routen-Assistent: Nächte am Start sind in der Liste einstellbar (− und +). Werden Nächte frei, erscheint ein Hinweis und ein Platzhalter „Noch zu verteilen: N Nächte“ am Listenende. Ist bei fester Reisedauer keine Nacht mehr frei, wird die Erhöhung abgelehnt und erklärt, dass zuerst an einem anderen Ort eine Nacht frei werden muss.
