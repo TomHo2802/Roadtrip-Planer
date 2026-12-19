@@ -799,3 +799,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v196
 - Drive-Abgleich: Der Konfliktdialog kam nach „Lokal behalten“ immer wieder, weil seit v195 das neue Feld `contributions` lokal ergänzt wird, im Drive-Stand aber fehlt. Der Vergleich normalisiert jetzt beide Seiten vorher.
+
+## v197
+- Vorab-Beiträge dürfen ein Datum vor dem Reisebeginn haben (die Datumsprüfung „außerhalb der Reise“ gilt dafür nicht mehr).

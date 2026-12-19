@@ -85,7 +85,7 @@
             throw new Error(`Das geänderte Datum ${value} liegt außerhalb der Reise (${start||'offen'} bis ${end||'offen'}).`);
           return;
         }
-        Object.entries(value).forEach(([key,child])=>{ if(key==='variants'||key==='packing') return; visit(child,previous&&typeof previous==='object'?previous[key]:undefined,[...path,key]); });
+        Object.entries(value).forEach(([key,child])=>{ if(key==='variants'||key==='packing'||key==='contributions') return; visit(child,previous&&typeof previous==='object'?previous[key]:undefined,[...path,key]); });
       };
       visit(data,previousData);
     };
