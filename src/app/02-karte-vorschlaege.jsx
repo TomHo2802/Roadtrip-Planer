@@ -479,7 +479,7 @@
                       <div>
                         <p className="text-xs text-slate-700 leading-relaxed" style={isOpen ? undefined : { display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{extract}</p>
                         <button type="button" onClick={() => toggleCard(s.key)} className="text-[11px] font-semibold text-teal-700 underline">{isOpen ? 'weniger anzeigen' : 'mehr lesen'}</button>
-                        {dt && dt.lang === 'en' && <span className="text-[10px] text-slate-400"> · Text auf Englisch</span>}
+                        {dt && dt.lang === 'en' && <span className="text-[12px] text-slate-400"> · Text auf Englisch</span>}
                       </div>
                     ) : (s.key.startsWith('wp-') && (!dt || dt.pending) ? <p className="text-xs text-slate-400">Beschreibung wird geladen …</p> : null)}
                     {s.tags && s.tags.cuisine && <div className="text-[11px] text-slate-600">🍽 {String(s.tags.cuisine).replace(/;/g, ', ').replace(/_/g, ' ')}</div>}
@@ -525,7 +525,7 @@
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-slate-400">Texte und Bilder: Wikipedia / Wikimedia Commons (Lizenzen siehe Artikel). Ortsdaten: Wikipedia, OpenStreetMap-Mitwirkende.</p>
+          <p className="text-[12px] text-slate-400">Texte und Bilder: Wikipedia / Wikimedia Commons (Lizenzen siehe Artikel). Ortsdaten: Wikipedia, OpenStreetMap-Mitwirkende.</p>
         </section>
       );
     }
@@ -625,7 +625,7 @@
           if (p.type === 'hotel') { size = 30; html = `<div style="position:relative;width:30px;height:30px;border-radius:50%;background:#0f172a;color:#fff;border:3px solid #3b82f6;display:flex;align-items:center;justify-content:center;font:800 13px system-ui;box-shadow:0 2px 6px rgba(0,0,0,.4);${ring}">${p.stageIdx + 1}${badge}</div>`; }
           else if (p.type === 'parking') { size = 24; html = `<div style="position:relative;width:24px;height:24px;border-radius:6px;background:#9333ea;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:800 13px system-ui;box-shadow:0 2px 5px rgba(0,0,0,.4);${ring}">P${badge}</div>`; }
           else if (p.type === 'stop') { size = 24; html = `<div style="position:relative;width:24px;height:24px;border-radius:6px;background:#0f766e;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:13px system-ui;box-shadow:0 2px 5px rgba(0,0,0,.4);${ring}">🚩${badge}</div>`; }
-          else { size = 18; html = `<div style="position:relative;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:700 10px system-ui;box-shadow:0 1px 4px rgba(0,0,0,.4);${ring}">★${badge}</div>`; }
+          else { size = 18; html = `<div style="position:relative;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#1c1204;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:700 10px system-ui;box-shadow:0 1px 4px rgba(0,0,0,.4);${ring}">★${badge}</div>`; }
           const marker = L.marker(p.gps, { icon: L.divIcon({ className: '', html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }), title: p.name, zIndexOffset: order >= 0 ? 900 : p.type === 'hotel' ? 500 : p.type === 'parking' ? 200 : 0 });
           if (planMode) {
             marker.on('click', () => toggleSel(p.key));

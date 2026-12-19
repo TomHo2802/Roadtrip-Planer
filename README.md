@@ -783,3 +783,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v191
 - Handy: Versionsnummer wieder sichtbar (Kopfzeile und Reisekarte). Unterwegs: Karten sind standardmäßig fixiert (Seite lässt sich über die Karte scrollen), Button „Karte bewegen" schaltet Verschieben/Zoomen frei, Button „Zum Punkt" zentriert auf die markierten Punkte. Laptop unverändert.
+
+## v192
+- Review Paket A (Handy/Tablet, Laptop nur Farben): Statuspunkt mit Haken bzw. Ausrufezeichen (nicht nur Farbe) und 44-px-Fläche, Touch-Ziele mindestens 44 px (Kopfleiste, Sicherungshinweis, ⋯, Regenplan, Reiterleiste, Karten-Zoom, Text-Links), kleinste Schrift von 8–10 auf 11–12 px, Graustufen für kleinen Text dunkler (Kontrast ≥ 4,5:1), Reiter heißt jetzt überall „Einstellungen“.

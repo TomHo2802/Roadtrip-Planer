@@ -13,7 +13,7 @@
       { id: 'plan', label: 'Planen', tabs: [{ id: 'stages', label: 'Etappen' }, { id: 'plan', label: 'Tagesplan' }, { id: 'overview', label: 'Übersicht' }, { id: 'map', label: 'Karte' }] },
       { id: 'book', label: 'Buchen', tabs: [{ id: 'basics', label: 'Buchungen' }, { id: 'cards', label: 'Karten & Notfall' }, { id: 'finance', label: 'Budget' }] },
       { id: 'go', label: 'Unterwegs', tabs: [{ id: 'today', label: 'Heute' }, { id: 'trip', label: 'Wo bin ich' }, { id: 'navi', label: '1-Klick Navi' }, { id: 'wx', label: 'Wetter' }, { id: 'ustools', label: 'Rechner & Listen' }] },
-      { id: 'more', label: 'Einstellungen', short: 'Optionen', tabs: [{ id: 'cloud', label: 'Reisen & Daten' }] }
+      { id: 'more', label: 'Einstellungen', tabs: [{ id: 'cloud', label: 'Reisen & Daten' }] }
     ];
 
     const v18Last = {};
@@ -86,12 +86,12 @@
             </div>
           </aside>
           <header className="v18-mhead md:hidden">
-            <div className="font-bold text-[17px]">{g.label}<span className="rt-ver ml-2 text-[10px] font-normal text-slate-400">{'Version 107'.replace('Version ', 'v')}</span>{trip.meta && trip.meta.tripId === 'demo-florida-v1' && <span className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">DEMO</span>}</div>
+            <div className="font-bold text-[17px]">{g.label}<span className="rt-ver ml-2 text-[12px] font-normal text-slate-400">{'Version 107'.replace('Version ', 'v')}</span>{trip.meta && trip.meta.tripId === 'demo-florida-v1' && <span className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">DEMO</span>}</div>
             <div className="flex items-center gap-2 shrink-0">
               <button type="button" data-readonly-allow data-sos-top onClick={() => setActiveTab('cards')} aria-label="Notfall" title="Notfall" className="rt-sos-btn"><Ic n="sos" size={20} /></button>
               <button type="button" data-readonly-allow data-help-open onClick={rtOpenHelp} aria-label="Hilfe: Erste Schritte" title="Hilfe" className="rt-help-btn">?</button>
               <ThemeSwitch compact />
-              <button type="button" onClick={() => setActiveTab('cloud')} title={status.t} aria-label={status.t} className="rt-stat-btn"><span style={{ width: 10, height: 10, borderRadius: '50%', background: status.c, display: 'inline-block' }} /><span className="rt-stat-t">{status.t}</span></button>
+              <button type="button" onClick={() => setActiveTab('cloud')} title={status.t} aria-label={status.t} className="rt-stat-btn"><span className="rt-stat-dot" aria-hidden="true" style={{ background: status.c }}>{status.t === 'Offline' ? '!' : '✓'}</span><span className="rt-stat-t">{status.t}</span></button>
             </div>
           </header>
           <nav className="v18-bottom md:hidden" aria-label="Bereiche (unten)">
@@ -932,7 +932,7 @@
     }
 
     // ===== v43: Reise-Übersicht (Fahrzeit-Warnung, Zeitleiste, Regenplan, Gesamtkarte) =====
-    const OV_COLORS = ['#e4572e', '#2e86de', '#17a589', '#8e44ad', '#f39c12', '#c0392b', '#16a085', '#34495e', '#d35400', '#27ae60', '#e84393', '#6c5ce7'];
+    const OV_COLORS = ['#e4572e', '#1f6fc2', '#12806c', '#8e44ad', '#b45f06', '#c0392b', '#117a65', '#34495e', '#b84700', '#1e8449', '#c2307a', '#6c5ce7'];
     const OV_INDOOR = [['Museum', '🏛'], ['Aquarium', '🐠'], ['Einkaufszentrum', '🛍'], ['Kino', '🎬'], ['Café', '☕'], ['Spa', '♨️']];
     const ovRainy = (w) => !!w && ((w.rain != null && w.rain >= 60) || (w.code >= 51 && w.code <= 67) || (w.code >= 80 && w.code <= 99));
     const ovWeekday = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }); };

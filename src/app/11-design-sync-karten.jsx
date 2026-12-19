@@ -236,7 +236,7 @@
       return (
         <div data-card-logo className="space-y-2">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-xl border border-slate-300 bg-white flex items-center justify-center overflow-hidden">{card.logo ? <img src={card.logo} alt="" className="max-w-full max-h-full object-contain" /> : <span className="text-[10px] text-slate-400">kein Logo</span>}</div>
+            <div className="w-14 h-14 rounded-xl border border-slate-300 bg-white flex items-center justify-center overflow-hidden">{card.logo ? <img src={card.logo} alt="" className="max-w-full max-h-full object-contain" /> : <span className="text-[12px] text-slate-400">kein Logo</span>}</div>
             {card.logo && <button type="button" onClick={() => { onChange(''); setMsg(''); }} className="min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold">Entfernen</button>}
           </div>
           <div className="flex flex-wrap gap-2 items-center">

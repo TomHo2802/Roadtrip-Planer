@@ -507,3 +507,26 @@ html[data-view="phone"] .sp3-h:not(#rt-x){font-size:12px;margin:14px 0 6px}
 html[data-view="phone"] .rt3-daymap-btns:not(#rt-x){display:flex;position:absolute;right:8px;top:8px;z-index:500;gap:6px;user-select:none;-webkit-user-select:none}
 html[data-view="phone"] .rt3-daymap-btns button:not(#rt-x){min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--u-line,#cbd5e1);background:var(--u-card,#fff);color:var(--u-ink,#0f172a);font-size:13px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 html[data-view="phone"] .rt3-daymap-btns button.on:not(#rt-x){background:#1F4E8C;border-color:#1F4E8C;color:#fff}
+
+/* v192 Barrierefreiheit: Touch-Ziele, Status, Kontrast (Laptop nur Farben) */
+.rt-stat-dot{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;line-height:1}
+html:not([data-dark="1"]) .text-slate-400:not(#rt-x){color:#5f6e83}
+html:not([data-dark="1"]) .text-slate-500:not(#rt-x){color:#536074}
+.rt2-side .rt2-dl u{font-size:11px}
+.rt3-tl-time i{font-size:11px}
+html:not([data-view="laptop"]) .rt-help-btn:not(#rt-x),html:not([data-view="laptop"]) .rt-stat-btn:not(#rt-x),html:not([data-view="laptop"]) [data-theme-cycle]:not(#rt-x){width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+html:not([data-view="laptop"]) .rt-sos-btn:not(#rt-x){width:44px;height:44px}
+html:not([data-view="laptop"]) .v18-mhead>div:last-child:not(#rt-x){gap:4px}
+html:not([data-view="laptop"]) .rt-bkbar button:not(#rt-x){min-height:44px}
+html:not([data-view="laptop"]) .rt3-edit:not(#rt-x),html:not([data-view="laptop"]) [data-stage-more]:not(#rt-x),html:not([data-view="laptop"]) [data-ov-focus]:not(#rt-x){min-width:44px;min-height:44px;width:44px;height:44px}
+html:not([data-view="laptop"]) .v18-btn.sm:not(#rt-x),html:not([data-view="laptop"]) [data-ov-layer]:not(#rt-x),html:not([data-view="laptop"]) [data-ov-rain-toggle]:not(#rt-x),html:not([data-view="laptop"]) [data-ov-stage]:not(#rt-x),html:not([data-view="laptop"]) .v18-seg button:not(#rt-x),html:not([data-view="laptop"]) [data-navi-type]:not(#rt-x){min-height:44px;height:auto}
+html:not([data-view="laptop"]) button.min-h-\[40px\]:not(#rt-x),html:not([data-view="laptop"]) select.min-h-\[40px\]:not(#rt-x){min-height:44px}
+html:not([data-view="laptop"]) .leaflet-touch .leaflet-bar a:not(#rt-x){width:44px;height:44px;line-height:44px}
+html:not([data-view="laptop"]) a.underline.text-xs:not(#rt-x){display:inline-block;padding:14px 8px;margin:-14px -8px}
+html:not([data-view="laptop"]) button.text-slate-400.hover\:text-rose-600:not(#rt-x){min-width:44px;min-height:44px}
+html:not([data-view="laptop"]) .rt2-drive.click:not(#rt-x){min-height:44px}
+html:not([data-view="laptop"]) button.py-1\.5:not(.leaflet-control *):not(#rt-x),html:not([data-view="laptop"]) button.py-2:not(#rt-x),html:not([data-view="laptop"]) button.v18-edit-only:not(#rt-x),html:not([data-view="laptop"]) [data-pin-add-card]:not(#rt-x){min-height:44px}
+html:not([data-view="laptop"]) .leaflet-control-attribution a:not(#rt-x){padding:10px 2px}
+html[data-dark="1"] .mk2 b:not(#rt-x){color:#101B2D}
+html[data-dark="1"] .leaflet-bar a:not(#rt-x){color:#111827}
+html[data-dark="1"] .rt2-map .mk2.hot b:not(#rt-x):not(#rt-y){color:#101B2D!important}

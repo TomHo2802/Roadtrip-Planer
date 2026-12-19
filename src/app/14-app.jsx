@@ -1072,7 +1072,7 @@ Quelle: ${lt.url}` : '') }] } });
                             }`}
                           >
                             <div className="flex items-center justify-between w-full gap-2">
-                              <span className={`text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded ${todayStages.some(stage => stage.id === st.id) ? 'bg-emerald-700 text-white' : 'bg-blue-600 text-white'}`}>
+                              <span className={`text-[11px] font-extrabold uppercase px-1.5 py-0.5 rounded ${todayStages.some(stage => stage.id === st.id) ? 'bg-emerald-700 text-white' : 'bg-blue-600 text-white'}`}>
                                 #{idx + 1} • {st.nights}N{todayStages.some(stage => stage.id === st.id) ? ' · Heute' : ''}
                               </span>
                               <span className="text-[11px] text-slate-500">{st.routeToHotel?.duration || ''}</span>
@@ -1080,7 +1080,7 @@ Quelle: ${lt.url}` : '') }] } });
                             <div className="font-bold text-xs text-slate-900 mt-1 truncate w-full group-hover:text-blue-700">
                               {st.toCity}
                             </div>
-                            <div className="text-[10px] text-slate-500 truncate w-full">{st.dateRange}</div>
+                            <div className="text-[11px] text-slate-500 truncate w-full">{st.dateRange}</div>
                           </button>
                           {idx < (tripData.stages || []).length - 1 && (
                             <span className="text-slate-300 font-bold text-lg select-none">→</span>
@@ -2155,7 +2155,7 @@ Quelle: ${lt.url}` : '') }] } });
                     {/* FENSTER 2: EINGABE MEILEN (MI) -> BERECHNUNG KILOMETER (KM) */}
                     <div className="p-4 rounded-2xl bg-amber-50/60 border-2 border-amber-200 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="bg-amber-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">
+                        <span className="bg-amber-700 text-white text-xs font-bold px-2.5 py-1 rounded-md">
                           Fenster 2: Meilen → Kilometer
                         </span>
                         <span className="text-xs text-amber-900 font-mono">1 mi = 1,6093 km</span>
