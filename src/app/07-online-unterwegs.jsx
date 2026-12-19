@@ -78,6 +78,7 @@
       const wx = useWx(); const days = useMemo(() => buildDays(trip), [trip]);
       useEffect(() => { wxStore.ensure(trip); }, [(trip.stages || []).length]);
       const stages = trip.stages || [];
+      const allEmpty = !wx.loading && stages.some((x) => stageLoc(x)) && stages.every((x) => !stageLoc(x) || !wxStore.entry(x));
       return (
         <div className="space-y-4">
           <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
@@ -87,7 +88,9 @@
             {!navigator.onLine && <div className="text-xs rounded-lg bg-amber-50 border border-amber-300 p-2">Offline: Es werden gespeicherte Daten gezeigt.</div>}
             {wx.error && <div className="text-xs rounded-lg bg-amber-50 border border-amber-300 p-2">{wx.error}</div>}
           </section>
+          {allEmpty && !wx.error && <section data-wx-empty className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">Für die {stages.filter((x) => stageLoc(x)).length} Unterkünfte mit Koordinaten liegen noch keine Wetterdaten vor. Tippe auf „Aktualisieren“, sobald du online bist.</section>}
           {stages.map((s, i) => {
+            if (allEmpty && stageLoc(s)) return null;
             const ds = days.filter((d) => d.stageIdx === i && d.kind !== 'checkout').concat(days.filter((d) => d.stageIdx === i && d.kind === 'checkout')); const e = wxStore.entry(s);
             const have = ds.filter((d) => wxStore.get(s, d.iso));
             const preview = e && have.length === 0 ? Object.keys(e.daily).sort().slice(0, 3) : [];

@@ -12,7 +12,7 @@
     const V18_GROUPS = [
       { id: 'plan', label: 'Planen', tabs: [{ id: 'stages', label: 'Etappen' }, { id: 'plan', label: 'Tagesplan' }, { id: 'overview', label: 'Übersicht' }, { id: 'map', label: 'Karte' }] },
       { id: 'book', label: 'Buchen', tabs: [{ id: 'basics', label: 'Buchungen' }, { id: 'cards', label: 'Karten & Notfall' }, { id: 'finance', label: 'Budget' }] },
-      { id: 'go', label: 'Unterwegs', tabs: [{ id: 'today', label: 'Heute' }, { id: 'trip', label: 'Wo bin ich' }, { id: 'navi', label: '1-Klick Navi' }, { id: 'wx', label: 'Wetter' }, { id: 'ustools', label: 'Rechner & Listen' }] },
+      { id: 'go', label: 'Unterwegs', tabs: [{ id: 'today', label: 'Heute' }, { id: 'trip', label: 'Wo bin ich' }, { id: 'navi', label: '1-Klick Navi' }, { id: 'wx', label: 'Wetter' }, { id: 'ustools', label: 'Rechner' }] },
       { id: 'more', label: 'Einstellungen', tabs: [{ id: 'cloud', label: 'Reisen & Daten' }] }
     ];
 

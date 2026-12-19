@@ -789,3 +789,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v193
 - Review Paket B (Handy/Tablet, Laptop teils): Sicherungshinweis erscheint nur einmal pro Sitzung für 10 Sekunden, danach zeigt der Statuspunkt oben „Noch nicht gesichert“ (Ausrufezeichen); Hinweise wie früher Check-in oder lange Fahrt als graue Zeile statt gelber Warnbox; Karten-Filter einheitlich blau mit Farbpunkt; Emojis in „In der Nähe“ und Kartenfiltern entfernt; Datum „Sa 12.06.“ einheitlich; kürzere Texte bei Reisevorlage und Synchronisation; „Fenster 1/2“ entfernt; Versions-Chip im Reisekopf entfernt (Version steht in Kopfzeile/Seitenleiste); Kennzahlkacheln auf Tablet/Laptop schmaler; dunkle Blöcke in „Karten & Notfall“ auf Handy/Tablet hell.
+
+## v194
+- Review Paket C (Handy/Tablet, Laptop unverändert): „1-Klick Navi“: nur das erste Ziel mit gefülltem Navigation-Button, die anderen mit Rand, Namen werden umbrochen statt gekürzt; „Wetter“: ein gemeinsamer Hinweis statt sieben leerer Karten; Reiter „Rechner & Listen“ heißt „Rechner“ und die Leiste hat am Rand einen Verlauf als Scroll-Hinweis; Strecken-Rechner ist auf dem Handy eingeklappt und steht unter der Checkliste.

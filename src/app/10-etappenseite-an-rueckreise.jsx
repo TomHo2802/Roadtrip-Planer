@@ -454,7 +454,7 @@
 
     const RT_NAVI_TYPES = [['ALL', 'Alle', ''], ['Hotel / Unterkunft', 'Hotel', 'hotel'], ['Parkhaus / Parkplatz', 'Parken', 'park'], ['Stopp unterwegs', 'Stopps', 'flag'], ['Vor Ort / Aktivität', 'Vor Ort', 'target']];
 
-    function RtNaviCard({ pt, svc }) {
+    function RtNaviCard({ pt, svc, primary }) {
       const [open, setOpen] = useState(false);
       const ic = (RT_NAVI_TYPES.find((t) => t[0] === pt.type) || [])[2] || 'pin';
       return (
@@ -465,7 +465,7 @@
               <div className="text-sm font-bold text-slate-900 truncate">{pt.name}</div>
               <div className="text-[11px] text-slate-500 truncate">{pt.stageLabel}</div>
             </div>
-            <a data-navi-go href={rtNavUrl(svc, pt.gps, pt.address, pt.name)} target="_blank" rel="noopener noreferrer" className="shrink-0 min-h-[44px] inline-flex items-center px-3 rounded-lg bg-blue-600 text-white text-sm font-bold">Navigation</a>
+            <a data-navi-go data-navi-primary={primary ? '1' : undefined} href={rtNavUrl(svc, pt.gps, pt.address, pt.name)} target="_blank" rel="noopener noreferrer" className="shrink-0 min-h-[44px] inline-flex items-center px-3 rounded-lg bg-blue-600 text-white text-sm font-bold">Navigation</a>
             <button type="button" data-navi-more aria-expanded={open} aria-label="Mehr anzeigen" onClick={() => setOpen(!open)} className="shrink-0 min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 text-slate-700 font-bold">{open ? '▴' : '▾'}</button>
           </div>
           {open && (
@@ -518,7 +518,7 @@
             <RtNaviPrefBar />
           </section>
           <div data-navi-list className="space-y-2">
-            {shown.map((pt) => <RtNaviCard key={pt.id} pt={pt} svc={svc} />)}
+            {shown.map((pt, i) => <RtNaviCard key={pt.id} pt={pt} svc={svc} primary={i === 0} />)}
             {!shown.length && <Empty icon="pin" title="Keine Ziele gefunden" text={st !== 'all' ? 'In dieser Etappe passt nichts zu Filter oder Suche.' : 'Zu Filter oder Suche gibt es keine Ziele.'} action={st !== 'all' ? 'Alle Etappen anzeigen' : null} onAction={() => setSt('all')} />}
           </div>
         </div>

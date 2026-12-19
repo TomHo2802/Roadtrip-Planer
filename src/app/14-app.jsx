@@ -2096,17 +2096,16 @@ Quelle: ${lt.url}` : '') }] } });
                 TAB 6: US-TOOLS, SEPARATE KM/MEILEN-FENSTER & ETAPPEN-DISTANZEN
             =============================================================== */}
             {activeTab === 'ustools' && (
-              <div className="space-y-6">
+              <div data-ustools className="space-y-6">
                 {/* 1. ZWEI GETRENNTE STRECKEN-FENSTER: KM -> MEILEN & MEILEN -> KM */}
-                <section className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
-                  <div className="border-b border-slate-100 pb-3">
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                      🛣 Strecken- & Distanz-Rechner (Getrennte Fenster für km → Meilen & Meilen → km)
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      Sofortige Umrechnung von Entfernungen und Geschwindigkeitsbegrenzungen (Speed Limits) in beide Richtungen
-                    </p>
-                  </div>
+                <details data-calc-details open={rtViewMode() !== 'phone'} className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
+                  <summary className="cursor-pointer min-h-[44px] flex items-center justify-between gap-2 list-none">
+                    <span>
+                      <span className="block text-base sm:text-lg font-bold text-slate-900">Strecken-Rechner: km ⇄ Meilen</span>
+                      <span className="block text-xs text-slate-500">Entfernungen und Speed Limits in beide Richtungen umrechnen</span>
+                    </span>
+                    <span aria-hidden="true" className="text-slate-500">▾</span>
+                  </summary>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {/* FENSTER 1: EINGABE KILOMETER (KM) -> BERECHNUNG MEILEN (MI) */}
@@ -2197,11 +2196,11 @@ Quelle: ${lt.url}` : '') }] } });
                   </div>
 
                                     <p data-dist-hint className="text-xs text-slate-600 pt-2">Entfernung und Fahrzeit der Etappen stehen in den Etappen und in der Übersicht.</p>
-                </section>
+                </details>
 
                 {(rtTripMiles(tripData) || tripData.meta?.currency === 'USD') && <FxPanel trip={tripData} onSave={saveTripData} />}
                 {/* 2. WÄHRUNG, TRINKGELD, TANKSTELLEN-RECHNER & CHECKLISTE */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div data-ustools-lists className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div hidden={!(rtTripMiles(tripData) || tripData.meta?.currency === 'USD')} className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
                     <h3 className="font-bold text-slate-900 border-b pb-2">US-Rechner (Währung, Trinkgeld, Gallonen & Temperatur)</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">

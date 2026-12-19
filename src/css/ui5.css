@@ -541,3 +541,13 @@ html:not([data-view="laptop"]):not([data-dark="1"]) section>.bg-slate-900.text-w
   .rt2-stats{display:flex;flex-wrap:wrap}
   .rt2-tile{flex:0 0 auto;min-width:150px;min-height:0}
 }
+/* v194 Unterwegs */
+html:not([data-view="laptop"]) [data-navi-go]:not([data-navi-primary]):not(#rt-x){background:#fff;color:#1E3A8A;border:1.5px solid #1F4E8C}
+html:not([data-view="laptop"]) [data-navi-card] .truncate:not(#rt-x){white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+html:not([data-view="laptop"]) [data-navi-card]>div:first-child:not(#rt-x){align-items:flex-start}
+html:not([data-view="laptop"]) [data-ustools]:not(#rt-x){display:flex;flex-direction:column;gap:24px}
+html:not([data-view="laptop"]) [data-ustools-lists]:not(#rt-x){order:1}
+html:not([data-view="laptop"]) [data-calc-details]:not(#rt-x){order:2}
+[data-calc-details]>summary::-webkit-details-marker{display:none}
+html[data-dark="1"] [data-calc-details] summary span{color:inherit}
+html:not([data-view="laptop"]) .v18-seg:not(#rt-x){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);padding-right:22px}
