@@ -218,7 +218,7 @@ function App() {
         if (!(window.google && google.script && google.script.run)) return window.__roadtripFallbackWrite ? window.__roadtripFallbackWrite(data,expectedVersion,force).then(resolve,reject) : reject(new Error('Apps-Script-Verbindung fehlt.'));
         google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).writeTripData(data, expectedVersion, force);
       });
-      const canonicalSame = (a,b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+      const canonicalSame = (a,b) => { const nz = (x) => { try { return normalizeTrip(JSON.parse(JSON.stringify(x))); } catch (e) { return x; } }; return JSON.stringify(canonical(nz(a))) === JSON.stringify(canonical(nz(b))); };
       if (!(window.google && google.script && google.script.run)) { const picker=document.getElementById('fallback-file-pick'); if(picker) picker.style.display='block'; }
       const commitToDrive = async (data=tripDataRef.current, force=false) => {
         if (!rtSyncOn() && !(window.google && google.script && google.script.run) && !window.__roadtripHandle) {

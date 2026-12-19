@@ -796,3 +796,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 ## v195
 - Budget: **Vorab-Beiträge** je Person (von → an Zahler, Betrag, Datum, Notiz). Sie werden im Direkten Ausgleich verrechnet und in den Personenkarten ausgewiesen. Neues Datenfeld `contributions`, ältere Reisedateien bleiben kompatibel.
 - Budget: **Abbuchungstermine** der Kreditkarten. Das bestehende Feld „Karte belastet am“ heißt jetzt „Abbuchung am (Karte)“. Ist das Datum heute oder früher, wird der Betrag nicht mehr auf den Kreditrahmen angerechnet. Je Karte: Rahmen, belegt, bereits abgebucht, jetzt frei, Zeitleiste mit „Rahmen danach“, Schnelleingabe „Heute abgebucht“.
+
+## v196
+- Drive-Abgleich: Der Konfliktdialog kam nach „Lokal behalten“ immer wieder, weil seit v195 das neue Feld `contributions` lokal ergänzt wird, im Drive-Stand aber fehlt. Der Vergleich normalisiert jetzt beide Seiten vorher.
