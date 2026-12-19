@@ -154,7 +154,7 @@
               </span></span>
               <span className="rt2-side">
                 <span className="rt2-dl" data-stage-arrive><u>▸</u><i>Ankunft</i><b>{info ? rtFmtD(info.a) : rtShortDate(stage.dateRange)}</b></span>
-                {info && !ret && n > 0 && (n <= 2 ? Array.from({ length: n }, (_, k) => <span key={k} className="rt2-dl rt2-night"><u>●</u><i>Nacht {k + 1}</i><b>{rtFmtD(isoAdd(info.a, k))}</b></span>) : <span className="rt2-dl rt2-night"><u>●</u><i>Nacht 1–{n}</i><b>{rtFmtD(info.a)} – {rtFmtD(isoAdd(info.a, n - 1))}</b></span>)}
+                {info && !ret && n > 0 && Array.from({ length: n }, (_, k) => <span key={k} className="rt2-dl rt2-night"><u>●</u><i>Nacht {k + 1}</i><b>{rtFmtD(isoAdd(info.a, k))}</b></span>)}
               </span>
             </button>
             {info && nextTo && (() => { const nr = (nextStage && nextStage.routeToHotel) || {}, nkm = rtKmOf(nr.distanceKm), stops = (nr.stopsOnWay || []).length, nmiss = nextStage && !String(nr.distanceKm || '').trim(); return <div data-stage-leave role={onNext ? 'button' : undefined} tabIndex={onNext ? 0 : undefined} onClick={onNext} onKeyDown={onNext ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNext(); } } : undefined} className={`rt2-drive${onNext ? ' click' : ''}`}>

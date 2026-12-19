@@ -829,3 +829,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 ## v205
 - Etappenkarte im Planer: Wird der Ortsname einer Etappe geändert, springt der Marker auf den neuen Ort. Bisher blieb er am Hotel des alten Ortes stehen. Liegt ein Hotel weit (über 30 km) vom Etappenort, gilt der Ortsname, und der Punkt ist mit „Hotel liegt nicht im Ort“ markiert. Bis die neue Koordinate geladen ist, wird kein alter Punkt gezeigt.
 - Routen-Assistent (Route bearbeiten): Nach einer Namensänderung wird der neue Ort gesucht und nicht mehr die Koordinate des alten Hotels übernommen.
+
+## v206
+- Etappenliste im Planer: Jede Nacht wird einzeln mit Datum aufgeführt, auch ab drei Nächten (bisher als Bereich „Nacht 1–3“).
