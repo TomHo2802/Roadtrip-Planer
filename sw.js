@@ -1,6 +1,6 @@
-const V = 'roadtrip-v203';
+const V = 'roadtrip-v204';
 const CORE = ['./', 'index.html', 'assistent.html', 'ortwahl.js', 'fonts/Inter-Regular.woff', 'fonts/Inter-Medium.woff', 'fonts/Inter-SemiBold.woff', 'fonts/Inter-Bold.woff', 'fonts/SpaceGrotesk-Medium.woff2', 'fonts/SpaceGrotesk-Bold.woff2', 'leaflet/leaflet.js', 'leaflet/leaflet.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => Promise.all(CORE.map((u) => c.add(new Request(u, { cache: 'reload' }))))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V && !k.startsWith('rt-tiles') && !k.startsWith('rt-ocr')).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const req = e.request; const url = new URL(req.url);
@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(V); const cached = await cache.match(req, { ignoreSearch: true });
-    const net = fetch(req).then((r) => { if (r && r.ok) cache.put(req, r.clone()); return r; });
+    const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then((r) => { if (r && r.ok) cache.put(req, r.clone()); return r; });
     if (!cached) return net;
     // Netzwerk zuerst (neue Version), aber max. 3 s warten, dann Cache
     return Promise.race([net.catch(() => cached), new Promise((res) => setTimeout(() => res(cached), 3000))]);

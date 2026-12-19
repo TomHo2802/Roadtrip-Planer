@@ -822,3 +822,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v203
 - Routen-Assistent: Nächte am Start sind in der Liste einstellbar (− und +). Werden Nächte frei, erscheint ein Hinweis und ein Platzhalter „Noch zu verteilen: N Nächte“ am Listenende. Ist bei fester Reisedauer keine Nacht mehr frei, wird die Erhöhung abgelehnt und erklärt, dass zuerst an einem anderen Ort eine Nacht frei werden muss.
+
+## v204
+- Service Worker: Neue Versionen werden beim Installieren und beim Laden immer beim Server nachgeprüft (kein veralteter Browser-Zwischenspeicher mehr). Vorher konnte die Assistent-Seite bis zu 10 Minuten nach einem Update noch alt sein.
