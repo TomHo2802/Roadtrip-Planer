@@ -1951,6 +1951,52 @@ Quelle: ${lt.url}` : '') }] } });
                       );
                     })()}
                   </div>
+                  {/* Kosten aufteilen: Personen ausnehmen */}
+                  {participantNames.length > 1 && (() => {
+                    const rows = [];
+                    (tripData.flights || []).forEach((f) => rows.push({ k: 'flights:' + f.id, type: 'Flug', label: `${f.direction || ''} ${f.airline || ''} ${f.flightNumber || ''}`.trim(), amt: parseFloat(f.priceNewEur) || 0, split: f.splitAmong, kind: 'flights', id: f.id }));
+                    (tripData.rentalCars || []).forEach((c) => rows.push({ k: 'cars:' + c.id, type: 'Mietwagen', label: `${c.provider || ''} ${c.carClass || ''}`.trim(), amt: parseFloat(c.priceNewEur) || 0, split: c.splitAmong, kind: 'rentalCars', id: c.id }));
+                    (tripData.stages || []).forEach((st, si) => {
+                      if (st.hotel) rows.push({ k: 'h:' + si, type: 'Hotel', label: `Etappe ${si + 1} (${st.toCity || ''}): ${st.hotel.name || ''}`, amt: parseFloat(st.hotel.priceNewEur) || 0, split: st.hotel.splitAmong, kind: 'hotel', si });
+                      ((st.routeToHotel || {}).stopsOnWay || []).forEach((x, xi) => rows.push({ k: `s:${si}:${xi}`, type: 'Stopp', label: x.name || '', amt: parseFloat(x.costEur) || 0, split: x.splitAmong, kind: 'stop', si, xi }));
+                      (st.localAttractions || []).forEach((x, xi) => rows.push({ k: `a:${si}:${xi}`, type: 'Aktion', label: `${x.name || ''} (${st.toCity || ''})`, amt: parseFloat(x.priceEur) || 0, split: x.splitAmong, kind: 'act', si, xi }));
+                    });
+                    (tripData.customExpenses || []).forEach((x) => rows.push({ k: 'e:' + x.id, type: x.source === 'receipt' ? 'Beleg' : 'Ausgabe', label: x.title || '', amt: parseFloat(x.amountEur) || 0, split: x.splitAmong, kind: 'customExpenses', id: x.id }));
+                    const list = rows.filter((r) => r.amt > 0);
+                    const eff = (r) => { const v = (r.split || []).filter((n) => participantNames.includes(n)); return v.length ? v : participantNames; };
+                    const deviating = list.filter((r) => eff(r).length < participantNames.length).length;
+                    const toggle = (r, name) => {
+                      const cur = eff(r); const on = cur.includes(name);
+                      if (on && cur.length === 1) { showToast('Mindestens eine Person muss den Betrag tragen.'); return; }
+                      const next = on ? cur.filter((n) => n !== name) : participantNames.filter((n) => n === name || cur.includes(n));
+                      const val = next.length === participantNames.length ? [] : next;
+                      const patch = (o) => ({ ...o, splitAmong: val });
+                      let t = tripData;
+                      if (r.kind === 'hotel') t = { ...tripData, stages: tripData.stages.map((st, i) => (i === r.si ? { ...st, hotel: patch(st.hotel || {}) } : st)) };
+                      else if (r.kind === 'stop') t = { ...tripData, stages: tripData.stages.map((st, i) => (i === r.si ? { ...st, routeToHotel: { ...(st.routeToHotel || {}), stopsOnWay: ((st.routeToHotel || {}).stopsOnWay || []).map((x, j) => (j === r.xi ? patch(x) : x)) } } : st)) };
+                      else if (r.kind === 'act') t = { ...tripData, stages: tripData.stages.map((st, i) => (i === r.si ? { ...st, localAttractions: (st.localAttractions || []).map((x, j) => (j === r.xi ? patch(x) : x)) } : st)) };
+                      else t = { ...tripData, [r.kind]: (tripData[r.kind] || []).map((x) => (x.id === r.id ? patch(x) : x)) };
+                      saveTripData(t, 'Aufteilung geändert');
+                    };
+                    return (
+                      <details data-split-edit className="rounded-xl border border-slate-200 bg-white p-4">
+                        <summary className="cursor-pointer font-bold text-sm text-slate-900 min-h-[44px] flex items-center justify-between gap-2"><span>Kosten aufteilen: Personen ausnehmen</span><span className="text-xs font-semibold text-slate-700">{deviating ? `${deviating} abweichend` : 'alle teilen alles'}</span></summary>
+                        <p className="text-xs text-slate-700 mt-1 mb-3">Standard: Alle teilen jeden Betrag gleich. Tippe auf einen Namen, um ihn bei diesem Posten auszunehmen. Der Betrag verteilt sich dann auf die übrigen.</p>
+                        <div className="space-y-2 max-h-[28rem] overflow-y-auto">
+                          {list.map((r) => { const cur = eff(r); return (
+                            <div key={r.k} data-split-row className={`rounded-lg border px-3 py-2 text-xs ${cur.length < participantNames.length ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-slate-50'}`}>
+                              <div className="flex justify-between gap-2"><span className="min-w-0"><strong>{r.type}</strong> · {r.label}</span><strong className="shrink-0">{formatEur(r.amt)}</strong></div>
+                              <div className="flex flex-wrap gap-1.5 mt-1.5" role="group" aria-label={'Wer trägt: ' + r.label}>
+                                {participantNames.map((n) => { const on = cur.includes(n); return <button key={n} type="button" data-split-chip aria-pressed={on} onClick={() => toggle(r, n)} className={`min-h-[44px] px-3 rounded-full border font-semibold ${on ? 'bg-blue-700 border-blue-700 text-white' : 'bg-white border-slate-300 text-slate-600 line-through'}`}>{on ? '✓ ' : ''}{n}</button>; })}
+                                {cur.length < participantNames.length && <span className="self-center text-slate-700">je {formatEur(r.amt / cur.length)}</span>}
+                              </div>
+                            </div>
+                          ); })}
+                          {list.length === 0 && <p className="text-xs text-slate-700">Noch keine Posten mit Betrag.</p>}
+                        </div>
+                      </details>
+                    );
+                  })()}
                   {/* Compensation / Settlement Box + Add Extra Expense */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
                     <div className="bg-emerald-50/70 rounded-xl border border-emerald-200 p-4 space-y-2">

@@ -802,3 +802,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v197
 - Vorab-Beiträge dürfen ein Datum vor dem Reisebeginn haben (die Datumsprüfung „außerhalb der Reise“ gilt dafür nicht mehr).
+
+## v198
+- Budget: Neuer Bereich „Kosten aufteilen: Personen ausnehmen“. Je Posten (Flug, Mietwagen, Hotel, Stopp, Aktion, Beleg, Ausgabe) lassen sich einzelne Personen vom Kostenanteil ausnehmen; der Betrag verteilt sich auf die übrigen und fließt in Ausgleich und Personenkarten ein. Nutzt das vorhandene Feld `splitAmong`.
