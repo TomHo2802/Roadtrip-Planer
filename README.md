@@ -835,3 +835,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v207
 - Etappenliste im Planer wie im Routen-Assistenten: Nächte direkt in der Karte mit − / + einstellbar (mit derselben Rückfrage, woher die Nacht kommt) und in der Fahrt-Zeile alle Zwischenstopps in Reihenfolge, nummeriert (2a, 2b, …) und mit Hoch / Runter / Entfernen. Die Stopp-Marker auf der Karte tragen dieselben Nummern.
+
+## v208
+- Zwischenstopps in der Etappenliste: Pfeile durch den Verschiebegriff ersetzt, die Stopps lassen sich per Ziehen (am Handy gedrückt halten) umsortieren. Der Entfernen-Button bleibt.
