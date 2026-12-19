@@ -805,3 +805,8 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v198
 - Budget: Neuer Bereich „Kosten aufteilen: Personen ausnehmen“. Je Posten (Flug, Mietwagen, Hotel, Stopp, Aktion, Beleg, Ausgabe) lassen sich einzelne Personen vom Kostenanteil ausnehmen; der Betrag verteilt sich auf die übrigen und fließt in Ausgleich und Personenkarten ein. Nutzt das vorhandene Feld `splitAmong`.
+
+## v199
+- Routen-Assistent: Zuordnung zwischen Liste und Karte. Jede Etappe hat dieselbe Nummer in der Liste und auf der Karte, Zwischenstopps tragen Kürzel wie 1a, 1b (Liste und Karte gleich). Ein Klick auf einen Stopp auf der Karte hebt die Etappe hervor.
+- Einheitliche Begriffe: „Übernachtung“, „Übernachtung, automatisch vorgeschlagen“ und „Zwischenstopp, ohne Übernachtung“ in Liste, Karte, Legende, Hinweisen und Eingabe. Ortsnamen ohne Bundesland.
+- Fehler behoben: Eine verspätete Antwort des Routendienstes konnte eine veraltete Routenlinie zwischenspeichern und nach einer Änderung wieder anzeigen.

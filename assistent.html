@@ -101,8 +101,11 @@ body:not(.editing) [data-edit-only]{display:none!important}
 @media (prefers-reduced-motion:reduce){.mk.pop{animation:none}}
 .editor .row{flex-wrap:wrap}.editor .row>label{flex:1 1 220px;min-width:0}
 select{max-width:100%}
-.mk.via{background:#f59e0b;color:#111;border-color:#fff;border-radius:4px;transform:rotate(45deg);width:16px;height:16px}
-.mk.via>span{transform:rotate(-45deg);font-size:9px}
+.mk.via{background:#f59e0b;color:#111;border-color:#fff;border-radius:6px;width:26px;height:20px;font-size:11px}
+.bd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--pri);color:var(--priInk);font:700 12px system-ui;vertical-align:middle;margin-right:4px}
+.bd.auto{background:#fff;color:#1F4E8C;box-shadow:inset 0 0 0 2px #1F4E8C}
+.bd.end{background:#16a34a;color:#fff}
+.bd.via{background:#f59e0b;color:#111;border-radius:6px;min-width:26px;height:20px;font-size:11px}
 .leaflet-popup-content{color:#0f172a;margin:10px 12px;min-width:200px}
 .leaflet-popup-content .pp-t{font-weight:700;font-size:14px}
 .leaflet-popup-content .pp-s{font-size:12px;color:#475569;margin:2px 0 8px}
@@ -158,7 +161,7 @@ label small{display:block;font-weight:400}
 
     <div data-edit-hide>
     <h2 style="margin-top:16px">Fixpunkte auf der Strecke</h2>
-    <p class="mute">Orte, an denen du sein willst. Als Etappenziel wird dort übernachtet, mit Datum: „an diesem Tag bin ich dort“. Ein Stopp auf dem Weg ist nur ein Halt zum Anschauen ohne Übernachtung. Die Reihenfolge ist die Fahrtreihenfolge.</p>
+    <p class="mute">Orte, an denen du sein willst. Als Übernachtung wird dort übernachtet, mit Datum: „an diesem Tag bin ich dort“. Ein Zwischenstopp ist nur ein Halt zum Anschauen ohne Übernachtung. Die Reihenfolge ist die Fahrtreihenfolge.</p>
     <div data-fplist></div>
     <button type="button" data-fp-add>+ Fixpunkt hinzufügen</button>
 
@@ -239,7 +242,7 @@ label small{display:block;font-weight:400}
       d.innerHTML = '<div class="grid"><label>Ort<input data-fpf="name" value="' + esc(f.name) + '" placeholder="z. B. New Orleans" autocomplete="off"></label>' +
         '<label>Datum (optional)<input data-fpf="date" type="date" value="' + esc(f.kind === 'via' ? '' : f.date) + '"' + (f.kind === 'via' ? ' disabled' : '') + '></label>' +
         '<label>Nächte (optional)<input data-fpf="nights" type="number" min="0" max="30" value="' + esc(f.kind === 'via' ? '' : f.nights) + '"' + (f.kind === 'via' ? ' disabled' : '') + '></label></div>' +
-        '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center"><select data-fpf="kind" aria-label="Art des Fixpunkts" style="width:auto;flex:1 1 240px;margin:0"><option value="stay"' + (f.kind === 'via' ? '' : ' selected') + '>Etappenziel mit Übernachtung</option><option value="via"' + (f.kind === 'via' ? ' selected' : '') + '>Stopp auf dem Weg, ohne Übernachtung</option></select><button type="button" data-fp-up="' + i + '" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Nach oben">↑</button><button type="button" data-fp-down="' + i + '" ' + (i === S.input.fixpoints.length - 1 ? 'disabled' : '') + ' aria-label="Nach unten">↓</button><button type="button" data-fp-del="' + i + '">Entfernen</button></div>';
+        '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center"><select data-fpf="kind" aria-label="Art des Fixpunkts" style="width:auto;flex:1 1 240px;margin:0"><option value="stay"' + (f.kind === 'via' ? '' : ' selected') + '>Übernachtung</option><option value="via"' + (f.kind === 'via' ? ' selected' : '') + '>Zwischenstopp, ohne Übernachtung</option></select><button type="button" data-fp-up="' + i + '" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Nach oben">↑</button><button type="button" data-fp-down="' + i + '" ' + (i === S.input.fixpoints.length - 1 ? 'disabled' : '') + ' aria-label="Nach unten">↓</button><button type="button" data-fp-del="' + i + '">Entfernen</button></div>';
       box.appendChild(d);
     });
   }
@@ -717,12 +720,12 @@ label small{display:block;font-weight:400}
   }
   function viaChips(s, i) {
     var v = s.vias || []; if (!v.length) return '';
-    return '<div class="vias" data-vias><div class="mute vh">Stopps auf dem Weg, in dieser Reihenfolge</div><ol>' + v.map(function (x, k) {
+    return '<div class="vias" data-vias><div class="mute vh">Zwischenstopps ohne Übernachtung, in dieser Reihenfolge</div><ol>' + v.map(function (x, k) {
       var id = i + ':' + k, nm = esc(first(x.name));
-      return '<li class="via' + (MOVED && MOVED[0] === i && MOVED[1] === k ? ' moved' : '') + '" data-via-chip><span class="vn">◆ ' + nm + '</span><span class="vb">' +
+      return '<li class="via' + (MOVED && MOVED[0] === i && MOVED[1] === k ? ' moved' : '') + '" data-via-chip><span class="vn"><span class="bd via" title="Nummer auf der Karte">' + (i + 1) + String.fromCharCode(97 + k) + '</span> ' + nm + '</span><span class="vb">' +
         '<button type="button" data-via-up="' + id + '"' + (k === 0 ? ' disabled' : '') + ' aria-label="' + nm + ' früher anfahren" title="Früher anfahren">↑</button>' +
         '<button type="button" data-via-down="' + id + '"' + (k === v.length - 1 ? ' disabled' : '') + ' aria-label="' + nm + ' später anfahren" title="Später anfahren">↓</button>' +
-        '<button type="button" data-via-stay="' + id + '" title="Als Etappenziel mit Übernachtung" aria-label="' + nm + ' als Etappenziel mit Übernachtung">🛏</button>' +
+        '<button type="button" data-via-stay="' + id + '" title="Als Übernachtung (eigene Etappe)" aria-label="' + nm + ' als Übernachtung">🛏</button>' +
         '<button type="button" data-via-del="' + id + '" title="Entfernen" aria-label="Stopp ' + nm + ' entfernen">✕</button></span></li>';
     }).join('') + '</ol></div>';
   }
@@ -732,8 +735,8 @@ label small{display:block;font-weight:400}
     var na = P.stages.filter(function (s) { return s.auto; }).length;
     var tk = P.stages.reduce(function (a, s) { return a + s.km; }, 0), tm = P.stages.reduce(function (a, s) { return a + s.min; }, 0);
     var nv = P.stages.reduce(function (a, s) { return a + (s.vias || []).length; }, 0);
-    var MAPH = '<div data-routemap class="map" role="img" aria-label="Karte der Route"></div><div class="legend" data-legend><span><i class="mk" style="width:16px;height:16px"></i>Etappenziel mit Übernachtung</span><span><i class="mk auto" style="width:14px;height:14px"></i>Zwischenübernachtung (automatisch)</span><span><i class="mk via" style="width:11px;height:11px;margin-right:8px"></i>Stopp auf dem Weg, ohne Übernachtung</span><span>Punkt antippen: umwandeln oder löschen</span></div><button type="button" class="btn" data-map-all hidden style="margin-top:6px">Gesamte Route zeigen</button>';
-    var h = editorHtml() + '<div class="note ok" data-summary><b>' + P.stages.length + ' Etappen</b>' + (na ? ' (davon ' + na + ' Zwischenübernachtungen)' : '') + (nv ? ' · ' + nv + ' Stopp' + (nv > 1 ? 's' : '') + ' auf dem Weg' : '') + ' · ' + tk + ' km · ' + hrs(tm) + ' reine Fahrzeit · ' + deY(S.input.startDate) + ' bis ' + deY(S.input.endDate) + '</div>';
+    var MAPH = '<div data-routemap class="map" role="img" aria-label="Karte der Route"></div><div class="legend" data-legend><span><i class="mk" style="width:20px;height:20px;font-size:10px">1</i>Übernachtung, Nummer = Etappe</span><span><i class="mk auto" style="width:20px;height:20px">2</i>Übernachtung, automatisch vorgeschlagen</span><span><i class="mk via" style="width:24px;height:18px;font-size:10px">1a</i>Zwischenstopp, ohne Übernachtung (1a = erster Stopp von Etappe 1)</span><span>Punkt antippen: umwandeln oder löschen</span></div><button type="button" class="btn" data-map-all hidden style="margin-top:6px">Gesamte Route zeigen</button>';
+    var h = editorHtml() + '<div class="note ok" data-summary><b>' + P.stages.length + ' Etappen</b>' + (na ? ' (davon ' + na + ' automatisch vorgeschlagen)' : '') + (nv ? ' · ' + nv + ' Zwischenstopp' + (nv > 1 ? 's' : '') : '') + ' · ' + tk + ' km · ' + hrs(tm) + ' reine Fahrzeit · ' + deY(S.input.startDate) + ' bis ' + deY(S.input.endDate) + '</div>';
     h += resolvedHtml(P);
     if (P.log && P.log.length && !P.edited) h += '<details data-howlog style="margin:8px 0"><summary class="mute" style="cursor:pointer">So ist der Vorschlag entstanden (' + P.log.length + ' Schritte)</summary><ol class="livelog mute" style="max-height:none">' + P.log.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></details>';
     P.warns.forEach(function (w) { h += '<div class="note warn" data-warn>' + esc(w) + '</div>'; });
@@ -742,14 +745,14 @@ label small{display:block;font-weight:400}
     h += '<ol class="stgs" data-table>';
     P.stages.forEach(function (s, i) {
       var wx = wxCell(s), fl = s.flags.length ? s.flags.filter(function (f) { return !(s.vias || []).length || f.indexOf('Stopp auf dem Weg') !== 0; }).map(function (f) { return '<div class="mute">' + esc(f) + '</div>'; }).join('') : '';
-      h += '<li class="stg" data-stage-row><div class="sh"><div class="st"><b>' + (i + 1) + '.</b> ' + esc(s.fromCity) + ' → ' + esc(s.toCity) + (s.auto ? ' <span class="mute">(Zwischenübernachtung)</span>' : '') + '</div>' +
+      h += '<li class="stg" data-stage-row><div class="sh"><div class="st"><span class="bd' + (s.auto ? ' auto' : '') + (i === P.stages.length - 1 ? ' end' : '') + '" title="Nummer auf der Karte">' + (i === P.stages.length - 1 ? 'Z' : (i + 1)) + '</span> ' + esc(first(s.fromCity)) + ' → ' + esc(first(s.toCity)) + (s.auto ? ' <span class="mute">(automatisch vorgeschlagen)</span>' : '') + '</div>' +
         '<div class="sm"><span>' + s.km + ' km · ' + hrs(s.min) + '</span><span>Ankunft ' + deY(s.arrive) + '</span></div></div>' +
         '<div class="sc"><div class="sn"><span class="mute">Nächte</span> ' + nightsCell(s, i, P.stages.length) + '</div><div class="act">' + actCell(i, P.stages.length) + '</div></div>' +
         viaChips(s, i) +
         (fl ? '<div class="sx">' + fl + '</div>' : '') +
         (wx && wx.indexOf('keine Daten') < 0 && wx !== '<span class="mute">–</span>' ? '<div class="sx" data-wx>' + wx + '</div>' : '<span data-wx hidden></span>') + '</li>';
     });
-    h += '</ol><p class="mute">Zwischenübernachtungen sind Vorschläge entlang der Route (größte Stadt im Umkreis von 30 km). Stopps auf dem Weg sind Halte ohne Übernachtung, sie werden im Planer als Punkte auf dem Weg der Etappe angelegt. Tippe auf einen Punkt der Karte, um ihn umzuwandeln oder zu löschen. Freie Tage gehen bevorzugt an Orte mit vielen Sehenswürdigkeiten (Dichte an Wikipedia-Artikeln im Umkreis von 10 km, höchstens 3 zusätzliche Tage je Ort). Du kannst Zwischenorte auf der Karte verschieben (ziehen), mit „Ort hinzufügen“ ergänzen, mit den Pfeilen umsortieren, entfernen und die Nächte je Ort einstellen. Von dir gesetzte Nächte (blauer Rahmen) bleiben fest, freie Tage verteilt der Assistent auf die übrigen Orte. Im Planer kannst du danach alles weiter bearbeiten.</p>';
+    h += '</ol><p class="mute">Automatisch vorgeschlagene Übernachtungen liegen entlang der Route (größte Stadt im Umkreis von 30 km). Zwischenstopps sind Halte ohne Übernachtung, sie werden im Planer als Punkte auf dem Weg der Etappe angelegt. Tippe auf einen Punkt der Karte, um ihn umzuwandeln oder zu löschen. Freie Tage gehen bevorzugt an Orte mit vielen Sehenswürdigkeiten (Dichte an Wikipedia-Artikeln im Umkreis von 10 km, höchstens 3 zusätzliche Tage je Ort). Du kannst Zwischenorte auf der Karte verschieben (ziehen), mit „Ort hinzufügen“ ergänzen, mit den Pfeilen umsortieren, entfernen und die Nächte je Ort einstellen. Von dir gesetzte Nächte (blauer Rahmen) bleiben fest, freie Tage verteilt der Assistent auf die übrigen Orte. Im Planer kannst du danach alles weiter bearbeiten.</p>';
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="pri" data-handover>' + (S.editTrip ? 'Änderungen in den Planer übernehmen' : 'Im Planer anlegen und öffnen') + '</button>' + (S.editTrip ? '<button type="button" data-edit-cancel>Abbrechen</button>' : '') + '<button type="button" data-climate>Klima, Feiertage und Richtung prüfen</button><button type="button" data-download>Als Datei speichern</button></div><div data-climate-box></div>';
     if (S.status === 'ready' && !S.editTrip) h += '<div class="note ok" data-ready>Der Vorschlag liegt im Planer bereit. <a href="index.html#adopt"><b>Jetzt im Planer anlegen</b></a></div>';
     if (S.status === 'adopted' && !S.editTrip) h += '<div class="note ok" data-adopted>Dieser Vorschlag wurde im Planer als Reise angelegt. <a href="index.html"><b>Zum Planer</b></a>. Du kannst ihn hier ändern und erneut anlegen, dann entsteht eine weitere Reise.</div>';
@@ -940,19 +943,20 @@ label small{display:block;font-weight:400}
       var cls = 'mk' + (p.auto ? ' auto' : '') + (isEnd ? ' end' : '') + (s && s.extra ? ' hl' : '');
       var size = p.auto ? 20 : 26;
       var m = L.marker(p.gps, { icon: L.divIcon({ className: '', html: '<div class="' + cls + '">' + label + '</div>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] }), title: p.name, draggable: i > 0 && !isEnd, zIndexOffset: 600 }).addTo(map);
-      m.bindTooltip('<b>' + esc(p.name.split(',')[0]) + '</b>' + (s ? '<br>Ankunft ' + deY(s.arrive) + (s.nights ? ' · ' + s.nights + ' Nacht' + (s.nights > 1 ? 'e' : '') : '') + (s.extra ? '<br>mehrere Tage: sehenswert' : '') + (p.auto ? '<br>Zwischenübernachtung' : '') : '<br>Start ' + deY(S.input.startDate)));
+      m.bindTooltip('<b>' + esc(p.name.split(',')[0]) + '</b>' + (s ? '<br>Ankunft ' + deY(s.arrive) + (s.nights ? ' · ' + s.nights + ' Nacht' + (s.nights > 1 ? 'e' : '') : '') + (s.extra ? '<br>mehrere Tage: sehenswert' : '') + (p.auto ? '<br>automatisch vorgeschlagen' : '') : '<br>Start ' + deY(S.input.startDate)));
       m.on('click', function () { var rows = $$('[data-stage-row]'), r = rows[i - 1] || rows[0]; if (!r) return; r.classList.add('flash'); setTimeout(function () { r.classList.remove('flash'); }, 1600); });
-      var sub = i === 0 ? 'Start · ' + deY(S.input.startDate) : (isEnd ? 'Ziel · Ankunft ' + deY(s.arrive) : (p.auto ? 'Zwischenübernachtung' : 'Etappenziel mit Übernachtung') + ' · Ankunft ' + deY(s.arrive) + ' · ' + s.nights + (s.nights === 1 ? ' Nacht' : ' Nächte'));
-      if (i > 0 && !isEnd) pop(m, p.name.split(',')[0], sub, [{ id: 'via', label: 'Nur Stopp auf dem Weg, ohne Übernachtung', fn: function () { toVia(i); } }, { id: 'del', label: 'Punkt löschen', del: true, fn: function () { delWaypoint(i); } }]);
+      var sub = i === 0 ? 'Start · ' + deY(S.input.startDate) : (isEnd ? 'Ziel · Ankunft ' + deY(s.arrive) : (p.auto ? 'Übernachtung, automatisch vorgeschlagen' : 'Übernachtung') + ' · Ankunft ' + deY(s.arrive) + ' · ' + s.nights + (s.nights === 1 ? ' Nacht' : ' Nächte'));
+      if (i > 0 && !isEnd) pop(m, p.name.split(',')[0], sub, [{ id: 'via', label: 'Nur Zwischenstopp, ohne Übernachtung', fn: function () { toVia(i); } }, { id: 'del', label: 'Punkt löschen', del: true, fn: function () { delWaypoint(i); } }]);
       else pop(m, p.name.split(',')[0], sub + (S.editTrip ? '<br>Start und Ziel änderst du im Planer.' : '<br>Start und Ziel änderst du oben in den Eckpunkten.'), []);
       if (i > 0 && !isEnd) m.on('dragend', function () { dragWaypoint(i, m.getLatLng()); });
       markers.push(m);
       if (!isEnd) ((R.legs[i] || {}).vias || []).forEach(function (v, k) {
         seq.push(v.gps);
-        var vm = L.marker(v.gps, { icon: L.divIcon({ className: '', html: '<div class="mk via" data-via-mk><span></span></div>', iconSize: [16, 16], iconAnchor: [8, 8] }), title: v.name, draggable: true }).addTo(map);
-        vm.bindTooltip('<b>' + esc(String(v.name).split(',')[0]) + '</b><br>Stopp auf dem Weg, ohne Übernachtung');
-        pop(vm, String(v.name).split(',')[0], 'Stopp auf dem Weg, ohne Übernachtung · auf Etappe ' + (i + 1), [{ id: 'stay', label: 'Als Etappenziel mit Übernachtung', fn: function () { toStay(i, k); } }, { id: 'del', label: 'Punkt löschen', del: true, fn: function () { delVia(i, k); } }]);
+        var vm = L.marker(v.gps, { icon: L.divIcon({ className: '', html: '<div class="mk via" data-via-mk>' + (i + 1) + String.fromCharCode(97 + k) + '</div>', iconSize: [26, 20], iconAnchor: [13, 10] }), title: v.name, draggable: true }).addTo(map);
+        vm.bindTooltip('<b>' + esc(String(v.name).split(',')[0]) + '</b><br>Zwischenstopp, ohne Übernachtung');
+        pop(vm, String(v.name).split(',')[0], 'Zwischenstopp, ohne Übernachtung · auf Etappe ' + (i + 1), [{ id: 'stay', label: 'Als Übernachtung (eigene Etappe)', fn: function () { toStay(i, k); } }, { id: 'del', label: 'Punkt löschen', del: true, fn: function () { delVia(i, k); } }]);
         vm.on('dragend', function () { dragVia(i, k, vm.getLatLng()); });
+        vm.on('click', function () { var rows = $$('[data-stage-row]'), r = rows[i]; if (!r) return; r.classList.add('flash'); setTimeout(function () { r.classList.remove('flash'); }, 1600); var chip = r.querySelectorAll('[data-via-chip]')[k]; if (chip) chip.classList.add('moved'); });
       });
     });
     var fj = -1;
@@ -970,7 +974,7 @@ label small{display:block;font-weight:400}
     if (P.geomF) draw(P.geomF);
     else if (seq.length <= 90) {
       var url = 'https://router.project-osrm.org/route/v1/driving/' + seq.map(function (g) { return g[1] + ',' + g[0]; }).join(';') + '?overview=full&geometries=geojson';
-      fetchJ(url, 30000).then(function (j) { var c = j.routes && j.routes[0] && j.routes[0].geometry.coordinates; if (c) { var g = c.map(function (x) { return [x[1], x[0]]; }); Object.defineProperty(P, 'geomF', { value: g, enumerable: false, writable: true, configurable: true }); draw(g); } }).catch(function () {});
+      fetchJ(url, 30000).then(function (j) { if (MAP !== mine) return; var c = j.routes && j.routes[0] && j.routes[0].geometry.coordinates; if (c) { var g = c.map(function (x) { return [x[1], x[0]]; }); Object.defineProperty(P, 'geomF', { value: g, enumerable: false, writable: true, configurable: true }); draw(g); } }).catch(function () {});
     }
     $$('[data-stage-row]').forEach(function (r, i) { r.addEventListener('click', function (ev) { if (ev.target.closest('button,input')) return; if (markers[i + 1]) { map.flyTo(pts[i + 1].gps, Math.max(map.getZoom(), 7)); markers[i + 1].openTooltip(); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }); });
     setTimeout(function () { if (MAP === map) { try { map.invalidateSize(); } catch (e) {} } }, 200);
@@ -986,10 +990,10 @@ label small{display:block;font-weight:400}
   }
   function actCell(i, n) {
     var m = i + 1; if (m === n) return '<span class="mute">Ziel</span>';
-    return '<button type="button" data-wp-up="' + m + '" ' + (m === 1 ? 'disabled' : '') + ' aria-label="Nach oben">↑</button> <button type="button" data-wp-down="' + m + '" ' + (m === n - 1 ? 'disabled' : '') + ' aria-label="Nach unten">↓</button> <button type="button" data-wp-via="' + m + '" title="Nur Stopp auf dem Weg, ohne Übernachtung" aria-label="In Stopp auf dem Weg umwandeln, ohne Übernachtung">◆</button> <button type="button" data-wp-del="' + m + '" aria-label="Entfernen">✕</button>';
+    return '<button type="button" data-wp-up="' + m + '" ' + (m === 1 ? 'disabled' : '') + ' aria-label="Nach oben">↑</button> <button type="button" data-wp-down="' + m + '" ' + (m === n - 1 ? 'disabled' : '') + ' aria-label="Nach unten">↓</button> <button type="button" data-wp-via="' + m + '" title="Nur Zwischenstopp, ohne Übernachtung" aria-label="In Zwischenstopp umwandeln, ohne Übernachtung">◆</button> <button type="button" data-wp-del="' + m + '" aria-label="Entfernen">✕</button>';
   }
   function editorHtml() {
-    return '<div class="editor" data-editor><div class="row"><label>Ort hinzufügen<input data-add-name placeholder="z. B. Pensacola, Florida" autocomplete="off"></label><label>als<select data-add-kind><option value="stay"' + (ADDKIND === 'via' ? '' : ' selected') + '>Etappenziel mit Übernachtung</option><option value="via"' + (ADDKIND === 'via' ? ' selected' : '') + '>Stopp auf dem Weg, ohne Übernachtung</option></select></label><button type="button" class="fix" data-add-name-btn>Hinzufügen</button></div>' +
+    return '<div class="editor" data-editor><div class="row"><label>Ort hinzufügen<input data-add-name placeholder="z. B. Pensacola, Florida" autocomplete="off"></label><label>als<select data-add-kind><option value="stay"' + (ADDKIND === 'via' ? '' : ' selected') + '>Übernachtung</option><option value="via"' + (ADDKIND === 'via' ? ' selected' : '') + '>Zwischenstopp, ohne Übernachtung</option></select></label><button type="button" class="fix" data-add-name-btn>Hinzufügen</button></div>' +
       '<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" data-add-map aria-pressed="' + (ADDMODE ? 'true' : 'false') + '">' + (ADDMODE ? 'Tippe jetzt auf die Karte …' : 'Ort auf der Karte setzen') + '</button><span class="mute">Punkte lassen sich auf der Karte ziehen. Antippen: umwandeln oder löschen.</span></div>' +
       (EDITMSG ? '<div class="note warn" data-editmsg role="status">' + EDITMSG + '</div>' : '') + '</div>';
   }
@@ -1013,7 +1017,7 @@ label small{display:block;font-weight:400}
       prog(10, 'Suche Ortsnamen'); var nm = name || await nameAt(g), vs = ((R.legs[bj] || {}).vias || []).slice();
       if (kind === 'via') {
         vs.splice(bs, 0, { name: nm || 'Stopp', gps: g }); R.legs[bj] = { vias: vs }; await relegs(bj, bj);
-        EDITMSG = 'Hinzugefügt: <b>' + esc(nm || 'Stopp') + '</b> als Stopp auf dem Weg (ohne Übernachtung) auf Etappe ' + (bj + 1) + '.'; recompute(); return;
+        EDITMSG = 'Hinzugefügt: <b>' + esc(nm || 'Stopp') + '</b> als Zwischenstopp (ohne Übernachtung) auf Etappe ' + (bj + 1) + '.'; recompute(); return;
       }
       var pt = { name: nm || 'Wegpunkt', gps: g, date: '', nights: '', auto: false, unnamed: !nm };
       R.pts.splice(bj + 1, 0, pt); R.legs.splice(bj, 1, { vias: vs.slice(0, bs) }, { vias: vs.slice(bs) }); await relegs(bj, bj + 1);
@@ -1026,7 +1030,7 @@ label small{display:block;font-weight:400}
       var R = S.proposal.raw, p = R.pts[m]; if (m < 1 || m > R.pts.length - 2) return;
       var vs = ((R.legs[m - 1] || {}).vias || []).concat([{ name: p.name, gps: p.gps }], (R.legs[m] || {}).vias || []);
       R.pts.splice(m, 1); R.legs.splice(m - 1, 2, { vias: vs }); await relegs(m - 1, m - 1);
-      EDITMSG = '<b>' + esc(first(p.name)) + '</b> ist jetzt ein Stopp auf dem Weg, ohne Übernachtung.'; recompute();
+      EDITMSG = '<b>' + esc(first(p.name)) + '</b> ist jetzt ein Zwischenstopp, ohne Übernachtung.'; recompute();
     });
   }
   function toStay(j, k) {
@@ -1035,7 +1039,7 @@ label small{display:block;font-weight:400}
       var pt = { name: v.name, gps: v.gps, date: '', nights: '', auto: false };
       R.pts.splice(j + 1, 0, pt); R.legs.splice(j, 1, { vias: vs.slice(0, k) }, { vias: vs.slice(k + 1) }); await relegs(j, j + 1);
       var sc = await wikiScore(v.gps); if (sc != null) pt.score = sc;
-      EDITMSG = '<b>' + esc(first(v.name)) + '</b> ist jetzt ein Etappenziel mit Übernachtung.'; recompute();
+      EDITMSG = '<b>' + esc(first(v.name)) + '</b> ist jetzt ein Übernachtung.'; recompute();
     });
   }
   function moveVia(j, k, dir) {
@@ -1054,7 +1058,7 @@ label small{display:block;font-weight:400}
     return guarded(async function () {
       var R = S.proposal.raw, vs = ((R.legs[j] || {}).vias || []).slice(); if (!vs[k]) return;
       prog(10, 'Suche Ortsnamen'); var g = [ll.lat, ll.lng], nm = await nameAt(g);
-      vs[k] = { name: nm || 'Stopp', gps: g }; R.legs[j] = { vias: vs }; await relegs(j, j); EDITMSG = 'Verschoben: <b>' + esc(vs[k].name) + '</b> (Stopp auf dem Weg).'; recompute();
+      vs[k] = { name: nm || 'Stopp', gps: g }; R.legs[j] = { vias: vs }; await relegs(j, j); EDITMSG = 'Verschoben: <b>' + esc(vs[k].name) + '</b> (Zwischenstopp).'; recompute();
     });
   }
   function addByName() {
