@@ -165,12 +165,12 @@
       );
     }
     const NEARBY_CATS = [
-      { id: 'fuel', label: '⛽ Tankstelle', ov: '["amenity"="fuel"]', nom: 'fuel station' },
-      { id: 'super', label: '🛒 Supermarkt', ov: '["shop"~"supermarket|convenience"]', nom: 'supermarket' },
-      { id: 'pharm', label: '💊 Apotheke', ov: '["amenity"="pharmacy"]', nom: 'pharmacy' },
-      { id: 'wc', label: '🚻 Toilette', ov: '["amenity"="toilets"]', nom: 'toilets' },
-      { id: 'food', label: '🍔 Essen', ov: '["amenity"~"fast_food|restaurant|cafe"]', nom: 'restaurant' },
-      { id: 'atm', label: '🏧 Geldautomat', ov: '["amenity"="atm"]', nom: 'atm' }
+      { id: 'fuel', label: 'Tankstelle', ov: '["amenity"="fuel"]', nom: 'fuel station' },
+      { id: 'super', label: 'Supermarkt', ov: '["shop"~"supermarket|convenience"]', nom: 'supermarket' },
+      { id: 'pharm', label: 'Apotheke', ov: '["amenity"="pharmacy"]', nom: 'pharmacy' },
+      { id: 'wc', label: 'Toilette', ov: '["amenity"="toilets"]', nom: 'toilets' },
+      { id: 'food', label: 'Essen', ov: '["amenity"~"fast_food|restaurant|cafe"]', nom: 'restaurant' },
+      { id: 'atm', label: 'Geldautomat', ov: '["amenity"="atm"]', nom: 'atm' }
     ];
     const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
     const searchNearby = async (cat, lat, lon, r) => {

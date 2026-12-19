@@ -2113,7 +2113,7 @@ Quelle: ${lt.url}` : '') }] } });
                     <div className="p-4 rounded-2xl bg-blue-50/60 border-2 border-blue-200 space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">
-                          Fenster 1: Kilometer → Meilen
+                          Kilometer → Meilen
                         </span>
                         <span className="text-xs text-blue-800 font-mono">1 km = 0,6214 mi</span>
                       </div>
@@ -2156,7 +2156,7 @@ Quelle: ${lt.url}` : '') }] } });
                     <div className="p-4 rounded-2xl bg-amber-50/60 border-2 border-amber-200 space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="bg-amber-700 text-white text-xs font-bold px-2.5 py-1 rounded-md">
-                          Fenster 2: Meilen → Kilometer
+                          Meilen → Kilometer
                         </span>
                         <span className="text-xs text-amber-900 font-mono">1 mi = 1,6093 km</span>
                       </div>

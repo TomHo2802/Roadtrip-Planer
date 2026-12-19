@@ -391,10 +391,21 @@
         </div>
       );
     }
+    function rtBackupDue(trip) {
+      try {
+        if (IS_READ_ONLY_COPY || getDeviceMode() === 'readonly') return false;
+        if (!trip || !trip.meta || trip.meta.tripId === 'demo-florida-v1' || !(trip.stages || []).length) return false;
+        const now = Date.now(), last = Number(rtLsGet(RT_BK_KEY)) || 0, first = Number(rtLsGet(RT_FIRST_KEY)) || now;
+        return Math.floor((now - (last || first)) / 864e5) >= (last ? 7 : 1);
+      } catch (e) { return false; }
+    }
     function RtBackupBar({ trip }) {
       const [, f] = useState(0); const fs = useFsSync();
       useEffect(() => { const h = () => f((x) => x + 1); window.addEventListener('rt-backup', h); return () => window.removeEventListener('rt-backup', h); }, []);
       useEffect(() => { if (!rtLsGet(RT_FIRST_KEY)) rtLsSet(RT_FIRST_KEY, String(Date.now())); }, []);
+      const [hide, setHide] = useState(() => { try { return sessionStorage.getItem('rt_bk_seen') === '1'; } catch (e) { return false; } });
+      useEffect(() => { if (hide) return; try { sessionStorage.setItem('rt_bk_seen', '1'); } catch (e) {} const t = setTimeout(() => setHide(true), 10000); return () => clearTimeout(t); }, []);
+      if (hide) return null;
       if (IS_READ_ONLY_COPY || getDeviceMode() === 'readonly' || fs.status === 'connected') return null;
       if (!trip || !trip.meta || trip.meta.tripId === 'demo-florida-v1' || !(trip.stages || []).length) return null;
       const now = Date.now(), last = Number(rtLsGet(RT_BK_KEY)) || 0, first = Number(rtLsGet(RT_FIRST_KEY)) || now, snooze = Number(rtLsGet(RT_SNOOZE_KEY)) || 0;

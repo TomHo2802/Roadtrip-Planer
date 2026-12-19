@@ -58,7 +58,8 @@
       const g = v18GroupOf(activeTab); v18Last[g.id] = activeTab;
       const go = (grp) => { if (grp.id === g.id && activeTab === 'stages') window.dispatchEvent(new Event('rt-stage-list')); setActiveTab(v18Last[grp.id] || grp.tabs[0].id); };
       const meta = (trip && trip.meta) || {};
-      const status = !isOnline ? { c: '#B45309', t: 'Offline' } : syncStatus === 'synced' ? { c: '#15803D', t: 'Cloud aktiv' } : { c: '#15803D', t: 'Offline bereit' };
+      const bkDue = typeof rtBackupDue === 'function' && rtBackupDue(trip);
+      const status = !isOnline ? { c: '#B45309', t: 'Offline', warn: true } : bkDue ? { c: '#B45309', t: 'Noch nicht gesichert', warn: true } : syncStatus === 'synced' ? { c: '#15803D', t: 'Cloud aktiv' } : { c: '#15803D', t: 'Offline bereit' };
       const cdCls = countdown && (countdown.status === 'upcoming') ? 'v18-cd warn' : 'v18-cd';
       return (
         <div data-ro-ok className="no-print">
@@ -91,7 +92,7 @@
               <button type="button" data-readonly-allow data-sos-top onClick={() => setActiveTab('cards')} aria-label="Notfall" title="Notfall" className="rt-sos-btn"><Ic n="sos" size={20} /></button>
               <button type="button" data-readonly-allow data-help-open onClick={rtOpenHelp} aria-label="Hilfe: Erste Schritte" title="Hilfe" className="rt-help-btn">?</button>
               <ThemeSwitch compact />
-              <button type="button" onClick={() => setActiveTab('cloud')} title={status.t} aria-label={status.t} className="rt-stat-btn"><span className="rt-stat-dot" aria-hidden="true" style={{ background: status.c }}>{status.t === 'Offline' ? '!' : '✓'}</span><span className="rt-stat-t">{status.t}</span></button>
+              <button type="button" onClick={() => setActiveTab('cloud')} title={status.t} aria-label={status.t} className="rt-stat-btn"><span className="rt-stat-dot" aria-hidden="true" style={{ background: status.c }}>{status.warn ? '!' : '✓'}</span><span className="rt-stat-t">{status.t}</span></button>
             </div>
           </header>
           <nav className="v18-bottom md:hidden" aria-label="Bereiche (unten)">
@@ -935,7 +936,7 @@
     const OV_COLORS = ['#e4572e', '#1f6fc2', '#12806c', '#8e44ad', '#b45f06', '#c0392b', '#117a65', '#34495e', '#b84700', '#1e8449', '#c2307a', '#6c5ce7'];
     const OV_INDOOR = [['Museum', '🏛'], ['Aquarium', '🐠'], ['Einkaufszentrum', '🛍'], ['Kino', '🎬'], ['Café', '☕'], ['Spa', '♨️']];
     const ovRainy = (w) => !!w && ((w.rain != null && w.rain >= 60) || (w.code >= 51 && w.code <= 67) || (w.code >= 80 && w.code <= 99));
-    const ovWeekday = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }); };
+    const ovWeekday = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }).replace('.,', ''); };
     const ovRainKey = (day) => String(day.dayInStage || 1);
     const ovStageRain = (stage, day) => { const r = stage.rainPlan && stage.rainPlan[ovRainKey(day)]; return Array.isArray(r) ? r : []; };
 
@@ -1130,6 +1131,7 @@
                           {items.length > 0 && <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-semibold"><Ic n="rain" />{items.length} Ausweich</span>}
                         </div>
                         {warns.map((t, i) => <div key={i} data-ov-warn className="mt-1 text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-2 py-1"><Ic n="warn" />{t}</div>)}
+                        {(r.tl && r.tl.hints || []).map((t, i) => <div key={'h' + i} data-ov-hint className="mt-1 text-xs text-slate-600">{t}</div>)}
                         {r.over && <div data-ov-over className="mt-1 text-xs text-red-900 bg-red-50 border border-red-300 rounded-md px-2 py-1">Fahrzeit {fmtDurMin(r.drive)} liegt über deiner Grenze von {thr} Std. Zwischenstopp, früher starten oder die Etappe teilen.</div>}
                       </div>
                       <div className="flex gap-1.5 shrink-0">

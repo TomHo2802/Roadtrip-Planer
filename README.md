@@ -786,3 +786,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v192
 - Review Paket A (Handy/Tablet, Laptop nur Farben): Statuspunkt mit Haken bzw. Ausrufezeichen (nicht nur Farbe) und 44-px-Fläche, Touch-Ziele mindestens 44 px (Kopfleiste, Sicherungshinweis, ⋯, Regenplan, Reiterleiste, Karten-Zoom, Text-Links), kleinste Schrift von 8–10 auf 11–12 px, Graustufen für kleinen Text dunkler (Kontrast ≥ 4,5:1), Reiter heißt jetzt überall „Einstellungen“.
+
+## v193
+- Review Paket B (Handy/Tablet, Laptop teils): Sicherungshinweis erscheint nur einmal pro Sitzung für 10 Sekunden, danach zeigt der Statuspunkt oben „Noch nicht gesichert“ (Ausrufezeichen); Hinweise wie früher Check-in oder lange Fahrt als graue Zeile statt gelber Warnbox; Karten-Filter einheitlich blau mit Farbpunkt; Emojis in „In der Nähe“ und Kartenfiltern entfernt; Datum „Sa 12.06.“ einheitlich; kürzere Texte bei Reisevorlage und Synchronisation; „Fenster 1/2“ entfernt; Versions-Chip im Reisekopf entfernt (Version steht in Kopfzeile/Seitenleiste); Kennzahlkacheln auf Tablet/Laptop schmaler; dunkle Blöcke in „Karten & Notfall“ auf Handy/Tablet hell.

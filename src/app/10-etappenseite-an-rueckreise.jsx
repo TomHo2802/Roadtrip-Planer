@@ -417,7 +417,7 @@
       return (
         <section data-template-bar className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
           <h3 className="text-base font-bold text-slate-900">Reisevorlage: Karten, Mitreisende, Notfallnummern</h3>
-          <p className="text-xs text-slate-700">Spare dir das erneute Eintragen bei jeder Reise. Die Vorlage enthält nur Karten (Name, letzte 4 Ziffern, Ablaufdatum, Limit, Gebühren und Bedingungen), Mitreisende und Notfallnummern. Keine Etappen, Buchungen, vollständigen Kartennummern oder Prüfnummern. Die Datei gehört nicht ins Internet (nicht auf GitHub hochladen).</p>
+          <p className="text-xs text-slate-700">Spart das erneute Eintragen bei jeder Reise: Karten (nur letzte 4 Ziffern), Mitreisende und Notfallnummern. Keine Etappen, Buchungen oder vollständigen Kartennummern. Die Datei nicht ins Internet stellen.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" data-template-save onClick={save} className="v18-btn">Als Vorlage speichern</button>
             <button type="button" data-readonly-allow data-template-load onClick={() => ref.current && ref.current.click()} className="v18-btn">Vorlage laden …</button>

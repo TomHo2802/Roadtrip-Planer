@@ -169,7 +169,7 @@ function handle_(p) {
             </details>
             <button data-readonly-allow type="button" className="v18-btn sm" onClick={disconnect}>Abgleich auf diesem Gerät beenden</button>
           </> : <>
-            <p className="sp3-txt">Der Abgleich hält deine Reise auf Laptop und Handy gleich und lässt Mitreisende per Link mitlesen. Die Daten liegen in deinem eigenen Google Drive. Die Einrichtung dauert etwa fünf Minuten und ist nur einmal nötig.</p>
+            <p className="sp3-txt">Hält Laptop und Handy gleich und lässt Mitreisende per Link mitlesen. Die Daten liegen in deinem Google Drive. Einrichtung einmalig, etwa fünf Minuten.</p>
             {!draft && <button type="button" data-sync-setup className="v18-btn pri" onClick={startSetup}>Einrichten</button>}
             {draft && <ol className="rt-steps">
               <li><b>Script kopiert.</b> <button type="button" className="v18-btn sm" onClick={() => copy(rtScriptText(draft.key), 'Script erneut kopiert.')}>Nochmals kopieren</button></li>

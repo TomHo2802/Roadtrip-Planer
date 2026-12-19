@@ -2,7 +2,7 @@
     const isoAdd = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
     const isoDiffDays = (a, b) => { const p = (x) => { const [y, m, d] = x.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 86400000); };
     const fmtDayLong = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }); };
-    const fmtDayShort = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }); };
+    const fmtDayShort = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }).replace('.,', ''); };
     const fmtHM = (min) => { const m = ((Math.round(min) % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
     const fmtDurMin = (min) => { const m = Math.max(0, Math.round(min)); const h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`; };
     const toNum = (s) => parseFloat(String(s).replace(',', '.'));
@@ -132,13 +132,13 @@
       });
       const last = legs[stops.length] * (1 + buf / 100); driveSum += last; t += last;
       events.push({ kind: 'arrive', at: t, driveMin: last, driveKm: legKm[stops.length], title: `Ankunft: ${hotelName(stage)}`, gps: H, address: stage.hotel && stage.hotel.address });
-      const ci = parseCheckIn(stage.hotel && stage.hotel.checkIn); const sun = H ? sunTimes(H[0], H[1], day.iso) : null; const warnings = [];
-      if (ci && ci.from - t > 120) warnings.push(`Ankunft ${fmtHM(t)} liegt ${fmtDurMin(ci.from - t)} vor dem Check-in (${fmtHM(ci.from)}). Gepäck abgeben oder einen Stopp einplanen.`);
+      const ci = parseCheckIn(stage.hotel && stage.hotel.checkIn); const sun = H ? sunTimes(H[0], H[1], day.iso) : null; const warnings = []; const hints = [];
+      if (ci && ci.from - t > 120) hints.push(`Ankunft ${fmtHM(t)} liegt ${fmtDurMin(ci.from - t)} vor dem Check-in (${fmtHM(ci.from)}). Gepäck abgeben oder einen Stopp einplanen.`);
       if (ci && ci.to && t > ci.to) warnings.push(`Ankunft ${fmtHM(t)} liegt nach dem Ende des Check-in-Fensters (${fmtHM(ci.to === 1440 ? 0 : ci.to)}). Hotel vorab informieren.`);
       if (sun && t > sun.sunset) warnings.push(`Ankunft ${fmtHM(t)} nach Sonnenuntergang (${fmtHM(sun.sunset)}), Fahrt teilweise im Dunkeln.`);
-      if (driveSum > 300) warnings.push(`Reine Fahrzeit inkl. Puffer ${fmtDurMin(driveSum)}: lange Etappe, Pausen einplanen.`);
+      if (driveSum > 300) hints.push(`Reine Fahrzeit inkl. Puffer ${fmtDurMin(driveSum)}: lange Etappe, Pausen einplanen.`);
       if (t >= 1440) warnings.push('Die Ankunft liegt nach Mitternacht.');
-      return { events, warnings, sun, arrival: t, driveSum, totalKm: Number.isFinite(km) && km > 0 ? km : (legKm.every((x) => x != null) ? legKm.reduce((a, b) => a + b, 0) : null), miles: rtStageMiles(stage), buffer: buf, depart, ci };
+      return { events, warnings, hints, sun, arrival: t, driveSum, totalKm: Number.isFinite(km) && km > 0 ? km : (legKm.every((x) => x != null) ? legKm.reduce((a, b) => a + b, 0) : null), miles: rtStageMiles(stage), buffer: buf, depart, ci };
     };
 
     function NavLink({ gps, address, name, label, className }) {
@@ -233,6 +233,7 @@
                 })}
               </ol>
               {tl.warnings.map((w, i) => <div key={i} className="text-xs rounded-lg bg-amber-50 border border-amber-300 text-amber-950 p-2"><Ic n="warn" />{w}</div>)}
+              {(tl.hints || []).map((w, i) => <div key={'h' + i} data-day-hint className="text-xs text-slate-600 px-1">{w}</div>)}
             </div>
           )}
           {tl && <RtDayMap pts={routePts} cls="route" label="Route zum Ziel" />}
@@ -279,7 +280,7 @@
           <ol className="rt4-list">
             {rows.map((r) => {
               const { d, tl, acts } = r, st = d.stage, prev = d.stageIdx > 0 ? stages[d.stageIdx - 1] : null, isOpen = open === d.iso, isToday = d.iso === todayIso;
-              const [wd, dt] = ovWeekday(d.iso).replace('.', '').split(', ');
+              const [wd, dt] = ovWeekday(d.iso).split(' ');
               const cityOf = (x) => String((x && x.toCity) || '').trim() || hotelName(x); const title = d.kind === 'travel' ? `${prev ? cityOf(prev) : (st.fromCity || 'Start')} → ${cityOf(st)}` : d.kind === 'checkout' ? `Check-out ${cityOf(st)}` : `Aufenthalt ${cityOf(st)}`;
               const nStops = tl ? tl.events.filter((e) => e.kind === 'stop').length : 0, warn = tl ? tl.warnings.length : 0;
               const sub = [tl && tl.totalKm ? rtDist(tl.totalKm, tl.miles) : '', tl ? fmtDurMin(tl.driveSum) : '', nStops ? `${nStops} ${nStops === 1 ? 'Stopp' : 'Stopps'}` : '', acts.length ? `${acts.length} ${acts.length === 1 ? 'Aktion' : 'Aktionen'}` : ''].filter(Boolean).join(' · ');
@@ -294,6 +295,7 @@
                   {isOpen && (
                     <div className="rt4-body">
                       {tl && tl.warnings.map((t, i) => <div key={i} className="rt4-note"><Ic n="warn" />{t}</div>)}
+                      {tl && (tl.hints || []).map((t, i) => <div key={'h' + i} data-day-hint className="rt4-hint">{t}</div>)}
                       {(() => { const tk = d.kind !== 'travel' ? null : rtIsRet(trip.stages || [], d.stageIdx) ? 'back' : d.stageIdx === 0 ? 'out' : null; const ts = tk ? rtTdSteps(trip, tk) : []; return ts.length > 0 ? (<div data-day-travel><div className="rt4-h">{tk === 'out' ? 'Anreise' : 'Rückreise'}</div><ul className="rt4-ev">{ts.map((st) => <li key={st.id}><b>{st.time || '–'}</b><span>{rtTdLabel(tk, st)}{st.place ? ` · ${st.place}` : ''}</span>{rtTdNav(st) ? <small><a href={rtTdNav(st)} target="_blank" rel="noopener noreferrer">Navigation</a></small> : null}</li>)}</ul></div>) : null; })()}
                       {tl && (<>
                         <div className="rt4-h">Fahrt</div>
@@ -589,7 +591,7 @@
             return <div key={d.iso} style={{ breakInside: 'avoid', borderTop: '1px solid #999', padding: '6px 0' }}>
               <b>{fmtDayLong(d.iso)}</b> – {d.kind === 'travel' ? `Anreise ${d.stage.fromCity || ''} → ${d.stage.toCity || ''}` : d.kind === 'stay' ? `Aufenthalt ${d.stage.toCity || ''}` : `Check-out ${d.stage.toCity || ''}`}
               {tl && tl.events.map((e, i) => <div key={i} style={{ marginLeft: 12 }}>{fmtHM(e.at)} {e.title}{e.kind === 'stop' ? ` (${fmtDurMin(e.dwell)})` : ''}{e.address ? ` – ${e.address}` : ''}</div>)}
-              {tl && tl.warnings.map((w, i) => <div key={i} style={{ marginLeft: 12 }}>! {w}</div>)}
+              {tl && tl.warnings.map((w, i) => <div key={i} style={{ marginLeft: 12 }}>! {w}</div>)}{tl && (tl.hints || []).map((w, i) => <div key={'h' + i} style={{ marginLeft: 12 }}>– {w}</div>)}
               {acts.map((a) => <div key={a.id} style={{ marginLeft: 12 }}>★ {a.name}{a.time ? ` (${a.time})` : ''}{a.booked ? ` – ${a.booked}` : ''}</div>)}
             </div>;
           })}

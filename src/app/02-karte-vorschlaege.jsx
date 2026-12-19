@@ -730,7 +730,7 @@
       };
       const toggle = (k) => setShow((v) => ({ ...v, [k]: !v[k] }));
       const chip = (k, label, color) => (
-        <button type="button" key={k} onClick={() => toggle(k)} aria-pressed={show[k]} className={`min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-bold ${show[k] ? 'text-white border-transparent' : 'bg-white text-slate-500 border-slate-300'}`} style={show[k] ? { background: color } : undefined}>{label}</button>
+        <button type="button" key={k} onClick={() => toggle(k)} aria-pressed={show[k]} className={`min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 ${show[k] ? 'bg-[#1F4E8C] text-white border-[#1F4E8C]' : 'bg-white text-slate-600 border-slate-300'}`}><span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', flex: '0 0 10px', background: color, boxShadow: '0 0 0 1.5px #fff' }} />{label}</button>
       );
       const countBy = (t) => points.filter((p) => p.type === t).length;
       const letter = (i) => String.fromCharCode(65 + (i % 26));
@@ -756,11 +756,11 @@
             </div>
             <div className="flex flex-wrap gap-2">
               {chip('hotel', `Hotels (${countBy('hotel')})`, '#0f172a')}
-              {chip('parking', `🅿️ Parken (${countBy('parking')})`, '#9333ea')}
-              {chip('attr', `★ Ziele (${countBy('attr')})`, '#d97706')}
+              {chip('parking', `Parken (${countBy('parking')})`, '#9333ea')}
+              {chip('attr', `Ziele (${countBy('attr')})`, '#d97706')}
               {chip('stop', `Stopps (${countBy('stop')})`, '#0f766e')}
               {chip('saved', `Merkliste (${(trip.savedSuggestions || []).length})`, '#7c3aed')}
-              {chip('route', '┅ Hotelroute', '#2563eb')}
+              {chip('route', 'Hotelroute', '#2563eb')}
               <button type="button" onClick={() => setPlanMode((v) => !v)} aria-pressed={planMode} className={`min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-bold ${planMode ? 'bg-red-600 text-white border-red-700 ring-2 ring-red-200' : 'bg-white text-red-700 border-red-400'}`}>{planMode ? '✔ Punkte wählen: AN' : 'Eigene Route planen'}</button>
             </div>
             {libMissing && <div className="rounded-lg bg-rose-50 border border-rose-300 p-3 text-sm text-rose-900">Das Kartenmodul konnte nicht geladen werden. Die Orte stehen unten in der Liste.</div>}
