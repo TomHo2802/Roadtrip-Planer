@@ -813,3 +813,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v200
 - Routen-Assistent: Jede Etappe zeigt Ankunft, Nächte, Abreise mit Wochentag und „weiter nach …“. Auf der Karte tragen Start, Übernachtungen und Ziel dauerhaft ein Schild mit Nummer, Ort und Datum.
+
+## v201
+- Routen-Assistent: Der Start hat eine eigene Karte in der Liste (mit Nächten am Start, Abreise und „weiter nach …“), das Ende zeigt seine Nächte. Nummerierung ohne S und Z: der Start ist 1, danach geht es fortlaufend bis zum Ziel. Zwischenstopps tragen die Nummer ihrer Fahrt (2a, 2b …). Die Kartenschilder zeigen Nächte und Datum auch bei Start und Ziel.
