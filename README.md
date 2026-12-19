@@ -810,3 +810,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 - Routen-Assistent: Zuordnung zwischen Liste und Karte. Jede Etappe hat dieselbe Nummer in der Liste und auf der Karte, Zwischenstopps tragen Kürzel wie 1a, 1b (Liste und Karte gleich). Ein Klick auf einen Stopp auf der Karte hebt die Etappe hervor.
 - Einheitliche Begriffe: „Übernachtung“, „Übernachtung, automatisch vorgeschlagen“ und „Zwischenstopp, ohne Übernachtung“ in Liste, Karte, Legende, Hinweisen und Eingabe. Ortsnamen ohne Bundesland.
 - Fehler behoben: Eine verspätete Antwort des Routendienstes konnte eine veraltete Routenlinie zwischenspeichern und nach einer Änderung wieder anzeigen.
+
+## v200
+- Routen-Assistent: Jede Etappe zeigt Ankunft, Nächte, Abreise mit Wochentag und „weiter nach …“. Auf der Karte tragen Start, Übernachtungen und Ziel dauerhaft ein Schild mit Nummer, Ort und Datum.
