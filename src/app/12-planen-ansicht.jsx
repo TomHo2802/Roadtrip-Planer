@@ -812,7 +812,7 @@
                       <SpF label="Kreditkarte" name="creditCard" value={h && h.creditCard} opts={[['', '— keine —']].concat((trip.creditCards || []).map((c) => [c.name, c.name + rtCard4(c)])).concat(h && h.creditCard && !(trip.creditCards || []).some((c) => c.name === h.creditCard) ? [[h.creditCard, h.creditCard]] : [])} />
                       <span />
                       <SpF label="Abbuchung angekündigt" name="chargeAnnounced" type="date" free value={h && h.chargeAnnounced} />
-                      <SpF label="Karte belastet am" name="cardCharged" type="date" free value={h && h.cardCharged} />
+                      <SpF label="Abbuchung am (Karte)" name="cardCharged" type="date" free value={h && h.cardCharged} />
                       <SpF label="Parkhaus / Parkplatz" name="parkingGarageName" value={h && h.parkingGarageName} wide />
                       <SpF label="Parkhaus Adresse" name="parkingGarageAddress" value={h && h.parkingGarageAddress} place="addr" wide />
                       <SpF label="Parkhaus GPS" name="parkingGarageGps" value={h && h.parkingGarageGps} />

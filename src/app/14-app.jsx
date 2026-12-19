@@ -84,6 +84,7 @@ function App() {
 
       // Participants & Expenses State
       const [newParticipantName, setNewParticipantName] = useState('');
+      const [newContrib, setNewContrib] = useState({ from: '', to: '', amountEur: '', date: '', note: '' });
       const [newExpense, setNewExpense] = useState({
         title: '',
         category: 'Verpflegung & Restaurant',
@@ -529,7 +530,7 @@ function App() {
           });
         };
 
-        const addBookingToCard = (cardName, amountEur, isPrepaid, label, typeLabel, dateInfo, paidByOverride, splitOverride, catKey) => {
+        const addBookingToCard = (cardName, amountEur, isPrepaid, label, typeLabel, dateInfo, paidByOverride, splitOverride, catKey, chargeIso, ref) => {
           const key = (cardName || 'Sonstige').trim();
           if (!byCard[key]) {
             byCard[key] = {
@@ -542,6 +543,9 @@ function App() {
             };
           }
           byCard[key].total += amountEur;
+          const chargeOk = /^\d{4}-\d{2}-\d{2}$/.test(chargeIso || '') ? chargeIso : '';
+          const debited = !!chargeOk && chargeOk <= todayIso;
+          if (debited) byCard[key].debited = (byCard[key].debited || 0) + amountEur; else byCard[key].held = (byCard[key].held || 0) + amountEur;
           const paidBool = isPositiveValue(isPrepaid);
           if (paidBool) byCard[key].paid += amountEur;
           else byCard[key].open += amountEur;
@@ -553,7 +557,10 @@ function App() {
               amountEur,
               paidBool,
               prepaidRaw: isPrepaid,
-              dateInfo
+              dateInfo,
+              chargeIso: chargeOk,
+              debited,
+              ref: ref || null
             });
           }
 
@@ -571,7 +578,9 @@ function App() {
             f.cardCharged || f.departureDate,
             f.paidBy,
             f.splitAmong,
-            'flights'
+            'flights',
+            f.cardCharged,
+            { kind: 'flights', id: f.id }
           )
         );
         (tripData.rentalCars || []).forEach((c) =>
@@ -584,7 +593,9 @@ function App() {
             c.cardCharged || c.pickupDate,
             c.paidBy,
             c.splitAmong,
-            'cars'
+            'cars',
+            c.cardCharged,
+            { kind: 'rentalCars', id: c.id }
           )
         );
         (tripData.stages || []).forEach((s, idx) => {
@@ -597,7 +608,9 @@ function App() {
             s.hotel?.cardCharged || s.dateRange,
             s.hotel?.paidBy,
             s.hotel?.splitAmong,
-            'hotels'
+            'hotels',
+            s.hotel?.cardCharged,
+            { kind: 'hotel', idx }
           );
           (s.routeToHotel?.stopsOnWay || []).forEach((st) => {
             if (parseFloat(st.costEur) > 0) {
@@ -612,15 +625,24 @@ function App() {
         });
 
         (tripData.customExpenses || []).forEach((ex) => {
-          if (ex.creditCard) addBookingToCard(ex.creditCard, parseFloat(ex.amountEur) || 0, 'ja', ex.title, ex.source === 'receipt' ? 'Beleg' : 'Ausgabe', ex.date || '', ex.paidBy || participantNames[0], ex.splitAmong || participantNames, 'extras');
+          if (ex.creditCard) addBookingToCard(ex.creditCard, parseFloat(ex.amountEur) || 0, 'ja', ex.title, ex.source === 'receipt' ? 'Beleg' : 'Ausgabe', ex.date || '', ex.paidBy || participantNames[0], ex.splitAmong || participantNames, 'extras', ex.cardCharged, { kind: 'customExpenses', id: ex.id });
           else registerSharedCost(ex.amountEur, 'extras', ex.paidBy || participantNames[0], ex.splitAmong || participantNames, ex.title);
         });
 
         // Calculate balances & compensation transactions ("Wer schuldet wem?")
+        const contribOut = {}; const contribIn = {};
+        (tripData.contributions || []).forEach((c) => {
+          const a = parseFloat(c.amountEur) || 0;
+          if (a <= 0 || !byPerson[c.from] || !byPerson[c.to] || c.from === c.to) return;
+          contribOut[c.from] = (contribOut[c.from] || 0) + a;
+          contribIn[c.to] = (contribIn[c.to] || 0) + a;
+        });
         const balances = Object.entries(byPerson).map(([name, data]) => ({
           name,
           ...data,
-          netBalance: data.paidTotal - data.shareTotal // > 0 means gets money back, < 0 means owes money
+          contribOut: contribOut[name] || 0,
+          contribIn: contribIn[name] || 0,
+          netBalance: data.paidTotal - data.shareTotal + (contribOut[name] || 0) - (contribIn[name] || 0) // > 0 means gets money back, < 0 means owes money
         }));
 
         const debtors = balances.filter((b) => b.netBalance < -0.01).map((b) => ({ name: b.name, amount: Math.abs(b.netBalance) }));
@@ -661,7 +683,7 @@ function App() {
           balances,
           settlements
         };
-      }, [tripData, participantNames]);
+      }, [tripData, participantNames, todayIso]);
 
       // All GPS points & Offline Cached Links Vault
       const allGpsPoints = useMemo(() => {
@@ -1864,6 +1886,12 @@ Quelle: ${lt.url}` : '') }] } });
                               <span className="font-bold text-blue-700">{formatEur(person.shareTotal)}</span>
                             </div>
                           </div>
+                          {(person.contribOut > 0 || person.contribIn > 0) && (
+                            <div data-contrib-person className="text-xs bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5 text-blue-950">
+                              {person.contribOut > 0 && <div>Vorab gezahlt: <strong>{formatEur(person.contribOut)}</strong></div>}
+                              {person.contribIn > 0 && <div>Vorab erhalten: <strong>{formatEur(person.contribIn)}</strong></div>}
+                            </div>
+                          )}
 
                           {/* Category Share per Person */}
                           <div className="text-[11px] text-slate-600 space-y-1 bg-white p-2.5 rounded-lg border border-slate-200">
@@ -1883,6 +1911,46 @@ Quelle: ${lt.url}` : '') }] } });
                     (tripData.flights || []).forEach((f) => { if (Number(f.priceNewEur) > 0) need(f); }); (tripData.rentalCars || []).forEach((c) => { if (Number(c.priceNewEur) > 0) need(c); });
                     sx.forEach((s) => { if (s.hotel && parseFloat(s.hotel.priceNewEur) > 0) need(s.hotel); });
                     return n > 0 && participantNames.length > 1 ? <p data-payer-hint className="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 m-0">Bei {n} {n === 1 ? 'Posten' : 'Posten'} ist kein Zahler eingetragen. Die Rechnung nimmt deshalb an, dass {participantNames[0]} sie bezahlt hat. Wähle den Zahler im jeweiligen Eintrag, dann stimmt der Ausgleich.</p> : null; })()}
+                  {/* Vorab-Beiträge */}
+                  <div data-contrib className="rounded-xl border border-blue-200 bg-blue-50/60 p-4 space-y-3">
+                    <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                      <h4 className="font-bold text-sm text-slate-900 m-0">Vorab-Beiträge</h4>
+                      <span className="text-xs text-slate-700">Bereits gezahlt, wird im Ausgleich abgezogen{(tripData.contributions || []).length ? ` · Summe ${formatEur((tripData.contributions || []).reduce((a, c) => a + (parseFloat(c.amountEur) || 0), 0))}` : ''}</span>
+                    </div>
+                    {(tripData.contributions || []).length === 0 && <p className="text-xs text-slate-700 m-0">Noch keine Vorab-Beiträge. Wer vor der Reise schon Geld an den Zahler überwiesen hat, trägt es hier ein.</p>}
+                    <div className="space-y-1.5">
+                      {(tripData.contributions || []).map((c) => (
+                        <div key={c.id} data-contrib-row className="bg-white border border-blue-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                          <span className="min-w-0"><strong>{c.from}</strong> → <strong>{c.to}</strong>{c.date ? <span className="text-slate-600"> · {c.date.split('-').reverse().join('.')}</span> : null}{c.note ? <span className="text-slate-600"> · {c.note}</span> : null}</span>
+                          <span className="flex items-center gap-2 shrink-0"><strong className="text-sm text-blue-900">{formatEur(parseFloat(c.amountEur) || 0)}</strong>
+                            <button type="button" aria-label="Beitrag löschen" title="Löschen" className="text-slate-500 hover:text-rose-600 px-2 py-1" onClick={() => saveTripData({ ...tripData, contributions: (tripData.contributions || []).filter((x) => x.id !== c.id) }, 'Vorab-Beitrag gelöscht')}>✕</button></span>
+                        </div>
+                      ))}
+                    </div>
+                    {participantNames.length > 1 && (() => {
+                      const top = [...financeSummary.balances].sort((a, b) => b.paidTotal - a.paidTotal)[0];
+                      const from = newContrib.from || (participantNames.find((n) => n !== (top && top.name)) || participantNames[0]);
+                      const to = newContrib.to || (top && top.name !== from ? top.name : participantNames.find((n) => n !== from));
+                      const add = () => {
+                        const amt = parseFloat(String(newContrib.amountEur).replace(',', '.'));
+                        if (!(amt > 0) || !from || !to || from === to) { showToast('Bitte Betrag und zwei verschiedene Personen angeben.'); return; }
+                        const row = { id: `ctb-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, from, to, amountEur: amt, date: newContrib.date || '', note: (newContrib.note || '').trim() };
+                        saveTripData({ ...tripData, contributions: [...(tripData.contributions || []), row] }, 'Vorab-Beitrag gespeichert');
+                        setNewContrib({ from: '', to: '', amountEur: '', date: '', note: '' });
+                      };
+                      const sel = 'px-2.5 py-1.5 rounded border border-slate-300 bg-white min-h-[44px] w-full';
+                      return (
+                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs items-end">
+                          <label className="flex flex-col gap-1">Von<select data-contrib-from className={sel} value={from} onChange={(e) => setNewContrib({ ...newContrib, from: e.target.value })}>{participantNames.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+                          <label className="flex flex-col gap-1">An (Zahler)<select data-contrib-to className={sel} value={to} onChange={(e) => setNewContrib({ ...newContrib, to: e.target.value })}>{participantNames.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+                          <label className="flex flex-col gap-1">Betrag €<input data-contrib-amount type="number" inputMode="decimal" min="0" step="1" className={sel} value={newContrib.amountEur} onChange={(e) => setNewContrib({ ...newContrib, amountEur: e.target.value })} /></label>
+                          <label className="flex flex-col gap-1">Datum<input type="date" className={sel} value={newContrib.date} onChange={(e) => setNewContrib({ ...newContrib, date: e.target.value })} /></label>
+                          <label className="flex flex-col gap-1 col-span-2 sm:col-span-1">Notiz<input type="text" className={sel} placeholder="z. B. Anzahlung" value={newContrib.note} onChange={(e) => setNewContrib({ ...newContrib, note: e.target.value })} /></label>
+                          <button type="button" data-contrib-add onClick={add} className="col-span-2 sm:col-span-1 min-h-[44px] rounded bg-blue-700 hover:bg-blue-800 text-white font-bold px-3">Beitrag speichern</button>
+                        </div>
+                      );
+                    })()}
+                  </div>
                   {/* Compensation / Settlement Box + Add Extra Expense */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
                     <div className="bg-emerald-50/70 rounded-xl border border-emerald-200 p-4 space-y-2">
@@ -2000,9 +2068,25 @@ Quelle: ${lt.url}` : '') }] } });
                     </div>
                     {Object.entries(financeSummary.byCard).map(([cardName, stats]) => {
                       const limit = stats.limitEur || 0;
-                      const remaining = limit - stats.total;
+                      const held = stats.held || 0;
+                      const debited = stats.debited || 0;
+                      const remaining = limit - held;
+                      const fmtD = (iso) => iso.split('-').reverse().slice(0, 2).join('.') + '.';
+                      const withDate = stats.bookings.filter((b) => b.chargeIso && b.amountEur > 0).sort((x, y) => x.chargeIso.localeCompare(y.chargeIso));
+                      const noDate = stats.bookings.filter((b) => !b.chargeIso && b.amountEur > 0);
+                      let usage = stats.total;
+                      const rows = withDate.map((b) => { usage -= b.amountEur; return { ...b, after: limit - usage }; });
+                      const setCharge = (ref, iso) => {
+                        if (!ref || isReadOnly) return;
+                        if (ref.kind === 'hotel') {
+                          const st = (tripData.stages || []).map((x, i) => (i === ref.idx ? { ...x, hotel: { ...(x.hotel || {}), cardCharged: iso } } : x));
+                          saveTripData({ ...tripData, stages: st }, iso ? 'Abbuchung eingetragen' : 'Abbuchungsdatum entfernt');
+                        } else {
+                          saveTripData({ ...tripData, [ref.kind]: (tripData[ref.kind] || []).map((x) => (x.id === ref.id ? { ...x, cardCharged: iso } : x)) }, iso ? 'Abbuchung eingetragen' : 'Abbuchungsdatum entfernt');
+                        }
+                      };
                       return (
-                        <div key={cardName} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div key={cardName} data-card-box className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                           <div className="flex justify-between items-center">
                             <span className="bg-emerald-200 text-emerald-950 font-bold text-xs px-2.5 py-1 rounded">
                               {cardName}
@@ -2018,10 +2102,41 @@ Quelle: ${lt.url}` : '') }] } });
                             </div>
                           </div>
                           {limit > 0 && (
-                            <div className="flex justify-between items-center text-[11px] text-slate-600 pt-1 border-t border-slate-200">
-                              <span>Kreditrahmen: {formatEur(limit)}</span>
-                              <span className="font-bold text-emerald-700">Verfügbar: {formatEur(remaining)}</span>
+                            <div data-card-limit className="text-xs text-slate-800 pt-1 border-t border-slate-200 space-y-0.5">
+                              <div className="flex justify-between"><span>Kreditrahmen</span><strong>{formatEur(limit)}</strong></div>
+                              <div className="flex justify-between"><span>Belegt (noch nicht abgebucht)</span><strong>{formatEur(held)}</strong></div>
+                              {debited > 0 && <div className="flex justify-between text-slate-600"><span>Schon abgebucht, Rahmen wieder frei</span><strong>{formatEur(debited)}</strong></div>}
+                              <div className="flex justify-between text-sm text-emerald-800"><span className="font-bold">Jetzt frei</span><strong data-card-free>{formatEur(remaining)}</strong></div>
                             </div>
+                          )}
+                          {(rows.length > 0 || noDate.length > 0) && (
+                            <div data-charge-list className="space-y-1 pt-1 border-t border-slate-200">
+                              <div className="text-xs font-bold text-slate-700">Abbuchungen</div>
+                              {rows.map((b, i) => (
+                                <div key={'d' + i} className="flex items-center justify-between gap-2 text-xs bg-white border border-slate-200 rounded-lg px-2 py-1.5">
+                                  <span className="min-w-0"><strong className={b.debited ? 'text-emerald-800' : 'text-amber-900'}>{fmtD(b.chargeIso)}</strong> {b.debited ? '✓' : 'geplant'} · {b.typeLabel}<span className="block text-slate-600 truncate">{b.label}</span></span>
+                                  <span className="text-right shrink-0"><strong>−{formatEur(b.amountEur)}</strong>{limit > 0 && <span className="block text-slate-600">Rahmen danach {formatEur(b.after)}</span>}</span>
+                                </div>
+                              ))}
+                              {noDate.length > 0 && <div className="text-xs text-slate-700">Ohne Abbuchungsdatum: {noDate.length} {noDate.length === 1 ? 'Buchung' : 'Buchungen'}, zusammen {formatEur(noDate.reduce((a, b) => a + b.amountEur, 0))} (zählen als belegt)</div>}
+                            </div>
+                          )}
+                          {stats.bookings.some((b) => b.ref && b.amountEur > 0) && !isReadOnly && (
+                            <details data-charge-edit className="text-xs">
+                              <summary className="cursor-pointer font-semibold text-blue-800 py-2 min-h-[44px] flex items-center">Abbuchungsdaten eintragen</summary>
+                              <div className="space-y-1.5">
+                                {stats.bookings.filter((b) => b.ref && b.amountEur > 0).map((b, i) => (
+                                  <div key={i} className="bg-white border border-slate-200 rounded-lg p-2 space-y-1.5">
+                                    <div className="flex justify-between gap-2"><span className="min-w-0 truncate">{b.typeLabel}: {b.label}</span><strong className="shrink-0">{formatEur(b.amountEur)}</strong></div>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                      <input type="date" data-charge-date aria-label={'Abbuchung am: ' + b.label} className="px-2 py-1.5 rounded border border-slate-300 min-h-[44px]" value={b.chargeIso || ''} onChange={(e) => setCharge(b.ref, e.target.value)} />
+                                      <button type="button" data-charge-today className="min-h-[44px] px-3 rounded border border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold" onClick={() => setCharge(b.ref, todayIso)}>Heute abgebucht</button>
+                                      {b.chargeIso && <button type="button" className="min-h-[44px] px-3 rounded border border-slate-300 text-slate-700" onClick={() => setCharge(b.ref, '')}>Datum löschen</button>}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </details>
                           )}
                         </div>
                       );

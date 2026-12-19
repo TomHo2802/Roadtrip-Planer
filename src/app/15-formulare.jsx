@@ -21,7 +21,7 @@
         <SpF label="Kreditkarte" name="creditCard" value={item.creditCard || ''} opts={[['', '— bitte wählen —']].concat(cards.concat(cc).map((c) => [c, c]))} />
         <SpF label="Bezahlt von" name="paidBy" value={item.paidBy || people[0]} opts={people.map((n) => [n, n])} />
         <SpF label="Abbuchung angekündigt" name="chargeAnnounced" type="date" free value={item.chargeAnnounced} />
-        <SpF label="Karte belastet am" name="cardCharged" type="date" free value={item.cardCharged} />
+        <SpF label="Abbuchung am (Karte)" name="cardCharged" type="date" free value={item.cardCharged} />
       </>);
     }
     const rtPayOut = (v, old, trip) => { const o = { priceOldEur: rtMoney(v.priceOldEur), priceNewEur: rtMoney(v.priceNewEur), priceUsd: rtMoney(v.priceUsd), prepaid: v.prepaid || 'ja', creditCard: v.creditCard, paidBy: v.paidBy, chargeAnnounced: rtKeepLegacy(v.chargeAnnounced, old.chargeAnnounced), cardCharged: rtKeepLegacy(v.cardCharged, old.cardCharged) };

@@ -792,3 +792,7 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v194
 - Review Paket C (Handy/Tablet, Laptop unverändert): „1-Klick Navi“: nur das erste Ziel mit gefülltem Navigation-Button, die anderen mit Rand, Namen werden umbrochen statt gekürzt; „Wetter“: ein gemeinsamer Hinweis statt sieben leerer Karten; Reiter „Rechner & Listen“ heißt „Rechner“ und die Leiste hat am Rand einen Verlauf als Scroll-Hinweis; Strecken-Rechner ist auf dem Handy eingeklappt und steht unter der Checkliste.
+
+## v195
+- Budget: **Vorab-Beiträge** je Person (von → an Zahler, Betrag, Datum, Notiz). Sie werden im Direkten Ausgleich verrechnet und in den Personenkarten ausgewiesen. Neues Datenfeld `contributions`, ältere Reisedateien bleiben kompatibel.
+- Budget: **Abbuchungstermine** der Kreditkarten. Das bestehende Feld „Karte belastet am“ heißt jetzt „Abbuchung am (Karte)“. Ist das Datum heute oder früher, wird der Betrag nicht mehr auf den Kreditrahmen angerechnet. Je Karte: Rahmen, belegt, bereits abgebucht, jetzt frei, Zeitleiste mit „Rahmen danach“, Schnelleingabe „Heute abgebucht“.
