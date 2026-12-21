@@ -63,6 +63,8 @@
     /* Flug über die Tagesgrenze: Hinflug landet später als er startet, die Etappen beginnen am Landetag */
     const rtDayN = (a, b) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 864e5);
     const rtOutShift = (trip) => { const fl = ((trip && trip.flights) || []).filter((f) => /^hin/i.test(f.direction || '') && rtDeIso(f.departureDate)); if (!fl.length) return 0; const dep = fl.map((f) => rtDeIso(f.departureDate)).sort()[0], arr = fl.map((f) => rtDeIso(f.arrivalDate) || rtDeIso(f.departureDate)).sort().pop(); const d = rtDayN(dep, arr); return d >= 0 && d <= 3 ? d : 0; };
+    /* v209: Datumstext (dateRange) jeder Etappe immer aus der Planer-Kette ableiten, damit alle Ansichten dasselbe zeigen */
+    const rtSyncRanges = (d) => { const st = (d && d.stages) || [], sts = rtStageStarts(st, d && d.meta); let ch = false; const out = st.map((s, i) => { if (!sts[i]) return s; const nr = wzRange(sts[i].a, sts[i].d); if (String(s.dateRange || '').startsWith(nr)) return s; ch = true; return { ...s, dateRange: nr }; }); return ch ? { ...d, stages: out } : d; };
     const rtSyncShift = (d) => { const sh = rtOutShift(d), cur = parseInt((d.meta || {}).arrivalShift, 10) || 0; if (sh === cur) return d; const meta = { ...(d.meta || {}), arrivalShift: sh }; return { ...d, meta, stages: rtRechain(d.stages || [], meta, ((d.stages || [])[0] || {}).fromCity, []) }; };
     /* v168: gebuchte Fluege verriegeln Anreise- und Rueckreisedaten */
     const rtIsoOk = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');

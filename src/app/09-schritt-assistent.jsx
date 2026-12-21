@@ -265,7 +265,7 @@
                 </fieldset>
                 <fieldset data-wz-acts className="rounded-xl border border-slate-200 p-3 space-y-3"><legend className="px-1 text-sm font-bold text-slate-900">★ Aktivitäten pro Tag</legend>
                   {(() => {
-                    const nc = Math.max(1, parseInt(stg.nights, 10) || 1); const rg = parseStageRanges(stages, meta.startDate)[Math.min(sIdx, stages.length - 1)]; const all = stgActs(stg);
+                    const nc = Math.max(1, parseInt(stg.nights, 10) || 1); const rg = parseStageRanges(stages, meta)[Math.min(sIdx, stages.length - 1)]; const all = stgActs(stg);
                     return Array.from({ length: nc }, (_, q) => q + 1).map((k) => {
                       const list = all.filter((x) => x._d === k);
                       return (

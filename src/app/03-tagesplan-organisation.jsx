@@ -56,7 +56,10 @@
     };
 
     // Datumsbereiche der Etappen (dateRange ist Freitext wie "25.03. – 27.03.2024 (Karfreitag)")
-    const parseStageRanges = (stages, tripStart) => {
+    const parseStageRanges = (stages, tripMeta) => {
+      const meta = tripMeta && typeof tripMeta === 'object' ? tripMeta : { startDate: tripMeta || '' }; const tripStart = meta.startDate;
+      /* v209: Ist ein Reisestart gesetzt, gilt dieselbe Berechnung wie im Planer (Start + Anreise-Verschiebung + Nächte), nicht der Freitext der Etappe */
+      if (/^\d{4}-\d{2}-\d{2}$/.test(tripStart || '') && typeof rtStageStarts === 'function') return rtStageStarts(stages, meta).map((x) => (x ? { start: x.a, end: x.d } : null));
       const out = []; let prevEnd = tripStart || null;
       stages.forEach((s) => {
         const dr = String(s.dateRange || ''); const found = [...dr.matchAll(/(\d{1,2})\.(\d{1,2})\.(\d{4})?/g)];
@@ -76,7 +79,7 @@
       return out;
     };
     const buildDays = (trip) => {
-      const stages = trip.stages || []; const ranges = parseStageRanges(stages, trip.meta && trip.meta.startDate); const map = new Map();
+      const stages = trip.stages || []; const ranges = parseStageRanges(stages, trip.meta); const map = new Map();
       stages.forEach((s, i) => {
         const r = ranges[i]; if (!r) return;
         for (let k = 1; ; k++) { const iso = isoAdd(r.start, k); if (iso >= r.end) break; map.set(iso, { iso, kind: 'stay', stage: s, stageIdx: i, dayInStage: k + 1 }); }

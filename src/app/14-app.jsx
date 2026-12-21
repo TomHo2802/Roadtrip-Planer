@@ -173,18 +173,20 @@ function App() {
         localDateDayNumber(todayIso) >= localDateDayNumber(tripData.meta.startDate) &&
         localDateDayNumber(todayIso) <= localDateDayNumber(tripData.meta.endDate);
       useEffect(() => { if (tripIsActiveToday && !(tripData.meta && tripData.meta.tripId === 'demo-florida-v1')) setActiveTab((t) => (t === 'stages' ? 'today' : t)); }, []);
+      useEffect(() => { try { const cur = tripDataRef.current || tripData, r = rtSyncRanges(cur); if (r !== cur) { tripDataRef.current = r; setTripData(r); } } catch (e) {} }, []);
       const todayStages = useMemo(() => {
         if (!tripIsActiveToday) return [];
         const day = localDateDayNumber(todayIso);
-        return (tripData.stages || []).filter(stage => {
-          const start = dateInputValue(stage.dateRange);
+        const chain = rtStageStarts(tripData.stages || [], tripData.meta);
+        return (tripData.stages || []).filter((stage, si) => {
+          const start = chain[si] ? chain[si].a : dateInputValue(stage.dateRange);
           if (!start) return false;
           const startDay = localDateDayNumber(start);
           // An overnight stage covers its arrival date through checkout date.
           const nights = Math.max(0, parseInt(stage.nights, 10) || 0);
           return day >= startDay && day <= startDay + nights;
         });
-      }, [tripData.stages, tripIsActiveToday, todayIso]);
+      }, [tripData.stages, tripData.meta, tripIsActiveToday, todayIso]);
       const todayStageKey = todayStages.map(stage => stage.id).join('|');
       const formattedToday = (() => {
         const [y,m,d] = todayIso.split('-').map(Number);
@@ -305,7 +307,7 @@ function App() {
       // Einheitliche lokale Versionierung. Cloud-Uploads nur über explizite Konflikt-/Sync-Aktion.
       const saveTripData = async (updatedData, toastText = 'Lokal gespeichert!') => {
         if (isReadOnly) { showToast('Ansichtsmodus: Änderungen sind gesperrt.'); return; }
-        try { updatedData = rtSyncShift(updatedData); } catch (e) {}
+        try { updatedData = rtSyncShift(updatedData); } catch (e) {} try { updatedData = rtSyncRanges(updatedData); } catch (e) {}
         { const lockMsg = rtLockViolation(tripDataRef.current || tripData, updatedData); if (lockMsg) { if (window.rtNotice) window.rtNotice(lockMsg); else showToast(lockMsg); return; } }
         let withTimestamp;
         try { validateTripDateValues(updatedData, tripData); withTimestamp = normalizeTrip({ ...updatedData, meta: { ...updatedData.meta, schemaVersion: SCHEMA_VERSION, version: (Number(tripData.meta?.version)||1)+1, lastUpdated: new Date().toISOString() } }); }

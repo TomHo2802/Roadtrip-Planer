@@ -31,7 +31,7 @@
     const icsDT = (iso, hm) => `${icsD(iso)}T${hm.replace(':', '')}00`;
     const icsPlus = (iso, hm, min) => { const [y, mo, d] = iso.split('-').map(Number); const [h, mi] = hm.split(':').map(Number); const t = new Date(Date.UTC(y, mo - 1, d, h, mi + min)); const p = (n) => String(n).padStart(2, '0'); return `${t.getUTCFullYear()}${p(t.getUTCMonth() + 1)}${p(t.getUTCDate())}T${p(t.getUTCHours())}${p(t.getUTCMinutes())}00`; };
     function rtIcsEvents(trip) {
-      const ev = []; const stages = trip.stages || []; const ranges = parseStageRanges(stages, trip.meta && trip.meta.startDate);
+      const ev = []; const stages = trip.stages || []; const ranges = parseStageRanges(stages, trip.meta);
       (trip.flights || []).filter(rtFlightFilled).forEach((f) => { const iso = rtDeIso(f.departureDate), hm = rtHm(f.departureTime); if (!iso) return; ev.push({ uid: 'fl-' + f.id, iso, hm, min: 60, title: `Flug ${[f.airline, f.flightNumber].filter(Boolean).join(' ')} ${[f.from, f.to].filter(Boolean).join(' → ')}`.trim(), desc: [f.direction, f.arrivalTime && `Ankunft ${f.arrivalTime} (Ortszeit)`, f.bookingCode && `Buchungscode ${f.bookingCode}`, f.seats, f.luggage].filter(Boolean).join('\n'), loc: f.from }); });
       (trip.rentalCars || []).filter(rtCarFilled).forEach((c) => {
         const a = rtDeIso(c.pickupDate), b = rtDeIso(c.dropoffDate);
@@ -325,7 +325,7 @@
     const rcRate = (trip) => { const r = Number((trip.meta || {}).exchangeRate); return r > 0 ? r : 0; };
     const rcCur0 = (trip) => { const c = String((trip.meta || {}).currency || ''); if (c && c !== 'EUR') return c; return rcRate(trip) ? 'USD' : 'EUR'; };
     const rcToEur = (trip, amt, cur) => { const a = rtNum(amt); if (cur === 'EUR') return Math.round(a * 100) / 100; const r = rcRate(trip); return r ? Math.round(a / r * 100) / 100 : Math.round(a * 100) / 100; };
-    const rcStageFor = (trip, iso) => { const st = trip.stages || []; const R = parseStageRanges(st, trip.meta && trip.meta.startDate); let best = null; R.forEach((r, i) => { if (r && iso >= r.start && (iso < r.end || (i === st.length - 1 && iso <= r.end))) best = st[i]; }); return best; };
+    const rcStageFor = (trip, iso) => { const st = trip.stages || []; const R = parseStageRanges(st, trip.meta); let best = null; R.forEach((r, i) => { if (r && iso >= r.start && (iso < r.end || (i === st.length - 1 && iso <= r.end))) best = st[i]; }); return best; };
     const rcPeople = (trip) => { const L = (trip.participants || []).map((p) => p.name).filter(Boolean); return L.length ? L : ['Ich']; };
     const rcHolder = (trip, card) => { const c = (trip.creditCards || []).find((x) => x.name === card); const P = rcPeople(trip); return c && P.includes(c.holder) ? c.holder : P[0]; };
     const rcBlobUrl = (blob) => { try { return blob ? URL.createObjectURL(blob) : ''; } catch (e) { return ''; } };

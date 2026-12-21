@@ -838,3 +838,8 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v208
 - Zwischenstopps in der Etappenliste: Pfeile durch den Verschiebegriff ersetzt, die Stopps lassen sich per Ziehen (am Handy gedrückt halten) umsortieren. Der Entfernen-Button bleibt.
+
+## v209
+- Heute, Tagesplan, Buchen und Assistent rechnen die Etappentage jetzt wie der Planer (Reisestart + Anreise-Verschiebung + Nächte) und nicht mehr aus dem Freitext-Datum der Etappe. Bisher zeigte Heute zu wenige oder falsche Tage, wenn der Planer die Nächte oder das Datum geändert hatte.
+- Der Datumstext jeder Etappe wird beim Laden und Speichern automatisch an den Planer angeglichen.
+- Die Erkennung „Heute unterwegs“ nutzt dieselbe Datumskette.
