@@ -92,7 +92,7 @@
               <button type="button" data-readonly-allow data-sos-top onClick={() => setActiveTab('cards')} aria-label="Notfall" title="Notfall" className="rt-sos-btn"><Ic n="sos" size={20} /></button>
               <button type="button" data-readonly-allow data-help-open onClick={rtOpenHelp} aria-label="Hilfe: Erste Schritte" title="Hilfe" className="rt-help-btn">?</button>
               <ThemeSwitch compact />
-              <button type="button" onClick={() => setActiveTab('cloud')} title={status.t} aria-label={status.t} className="rt-stat-btn"><span className="rt-stat-dot" aria-hidden="true" style={{ background: status.c }}>{status.warn ? '!' : '✓'}</span><span className="rt-stat-t">{status.t}</span></button>
+              <button type="button" onClick={() => setActiveTab('cloud')} title={status.t} aria-label={status.t} className={`rt-stat-btn${status.warn ? ' warn' : ''}`}><span className="rt-stat-dot" aria-hidden="true" style={{ background: status.c }}>{status.warn ? '!' : '✓'}</span>{status.warn && <span className="rt-stat-s" aria-hidden="true">{status.t === 'Offline' ? 'Offline' : 'Sichern'}</span>}<span className="rt-stat-t">{status.t}</span></button>
             </div>
           </header>
           <nav className="v18-bottom md:hidden" aria-label="Bereiche (unten)">

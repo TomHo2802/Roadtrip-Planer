@@ -843,3 +843,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 - Heute, Tagesplan, Buchen und Assistent rechnen die Etappentage jetzt wie der Planer (Reisestart + Anreise-Verschiebung + Nächte) und nicht mehr aus dem Freitext-Datum der Etappe. Bisher zeigte Heute zu wenige oder falsche Tage, wenn der Planer die Nächte oder das Datum geändert hatte.
 - Der Datumstext jeder Etappe wird beim Laden und Speichern automatisch an den Planer angeglichen.
 - Die Erkennung „Heute unterwegs“ nutzt dieselbe Datumskette.
+
+## v210
+- Design-Review umgesetzt: Foto-Button in Heute blendet beim Runterscrollen aus; Etappennummer sitzt oben beim Ortsnamen (Laptop); „−“, „+“ und „✕“ sowie Kartenbuttons haben 44 px; Zwischenstopps sind einklappbar („2 Zwischenstopps ohne Übernachtung“); Nächte-Etikett entfällt, wo der Stepper steht; Unterkunfts-Karte in Heute ist am Handy eingeklappt; Kartenbuttons liegen unter der Karte statt darüber; Kopfzeile zeigt „Sichern“ bzw. „Offline“ statt nur „!“; Version steht unter dem Titel; Strecke ohne Einheit bekommt „km“; Schrift mindestens 12 px; doppelte „Noch X Tage“-Anzeige am Laptop entfernt; leere Kilometer-Kachel sagt „noch offen“.

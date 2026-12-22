@@ -343,7 +343,7 @@
       useEffect(() => {
         const L = window.L, map = mapRef.current; if (!L || !map || !grp.current) return; grp.current.clearLayers();
         if (cls === 'route' && pts.length > 1) L.polyline(pts.map((p) => p.g), { color: '#1F4E8C', weight: 3, opacity: 0.85 }).addTo(grp.current);
-        pts.forEach((p) => L.marker(p.g, { title: p.t, icon: L.divIcon({ className: '', html: `<div class="mk2${cls === 'acts' ? ' act' : ''}">${p.n}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(grp.current));
+        pts.forEach((p) => L.marker(p.g, { title: p.t, icon: L.divIcon({ className: '', html: `<div class="mk2${cls === 'acts' ? ' act' : ''}">${p.n}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(grp.current));
         const fit = () => { if (pts.length) { try { map.invalidateSize(); map.fitBounds(L.latLngBounds(pts.map((p) => p.g)), { padding: [40, 40], maxZoom: 15, animate: false }); } catch (e) {} } };
         fit(); const t = setTimeout(fit, 120);
         let ro = null; if (window.ResizeObserver && el.current) { ro = new ResizeObserver(() => fit()); ro.observe(el.current); }
@@ -351,6 +351,22 @@
       }, [sig]);
       if (!pts.length) return null;
       return <div data-day-map className={`rt3-daymap rt3-daymap-${cls}`}><div className="rt3-daymap-h">{label}</div><div className="rt3-daymap-wrap"><div ref={el} className="rt3-daymap-el" role="img" aria-label={label} />{canLock && <div className="rt3-daymap-btns"><button type="button" data-map-free className={free ? 'on' : ''} aria-pressed={free} onClick={() => setFree((v) => !v)}>{free ? 'Karte fixieren' : 'Karte bewegen'}</button><button type="button" data-map-topoint onClick={toPoint}>Zum Punkt</button></div>}</div></div>;
+    }
+    /* v210: Auf dem Handy ist die Unterkunfts-Karte eingeklappt, damit Heute nicht zwei Karten untereinander zeigt */
+    /* v210: Der Foto-Button verschwindet beim Runterscrollen und kommt beim Hochscrollen wieder, damit er keine Inhalte überdeckt */
+    function RtFabAutoHide() {
+      useEffect(() => {
+        let last = 0; const root = document.documentElement;
+        const on = (e) => { const t = e.target, y = t === document || t === document.documentElement || !t ? window.scrollY : (t.scrollTop || 0); if (y > last + 6 && y > 60) root.setAttribute('data-fab-hide', '1'); else if (y < last - 6 || y <= 60) root.removeAttribute('data-fab-hide'); last = y; };
+        document.addEventListener('scroll', on, true);
+        return () => { document.removeEventListener('scroll', on, true); root.removeAttribute('data-fab-hide'); };
+      }, []);
+      return null;
+    }
+    function RtHotelMapToggle({ pts }) {
+      const [open, setOpen] = useState(false);
+      if (!pts || !pts.length) return null;
+      return <div data-hotel-map-toggle><button type="button" data-readonly-allow className="rt3-mapbtn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? 'Karte ausblenden' : 'Unterkunft auf der Karte zeigen'}</button>{open && <RtDayMap pts={pts} cls="hotel" label="Unterkunft und Parkplatz" />}</div>;
     }
     const useWide = () => {
       const q = '(min-width:1100px)'; const [w, setW] = useState(() => window.matchMedia(q).matches);
@@ -377,7 +393,7 @@
       const hotelCard = (
           <section className="rt3-left rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
             <h3 className="text-sm font-bold text-slate-900">Unterkunft: {h.name || stage.toCity}</h3>
-            <RtDayMap pts={hotelPts} cls="hotel" label="Unterkunft und Parkplatz" />
+            {wide ? <RtDayMap pts={hotelPts} cls="hotel" label="Unterkunft und Parkplatz" /> : <RtHotelMapToggle pts={hotelPts} />}
             <div className="text-sm text-slate-700 space-y-0.5">
               {h.address && <div><Ic n="pin" />{h.address}</div>}
               <div>Check-in: <b>{h.checkIn || '—'}</b> · Check-out: <b>{h.checkOut || '—'}</b>{h.cancelUntil ? ` · Storno bis ${h.cancelUntil}` : ''}</div>
@@ -442,7 +458,7 @@
 
           {wide && hotelCard}
 
-          <button type="button" data-readonly-allow data-today-fab aria-label="Kassenzettel fotografieren" title="Kassenzettel" className="rt-fab" onClick={() => window.dispatchEvent(new Event('rt-new-receipt'))}><RtI n="cam" s={24} /></button>
+          <RtFabAutoHide /><button type="button" data-readonly-allow data-today-fab aria-label="Kassenzettel fotografieren" title="Kassenzettel" className="rt-fab" onClick={() => window.dispatchEvent(new Event('rt-new-receipt'))}><RtI n="cam" s={24} /></button>
 
         </div>
       );

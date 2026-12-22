@@ -56,7 +56,7 @@ html[data-dark="1"] .rt2-row.miss .rt2-badge{background:var(--u-acc);color:var(-
 .rt2-date{font-size:12px;color:var(--u-mute);white-space:nowrap}
 .rt2-sub{font-size:13px;color:var(--u-mute);overflow-wrap:anywhere}
 .rt2-sub .m{color:var(--u-miss);font-weight:600}
-.rt2-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#047857;color:#fff;font-size:11px;font-weight:700;font-family:Inter,sans-serif;vertical-align:2px}
+.rt2-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#047857;color:#fff;font-size:12px;font-weight:700;font-family:Inter,sans-serif;vertical-align:2px}
 @media (min-width:1024px){.rt2-open{flex-direction:row;align-items:center;gap:16px}.rt2-open .rt2-top{flex:0 0 38%;flex-direction:column;gap:2px}.rt2-open .rt2-sub{flex:1}}
 /* Liste und Karte nebeneinander am Desktop */
 .rt2-split{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
