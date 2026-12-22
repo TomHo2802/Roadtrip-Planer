@@ -846,3 +846,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v210
 - Design-Review umgesetzt: Foto-Button in Heute blendet beim Runterscrollen aus; Etappennummer sitzt oben beim Ortsnamen (Laptop); „−“, „+“ und „✕“ sowie Kartenbuttons haben 44 px; Zwischenstopps sind einklappbar („2 Zwischenstopps ohne Übernachtung“); Nächte-Etikett entfällt, wo der Stepper steht; Unterkunfts-Karte in Heute ist am Handy eingeklappt; Kartenbuttons liegen unter der Karte statt darüber; Kopfzeile zeigt „Sichern“ bzw. „Offline“ statt nur „!“; Version steht unter dem Titel; Strecke ohne Einheit bekommt „km“; Schrift mindestens 12 px; doppelte „Noch X Tage“-Anzeige am Laptop entfernt; leere Kilometer-Kachel sagt „noch offen“.
+
+## v211
+- Preiswächter von Hand: Auf der Hotelkarte erinnert die App bei gebuchten, noch stornierbaren Hotels einmal pro Woche ans Nachsehen. Preis eintragen, „Heute geprüft“ tippen; ist er niedriger, zeigt die Karte die Ersparnis. Keine automatische Abfrage.

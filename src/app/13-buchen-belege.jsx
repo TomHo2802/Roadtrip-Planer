@@ -14,6 +14,34 @@
       return !!(String(o.bookingCode || '').trim() || (legacy && Number(o.priceNewEur) > 0));
     };
     const rtStorno = (o) => { const iso = rtDeIso(o && o.cancelUntil); if (!iso) return null; const d = rtDaysTo(iso); return { iso, d, txt: d < 0 ? `Storno-Frist am ${rtDm(iso)} vorbei` : d === 0 ? 'Storno nur noch heute' : d <= 7 ? `Storno bis ${rtDm(iso)} · noch ${d} ${d === 1 ? 'Tag' : 'Tage'}` : `Storno bis ${rtDm(iso)}`, warn: d >= 0 && d <= 7, past: d < 0 }; };
+    // Preiswächter von Hand: erinnert bei stornierbaren, gebuchten Hotels einmal pro Woche ans Nachsehen
+    const rtPriceCheck = (h, trip) => {
+      if (!h || !rtBooked('hotel', h, trip) || !(Number(h.priceNewEur) > 0)) return null;
+      const st = rtStorno(h);
+      if (!/flexibel/i.test(h.cancelUntil || '') && !(st && !st.past)) return null;
+      const iso = rtDeIso(h.priceCheckedAt), age = iso ? -rtDaysTo(iso) : null;
+      const seen = Number(h.priceSeenEur) || 0, save = seen > 0 ? Math.round((Number(h.priceNewEur) - seen) * 100) / 100 : 0;
+      return { iso, seen, save: save > 0 ? save : 0, due: age === null || age >= 7 };
+    };
+    function RtPriceCheck({ h, trip, onSave }) {
+      const p = rtPriceCheck(h, trip);
+      const [val, setVal] = React.useState('');
+      if (!p || IS_READ_ONLY_COPY) return null;
+      const n = Number(val.replace(',', '.'));
+      const done = () => { const t = new Date(), z = (x) => String(x).padStart(2, '0'); onSave({ priceCheckedAt: `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}`, priceSeenEur: n > 0 ? n : '' }); setVal(''); };
+      const link = h.bookingLink || h.hotelLink;
+      return (
+        <div data-price-check={p.due ? 'due' : 'ok'} className={`rounded-xl border-2 p-3 space-y-2 text-sm ${p.save ? 'border-emerald-500 bg-emerald-50' : p.due ? 'border-amber-400 bg-amber-50' : 'border-slate-200'}`}>
+          <div className="font-semibold">{p.save ? `Günstiger gesehen: ${formatEur(p.seen)}, du sparst ${formatEur(p.save)}` : p.due ? 'Preis nachsehen' : 'Preis geprüft'}</div>
+          <div>{p.iso ? `Zuletzt am ${rtDm(p.iso)}` : 'Noch nie geprüft'}{p.save ? '. Erst neu buchen, dann die alte Buchung stornieren.' : '. Gleiches Zimmer, Frühstück, Storno und Steuern vergleichen.'}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            {link && /^https?:/i.test(link) && <a href={link} target="_blank" rel="noopener noreferrer" className="font-semibold underline py-2">Buchung öffnen</a>}
+            <input type="text" inputMode="decimal" value={val} onChange={(e) => setVal(e.target.value)} placeholder="Preis heute €" aria-label="Heute gesehener Gesamtpreis in Euro" className="w-32 min-h-[44px] rounded-lg border border-slate-300 px-3" />
+            <button type="button" onClick={done} className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 font-semibold">Heute geprüft</button>
+          </div>
+        </div>
+      );
+    }
     const RT_SVG = {
       plane: <path d="M10.5 3.5l1.5-1 1.5 1V9l7 4v2l-7-2v4.5l2 1.5v1.5L12 20l-3.5 1.5V20l2-1.5V13l-7 2v-2l7-4z" />,
       car: <><path d="M5 16V11l2-5h10l2 5v5" /><path d="M3 16h18v3H3z" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="16.5" cy="19" r="1.5" /></>,

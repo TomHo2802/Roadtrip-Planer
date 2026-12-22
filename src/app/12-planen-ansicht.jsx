@@ -848,6 +848,7 @@
                   {h.creditCard && <div><dt>Karte</dt><dd><RtCardChip name={h.creditCard} cards={trip.creditCards} /></dd></div>}
                   {h.parkingGarageName && <div><dt>Parken</dt><dd>{h.parkingGarageName}</dd></div>}
                 </dl>
+                <RtPriceCheck key={stage.id} h={h} trip={trip} onSave={(o) => put((s) => ({ hotel: { ...(s.hotel || {}), ...o } }), 'Preisprüfung gespeichert')} />
                 <div className="sp3-tog" role="group" aria-label="Leistungen">
                   {[['breakfast', 'Frühstück'], ['parking', 'Parkplatz'], ['prepaid', 'Vorab bezahlt']].map(([k, l]) => { const on = isPositiveValue(h[k]); return <button key={k} type="button" data-hotel-toggle={k} data-on={on ? '1' : '0'} aria-pressed={on} className={`v18-edit-only sp3-tgc ${on ? 'on' : 'off'}`} onClick={() => toggleHotel(k)}>{on ? '✓ ' : '✕ '}{l}</button>; })}
                 </div>
