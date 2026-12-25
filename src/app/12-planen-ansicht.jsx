@@ -685,7 +685,11 @@
       // --- Aktionen
       const nightsC = Math.max(1, nights);
       const actsD = acts.map((a, i) => ({ a, i, d: Math.min(nightsC, Math.max(1, a.day ? parseInt(a.day, 10) || 1 : (i % nightsC) + 1)) }));
-      const shownActs = nightsC >= 2 && day > 0 ? actsD.filter((x) => x.d === day) : actsD;
+      /* v211: Aktionen nach Tag sortieren (innerhalb eines Tages erst mit Uhrzeit, dann ohne, jeweils in der bisherigen Reihenfolge) */
+      const actMin = (a) => { const m = /^(\d{1,2}):(\d{2})/.exec(String((a && a.time) || '')); return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : 99999; };
+      const actsSorted = nightsC >= 2 ? [...actsD].sort((x, y) => x.d - y.d || actMin(x.a) - actMin(y.a) || x.i - y.i) : actsD;
+      const shownActs = nightsC >= 2 && day > 0 ? actsSorted.filter((x) => x.d === day) : actsSorted;
+      const showDayHeads = nightsC >= 2 && day === 0;
       const saveAct = (i, v) => { put((s) => { const L = [...(s.localAttractions || [])]; const o = { ...(i == null ? { id: `loc-${Date.now()}-${Math.floor(Math.random() * 1000)}` } : L[i]), name: v.name, category: v.category, day: v.day || '', time: v.time, priceEur: rtNum(v.priceEur), booked: v.booked, duration: v.duration || '', prio: v.prio || '', resBy: v.resBy || '', address: v.address, gps: v.gps, notes: v.notes }; if (i == null) L.push(o); else L[i] = o; return { localAttractions: L }; }, i == null ? `„${v.name}“ hinzugefügt` : 'Aktion gespeichert'); setEdit(null); };
       const delAct = (i) => { const nm = acts[i] && acts[i].name; put((s) => ({ localAttractions: (s.localAttractions || []).filter((_, k) => k !== i) }), '', `„${nm || 'Aktion'}“ gelöscht`); setEdit(null); setOpenRow(null); };
 
@@ -877,16 +881,16 @@
             {nightsC >= 2 && <div className="sp3-days" role="group" aria-label="Tag wählen">{[0].concat(Array.from({ length: nightsC }, (_, k) => k + 1)).map((d) => <button key={d} type="button" aria-pressed={day === d} onClick={() => setDay(d)}>{d === 0 ? 'Alle Tage' : rtDayLbl(trip, stage, d)}</button>)}</div>}
             <section aria-label="Aktionen vor Ort" className="sp3-card list">
               {!shownActs.length && edit !== 'act:new' && <p className="sp3-empty">{acts.length ? 'An diesem Tag ist nichts geplant.' : `Noch keine Aktionen in ${stage.toCity || 'diesem Ort'}.`}</p>}
-              {shownActs.map(({ a, i, d }) => edit === 'act:' + i ? <div key={a.id || i} className="sp3-in">{actForm(i)}</div> : (
-                <div key={a.id || i} data-row-key={'act:' + i} data-sp-row data-act-row onClick={(e) => pickRow('act:' + i, e)} aria-current={selRow === 'act:' + i ? 'true' : undefined} className={'sp3-row sp3-srow' + (selRow === 'act:' + i ? ' sel' : '')}>
+              {shownActs.map(({ a, i, d }, pos) => <React.Fragment key={a.id || i}>{showDayHeads && (pos === 0 || shownActs[pos - 1].d !== d) && <h3 className="sp3-dayh" data-day-head={d}>{rtDayLbl(trip, stage, d)}</h3>}{edit === 'act:' + i ? <div className="sp3-in">{actForm(i)}</div> : (
+                <div data-row-key={'act:' + i} data-sp-row data-act-row onClick={(e) => pickRow('act:' + i, e)} aria-current={selRow === 'act:' + i ? 'true' : undefined} className={'sp3-row sp3-srow' + (selRow === 'act:' + i ? ' sel' : '')}>
                   <div className="sp3-srow-in">
-                    <span className="sp3-lead">{/^\d{1,2}:\d{2}/.test(String(a.time || '')) ? String(a.time).slice(0, 5) : String(i + 1)}</span>
+                    <span className="sp3-lead">{/^\d{1,2}:\d{2}/.test(String(a.time || '')) ? String(a.time).slice(0, 5) : String(pos + 1)}</span>
                     <span className="sp3-grow"><span className="sp3-rt">{a.name || 'Aktion'}</span>{(()=>{ const sb = [nightsC >= 2 ? `Tag ${d}` : '', /^\d{1,2}:\d{2}/.test(String(a.time || '')) ? '' : a.time, a.category, a.booked, ...rtActTags(a), rtNum(a.priceEur) > 0 ? formatEur(a.priceEur) : ''].filter(Boolean).join(' · '); return sb ? <span className="sp3-mute">{sb}</span> : null; })()}{a.notes && <span className="sp3-mute sp3-clip">{a.notes}</span>}</span>
                     <SpMaps gps={a.gps} address={a.address} name={a.name} label="Karte" />
                     <button type="button" className="sp3-ico v18-edit-only" data-sp-edit aria-label="Aktion bearbeiten" title="Bearbeiten" onClick={() => setEdit('act:' + i)}>✎</button>
                     <button type="button" className="sp3-ico del v18-edit-only" data-sp-del-row aria-label="Aktion löschen" title="Löschen" onClick={() => delAct(i)}>🗑</button>
                   </div>
-                </div>))}
+                </div>)}</React.Fragment>)}
               {edit === 'act:new' ? <div className="sp3-in" key={pre ? pre.gps : 'n'}>{actForm(null)}</div> : <div className="sp3-addrow sp3-chips v18-edit-only"><button type="button" data-sp-add-act className="sp3-chipb pri" onClick={() => setEdit('act:new')}>+ Aktion</button><button type="button" data-do-suggest className="sp3-chipb" onClick={() => window.dispatchEvent(new CustomEvent('rt-assist', { detail: { stageId: stage.id, step: 'do' } }))}>Ideen vorschlagen</button></div>}
             </section>
             {assist('do')}

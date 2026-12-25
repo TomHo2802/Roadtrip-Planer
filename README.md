@@ -849,3 +849,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v211
 - Preiswächter von Hand: Auf der Hotelkarte erinnert die App bei gebuchten, noch stornierbaren Hotels einmal pro Woche ans Nachsehen. Preis eintragen, „Heute geprüft“ tippen; ist er niedriger, zeigt die Karte die Ersparnis. Keine automatische Abfrage.
+
+## v212
+- Etappe öffnen → Aktionen: Bei mehrtägigem Aufenthalt sind die Aktionen unter „Alle Tage“ nach Tag sortiert, mit Überschrift je Tag („Sa 23. Okt“). Innerhalb eines Tages stehen Aktionen mit Uhrzeit zuerst, dann die ohne, jeweils in der bisherigen Reihenfolge. Die Nummern zählen in der angezeigten Reihenfolge.

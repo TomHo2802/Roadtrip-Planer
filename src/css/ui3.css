@@ -103,3 +103,5 @@ html[data-dark="1"] .sp3-undo{background:#EEF1F6;color:#0E1420}
 .sp3 [data-route-calc]:not(#rt-x):not(#rt-y){background:var(--u-card)!important;border-radius:16px!important;padding:10px 16px!important;font-size:13px!important;color:var(--u-mute)!important}
 .sp3 [data-route-calc] select:not(#rt-x):not(#rt-y){min-height:40px!important;border-radius:10px!important;border:1px solid var(--u-line)!important;background:var(--u-bg)!important;color:var(--u-ink)!important;padding:0 8px!important}
 html:not([data-ui="classic"]) [data-stage-list].rt2-page::before{display:none!important}
+.sp3-dayh{margin:12px 0 2px;padding:0 4px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--u-mute,#64748b);text-transform:none}
+.sp3-card.list>.sp3-dayh:first-child{margin-top:2px}
