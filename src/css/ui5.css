@@ -593,3 +593,8 @@ html .rt2-row>.rt2-rail:not(#rt-x){justify-content:flex-start;align-self:stretch
 html .rt2-row>.rt2-rail .rt2-badge:not(#rt-x){margin-top:2px}
 html[data-view="phone"] .v18-mhead>div:first-child:not(#rt-x){display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:0}
 html[data-view="phone"] .v18-mhead .rt-ver:not(#rt-x){margin-left:0;display:block;font-size:12px}
+/* v215: Tagesfarben und Sortieren der Aktionen */
+.sp3-dayh .sp3-dayd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.sp3-dayh .sp3-dayempty{font-weight:400;color:#64748b}
+.sp3-act-row .sp3-lead,[data-act-row] .sp3-lead{min-width:30px;text-align:center}
+.rt2-map .mk2.sm.act[data-day]{box-shadow:0 1px 4px rgba(0,0,0,.45)}

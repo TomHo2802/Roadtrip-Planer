@@ -861,3 +861,7 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v214
 - „Mit Claude planen“: Jeder Vorschlag hat den Button „Auf Karte zeigen“. Alle Vorschläge erscheinen als Punkte in der Karte rechts, der gewählte wird hervorgehoben und zentriert. Der bisherige Karten-Link heißt jetzt „Google Maps“.
+
+## v215
+- Vor Ort, „Alle Tage“: Aktionen lassen sich am Griff ziehen, in der Reihenfolge und über die Tage hinweg. Beim Loslassen unter einer Tagesüberschrift wechselt die Aktion in diesen Tag (auch in einen noch leeren Tag). Innerhalb eines Tages gilt jetzt deine Reihenfolge, nicht mehr die Uhrzeit.
+- Jeder Tag hat eine Farbe (Punkt an der Überschrift, Nummernfeld in der Liste). Die ★-Punkte der Aktionen in der Karte haben dieselbe Farbe.
