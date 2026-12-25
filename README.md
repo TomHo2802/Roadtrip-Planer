@@ -852,3 +852,9 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 
 ## v212
 - Etappe öffnen → Aktionen: Bei mehrtägigem Aufenthalt sind die Aktionen unter „Alle Tage“ nach Tag sortiert, mit Überschrift je Tag („Sa 23. Okt“). Innerhalb eines Tages stehen Aktionen mit Uhrzeit zuerst, dann die ohne, jeweils in der bisherigen Reihenfolge. Die Nummern zählen in der angezeigten Reihenfolge.
+
+## v213
+- „Mit Claude planen“ bei „Ideen vorschlagen“ (Vor Ort) und „Ziele vorschlagen“ (Auf dem Weg), ohne API und ohne Zusatzkosten: Auftrag kopieren, in der Claude-App senden, Antwort einfügen.
+- Prüfung: Koordinaten werden gelesen, fehlende per Ortssuche ergänzt, Warnung bei weiter Entfernung vom Etappenort bzw. von der Strecke, Hinweis „steht schon in der Planung“.
+- „Übernehmen“ trägt Aktion (mit Tag) bzw. Zwischenstopp (mit Umweg) ein; „Nicht interessant“ wird gemerkt und beim nächsten Auftrag mitgegeben.
+- Bestehende Vorschläge (Overpass/Wikipedia) bleiben unverändert.

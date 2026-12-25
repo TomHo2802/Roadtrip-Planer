@@ -924,6 +924,7 @@
           </div>
         </div>
         {open && <div data-assist-panel style={{ order: 1 }} className="v18-edit-only no-print px-4 py-3 bg-[#F5F8FC] border-t border-slate-100">
+          {(open === 'way' || open === 'do') && <ClaudePlanBox kind={open} trip={trip} stage={stage} index={index} onAddStop={onAddStop} onAddLocal={onAddLocal} />}
           {open === 'way' && <StageWayPanel trip={trip} stage={stage} index={index} onAddStop={onAddStop} />}
           {open === 'hotel' && <StageHotelPanel trip={trip} stage={stage} index={index} onSetHotel={onSetHotel} />}
           {open === 'do' && <StageDoPanel trip={trip} stage={stage} index={index} onAddLocal={onAddLocal} />}

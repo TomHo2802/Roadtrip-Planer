@@ -11,6 +11,7 @@
         <div data-section-assist={kind} className="v18-edit-only no-print px-3 sm:px-4 py-2.5 bg-[#F5F8FC] border-b border-slate-200">
           <button type="button" data-readonly-allow data-assist={kind} aria-pressed={open} onClick={() => setOpen(!open)} className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold ${open ? 'bg-[#1F4E8C] border-[#1F4E8C] text-white' : 'bg-white border-slate-300 text-slate-900 hover:border-[#1F4E8C]'}`}>{open ? 'Vorschläge schließen ▴' : `${label} ▾`}</button>
           {open && <div data-assist-panel className="mt-3">
+            {(kind === 'way' || kind === 'do') && <ClaudePlanBox kind={kind} trip={trip} stage={stage} index={index} onAddStop={onAddStop} onAddLocal={onAddLocal} />}
             {kind === 'way' && <StageWayPanel trip={trip} stage={stage} index={index} onAddStop={onAddStop} />}
             {kind === 'hotel' && <StageHotelPanel trip={trip} stage={stage} index={index} onSetHotel={onSetHotel} />}
             {kind === 'do' && <StageDoPanel trip={trip} stage={stage} index={index} onAddLocal={onAddLocal} />}
