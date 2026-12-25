@@ -858,3 +858,6 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 - Prüfung: Koordinaten werden gelesen, fehlende per Ortssuche ergänzt, Warnung bei weiter Entfernung vom Etappenort bzw. von der Strecke, Hinweis „steht schon in der Planung“.
 - „Übernehmen“ trägt Aktion (mit Tag) bzw. Zwischenstopp (mit Umweg) ein; „Nicht interessant“ wird gemerkt und beim nächsten Auftrag mitgegeben.
 - Bestehende Vorschläge (Overpass/Wikipedia) bleiben unverändert.
+
+## v214
+- „Mit Claude planen“: Jeder Vorschlag hat den Button „Auf Karte zeigen“. Alle Vorschläge erscheinen als Punkte in der Karte rechts, der gewählte wird hervorgehoben und zentriert. Der bisherige Karten-Link heißt jetzt „Google Maps“.

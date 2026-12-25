@@ -63,7 +63,9 @@
     }
 
     function ClaudePlanBox({ kind, trip, stage, index, onAddStop, onAddLocal }) {
-      const [wish, setWish] = useState(''); const [paste, setPaste] = useState(''); const [msg, setMsg] = useState(''); const [items, setItems] = useState(null); const [busy, setBusy] = useState(false); const [showPrompt, setShowPrompt] = useState(false);
+      const [wish, setWish] = useState(''); const [paste, setPaste] = useState(''); const [msg, setMsg] = useState(''); const [items, setItems] = useState(null); const [busy, setBusy] = useState(false); const [showPrompt, setShowPrompt] = useState(false); const [selId, setSelId] = useState(null);
+      const mapItems = useMemo(() => (items || []).filter((x) => x.lat != null).map((x) => ({ id: x.id, lat: x.lat, lon: x.lon, label: x.name })), [items]);
+      const showOnMap = (it) => { setSelId(it.id); try { const m = window.__rtMiniMap; if (m) { m.invalidateSize(); m.setView([it.lat, it.lon], Math.max(m.getZoom(), 12), { animate: true }); } } catch (e) {} };
       const prompt = useMemo(() => rtAiPrompt(kind, trip, stage, index, wish), [kind, trip, stage, index, wish]);
       const nights = Math.max(1, parseInt(stage.nights, 10) || 1);
       const have = useMemo(() => new Set(((kind === 'do' ? stage.localAttractions : ((stage.routeToHotel || {}).stopsOnWay)) || []).map((a) => String(a.name || '').toLowerCase())), [kind, stage]);
@@ -106,14 +108,15 @@
           <label className="block text-xs text-slate-700">2. Antwort von Claude hier einfügen<textarea data-ai-paste value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="Antwort einfügen …" style={{ ...ta, marginTop: 4 }} /></label>
           <div className="flex flex-wrap gap-2 items-center"><button type="button" data-readonly-allow data-ai-read onClick={doRead} disabled={busy || !paste.trim()} className="v18-btn pri disabled:opacity-50">{busy ? 'Prüfe …' : 'Vorschläge lesen'}</button></div>
           {msg && <div data-ai-msg role="status" className="text-sm text-slate-800">{msg}</div>}
-          {items && items.length > 0 && <ul data-ai-list className="space-y-2 p-0 m-0 list-none">{items.map((it) => <li key={it.id} data-ai-item className="rounded-xl border border-slate-200 p-3" style={{ listStyle: 'none' }}>
+          {mapItems.length > 0 && <RtSugPush items={mapItems} selId={selId} onSelect={setSelId} anchors={[]} via={null} />}
+          {items && items.length > 0 && <ul data-ai-list className="space-y-2 p-0 m-0 list-none">{items.map((it) => <li key={it.id} data-ai-item className="rounded-xl border border-slate-200 p-3" style={{ listStyle: 'none', borderColor: selId === it.id ? '#1F4E8C' : undefined, boxShadow: selId === it.id ? '0 0 0 2px #1F4E8C33' : undefined }}>
             <div className="font-semibold text-slate-900">{it.name}{it.kategorie ? <span className="text-xs text-slate-500 font-normal"> · {it.kategorie}</span> : null}</div>
             {it.grund && <div className="text-sm text-slate-700 mt-1">{it.grund}</div>}
             <div className="text-xs text-slate-500 mt-1">{[kind === 'do' && it.tag ? `Tag ${Math.min(nights, it.tag)}` : '', kind === 'way' && it.umweg ? `ca. ${it.umweg} min Umweg` : '', it.tageszeit, it.dauer, it.preis ? `${it.preis} (ungefähr)` : ''].filter(Boolean).join(' · ')}</div>
             {it.how === 'suche' && <div className="text-xs text-slate-500 mt-1">Position über die Ortssuche gefunden.</div>}
             {it.dup && <div className="text-xs mt-1" style={{ color: '#7c2d12' }}>Steht schon in der Planung.</div>}
             {it.warn && <div className="text-xs mt-1" data-ai-warn style={{ color: '#9a3412', fontWeight: 600 }}>⚠ {it.warn}</div>}
-            <div className="flex flex-wrap gap-2 mt-2"><button type="button" data-readonly-allow data-ai-adopt onClick={() => adopt(it)} disabled={it.lat == null} className="v18-btn pri disabled:opacity-50">Übernehmen</button><button type="button" data-readonly-allow data-ai-reject onClick={() => reject(it)} className="v18-btn">Nicht interessant</button>{it.lat != null && <a className="v18-btn" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${it.lat},${it.lon}`}>Karte</a>}</div>
+            <div className="flex flex-wrap gap-2 mt-2"><button type="button" data-readonly-allow data-ai-adopt onClick={() => adopt(it)} disabled={it.lat == null} className="v18-btn pri disabled:opacity-50">Übernehmen</button><button type="button" data-readonly-allow data-ai-reject onClick={() => reject(it)} className="v18-btn">Nicht interessant</button>{it.lat != null && <button type="button" data-readonly-allow data-ai-onmap onClick={() => showOnMap(it)} className="v18-btn">{selId === it.id ? 'Auf der Karte ✓' : 'Auf Karte zeigen'}</button>}{it.lat != null && <a className="v18-btn" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${it.lat},${it.lon}`}>Google Maps</a>}</div>
           </li>)}</ul>}
         </div>
       );
