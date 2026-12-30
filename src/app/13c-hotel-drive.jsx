@@ -49,7 +49,8 @@
       const beds = [...all.matchAll(/Bettengröße:\s*([^\n]*?)(?=\s*\(Breite|\n|$)/g)].map((x) => x[1].trim())[0]; const rooms = Object.entries(rn).map(([n0, c]) => `${c} × ${n0}`).join(', '); if (rooms) h.rooms = rooms + (beds ? ` (${beds.replace(/\s*\([^)]*\)/g, '')})` : '');
       const dep = /Schadenskaution von ([A-Z]{3})\s*([\d.,]*\d)/.exec(cols), rem = []; if (dep) rem.push(`Kaution ${dep[2]} ${dep[1]} bei Ankunft.`); if (/Parkplätze stehen kostenfrei/i.test(cols)) rem.push('Parken kostenfrei.'); if (rel) rem.push(`Storno laut Bestätigung: bis zu ${rel} ${rel === 1 ? 'Tag' : 'Tage'} vor der Anreise kostenlos.`); if (rem.length) h.remarks = rem.join(' ');
       const miss = [['stayFrom', 'Reisedatum'], ['priceNewEur', 'Preis in €'], ['cancelUntil', 'Stornofrist'], ['address', 'Adresse']].filter(([k]) => !h[k]).map((q) => q[1]);
-      return { h, miss, notes };
+      if (rtDeIso(h.cancelUntil || '')) notes.push(`Stornofrist zur Sicherheit ${RT_SAFE_DAYS} Tage früher eingetragen.`);
+      return { h: rtSafeCancel(h), miss, notes };
     }
 
     // ---------- Abgleich: PDFs gegen die Einträge ----------
@@ -74,6 +75,7 @@
           used.add(hit.h); const skip = (rtHbDoc(hit.h) || {}).skip || {}, fill = {}, diff = [], legacy = rtHbDoc(hit.h) ? [] : ['breakfast', 'parking'];
           RT_HB_CMP.forEach(([k, l]) => { const v = h[k], o = hit.h[k]; if (v == null || v === '') return; if (o == null || String(o).trim() === '' || (legacy.includes(k) && isPositiveValue(v) && !isPositiveValue(o))) { fill[k] = v; return; } if (!rtHbEq(k, o, v) && String(skip[k] || '') !== String(v)) diff.push({ k, l, old: o, neu: v }); });
           RT_HB_FILL.forEach((k) => { if (h[k] && !String(hit.h[k] == null ? '' : hit.h[k]).trim()) fill[k] = h[k]; });
+          if (h.cancelReal && !hit.h.cancelReal && (fill.cancelUntil || rtHbEq('cancelUntil', hit.h.cancelUntil, h.cancelUntil))) fill.cancelReal = h.cancelReal;
           chk.push({ f, e: hit, fill, diff, link: !rtHbDoc(hit.h) || rtHbDoc(hit.h).id !== f.id, w: rtStayWarn({ ...hit.h, ...h }, sts[hit.i]) });
         } else {
           const gone = stages.some((s) => (s.hotelGone || []).some((q) => (q.document === f.id) || (c && q.code === c)));
@@ -87,7 +89,7 @@
     /* Auswahl anwenden: Favoriten bleiben Favoriten, Neues wird Option (oder Favorit, wenn die Etappe noch kein Hotel hat) */
     function rtHbApply(trip, plan, sel) {
       let stages = (trip.stages || []).map((s) => ({ ...s, hotelOptions: [...(s.hotelOptions || [])] })); const edit = (e, fn) => { stages = stages.map((s) => (s.id !== e.s.id ? s : e.fav ? { ...s, hotel: fn(s.hotel) } : { ...s, hotelOptions: s.hotelOptions.map((o) => (o.oid === e.h.oid ? fn(o) : o)) })); };
-      plan.chk.forEach((c) => { const take = {}, skip = { ...((rtHbDoc(c.e.h) || {}).skip || {}) }; c.diff.forEach((q) => { if (sel.diff[`${rtHbKey(c.e)}|${q.k}`]) { take[q.k] = q.neu; delete skip[q.k]; if (q.k === 'address' && c.f.res.h.gps) take.gps = c.f.res.h.gps; } else skip[q.k] = q.neu; }); edit(c.e, (h) => ({ ...h, ...c.fill, ...take, ...(c.link && !rtBooked('hotel', h, trip) ? { booked: 'ja' } : {}), driveDocument: { id: c.f.id, name: c.f.name, skip } })); });
+      plan.chk.forEach((c) => { const take = {}, skip = { ...((rtHbDoc(c.e.h) || {}).skip || {}) }; c.diff.forEach((q) => { if (sel.diff[`${rtHbKey(c.e)}|${q.k}`]) { take[q.k] = q.neu; delete skip[q.k]; if (q.k === 'cancelUntil') take.cancelReal = c.f.res.h.cancelReal || ''; if (q.k === 'address' && c.f.res.h.gps) take.gps = c.f.res.h.gps; } else skip[q.k] = q.neu; }); edit(c.e, (h) => ({ ...h, ...c.fill, ...take, ...(c.link && !rtBooked('hotel', h, trip) ? { booked: 'ja' } : {}), driveDocument: { id: c.f.id, name: c.f.name, skip } })); });
       plan.lost.forEach((e) => {
         const w = sel.lost[rtHbKey(e)]; if (!w || w === 'later') return;
         if (w === 'keep') { edit(e, (h) => { const { driveDocument, ...r } = h; return r; }); return; }
@@ -116,7 +118,7 @@
       const upd = (g, k, v) => setSel((q) => ({ ...q, [g]: { ...q[g], [k]: v } }));
       const P = plan, okC = P ? P.chk.filter((c) => !c.diff.length && !Object.keys(c.fill).length) : [], chC = P ? P.chk.filter((c) => c.diff.length || Object.keys(c.fill).length) : [];
       const todo = P ? P.neu.some((n) => sel.neu[n.f.id].on && sel.neu[n.f.id].stage) || chC.length > 0 || okC.some((c) => c.link) || P.lost.some((e) => sel.lost[rtHbKey(e)] !== 'later') : false;
-      const lbl = Object.fromEntries(RT_HB_CMP.concat([['gps', 'Kartenposition'], ['rooms', 'Zimmer'], ['priceUsd', 'Preis $'], ['remarks', 'Bemerkungen']]));
+      const lbl = Object.fromEntries(RT_HB_CMP.concat([['gps', 'Kartenposition'], ['rooms', 'Zimmer'], ['priceUsd', 'Preis $'], ['remarks', 'Bemerkungen'], ['cancelReal', 'Stornofrist laut Bestätigung']]));
       return (
         <section data-hotel-drive className="sp3-sec v18-edit-only" aria-label="Buchungsbestätigungen aus Drive"><h2 className="sp3-h">Buchungsbestätigungen</h2><div className="sp3-card">
           <p className="sp3-txt">Liest die PDFs aus dem Drive-Ordner „{RT_HB_FOLDER}“, vergleicht sie mit deinen Hotels und trägt neue ein.</p>
@@ -135,7 +137,7 @@
               {S && q.on && <span className="sp3-mute">{rtHasName(S.hotel) ? `Wird als Option eingetragen. Favorit bleibt „${S.hotel.name}“.` : 'Wird Favorit, dort ist noch kein Hotel eingetragen.'}</span>}
               {n.gone && <span className="sp3-stw">Diese Buchung hast du schon als storniert abgehakt. Die PDF kannst du löschen.</span>}{n.w && q.stage === n.stage && <span className="sp3-stw">⚠ {n.w}</span>}{n.f.res.notes.map((t) => <span key={t} className="sp3-mute">{t}</span>)}{n.f.res.miss.length > 0 && <span className="sp3-stw">Nicht gefunden: {n.f.res.miss.join(', ')}</span>}</div>; })}
             {chC.length > 0 && <h3 className="sp3-dayh">Eintrag weicht ab oder wird ergänzt</h3>}
-            {chC.map((c) => { const k = rtHbKey(c.e), fl = Object.keys(c.fill); return <div key={k} data-hb-diff className="rt-ho"><span><b>{c.e.h.name}</b><span className="sp3-mute">{nm(c.e.s)} · {c.e.fav ? '★ Favorit' : c.e.h.toCancel ? 'noch zu stornieren' : 'Option'}</span></span>{c.diff.map((q) => <label key={q.k} className="rt-hb-l"><input type="checkbox" data-hb-take={q.k} checked={!!sel.diff[`${k}|${q.k}`]} onChange={(e) => upd('diff', `${k}|${q.k}`, e.target.checked)} /><span className="sp3-grow">{q.l}: eingetragen „{rtHbShow(q.k, q.old)}“, Bestätigung „{rtHbShow(q.k, q.neu)}“<span className="sp3-mute">Häkchen setzen, um den Wert aus der Bestätigung zu nehmen</span></span></label>)}{fl.length > 0 && <span className="sp3-mute">Wird ergänzt: {fl.map((q) => lbl[q]).join(', ')}</span>}{c.w && <span className="sp3-stw">⚠ {c.w}</span>}</div>; })}
+            {chC.map((c) => { const k = rtHbKey(c.e), fl = Object.keys(c.fill); return <div key={k} data-hb-diff className="rt-ho"><span><b>{c.e.h.name}</b><span className="sp3-mute">{nm(c.e.s)} · {c.e.fav ? '★ Favorit' : c.e.h.toCancel ? 'noch zu stornieren' : 'Option'}</span></span>{c.diff.map((q) => <label key={q.k} className="rt-hb-l"><input type="checkbox" data-hb-take={q.k} checked={!!sel.diff[`${k}|${q.k}`]} onChange={(e) => upd('diff', `${k}|${q.k}`, e.target.checked)} /><span className="sp3-grow">{q.l}: eingetragen „{rtHbShow(q.k, q.old)}“, {q.k === 'cancelUntil' && c.f.res.h.cancelReal ? `sicherer Vorschlag „${rtHbShow(q.k, q.neu)}“ (laut Bestätigung bis ${rtDm(c.f.res.h.cancelReal)})` : `Bestätigung „${rtHbShow(q.k, q.neu)}“`}<span className="sp3-mute">Häkchen setzen, um diesen Wert zu übernehmen</span></span></label>)}{fl.length > 0 && <span className="sp3-mute">Wird ergänzt: {fl.map((q) => lbl[q]).join(', ')}</span>}{c.w && <span className="sp3-stw">⚠ {c.w}</span>}</div>; })}
             {okC.length > 0 && <><h3 className="sp3-dayh">Stimmt überein</h3>{okC.map((c) => <div key={rtHbKey(c.e)} data-hb-ok className="rt-ho"><span><b>✓ {c.e.h.name}</b><span className="sp3-mute">{nm(c.e.s)} · {c.e.fav ? '★ Favorit' : c.e.h.toCancel ? 'noch zu stornieren' : 'Option'}{Object.keys((rtHbDoc(c.e.h) || {}).skip || {}).length ? ' · deine eigenen Werte bleiben' : ''}</span></span>{c.w && <span className="sp3-stw">⚠ {c.w}</span>}</div>)}</>}
             {P.bad.length > 0 && <><h3 className="sp3-dayh">Nicht automatisch lesbar</h3>{P.bad.map((b) => <div key={b.f.id} data-hb-bad className="rt-ho"><span><b>{b.f.name}</b><span className="sp3-mute">{b.t} Bitte bei der Etappe über „Aus Buchung ausfüllen“ eintragen.</span></span></div>)}</>}
             <div className="sp3-acts">{todo && <button type="button" data-hb-apply className="sp3-btn pri" onClick={apply}>Übernehmen</button>}<button type="button" data-hb-cancel className="sp3-btn" onClick={() => setPlan(null)}>{todo ? 'Abbrechen' : 'Schließen'}</button></div>

@@ -72,7 +72,7 @@
         if (h.name && r.end > r.start) ev.push({ uid: 'h-' + s.id, iso: r.start, end: r.end, allDay: true, title: `Hotel: ${h.name}`, desc: [`Etappe ${i + 1}: ${s.fromCity || ''} → ${s.toCity || ''}`, h.checkIn && `Check-in ${h.checkIn}`, h.checkOut && `Check-out ${h.checkOut}`, rtBooked('hotel', h) ? 'gebucht' : 'noch nicht gebucht'].filter(Boolean).join('\n'), loc: h.address });
         [h, ...rtOptAll(s)].forEach((o) => { /* v216: Fristen aller Buchungen, dazu eine Erinnerung drei Tage vorher */
           const st = rtStorno(o); if (!o.name || !st || st.past || (o.oid && !rtBooked('hotel', o, trip))) return; const id = o.oid || s.id, nm = `${o.name}${o.toCancel ? ' (noch stornieren)' : o.oid ? ' (Option)' : ''}`;
-          const desc = [`Letzter Tag für eine kostenlose Stornierung: ${rtDm(st.iso)}`, `Etappe ${i + 1}: ${s.toCity || ''}`, o.bookingCode && `Buchungscode ${o.bookingCode}`, /^https?:/i.test(o.bookingLink || '') && o.bookingLink].filter(Boolean).join('\n');
+          const desc = [o.cancelReal && rtRealTxt(o) ? `Bis hier stornieren (mit Sicherheitsabstand), ${rtRealTxt(o)}` : `Letzter Tag für eine kostenlose Stornierung: ${rtDm(st.iso)}`, `Etappe ${i + 1}: ${s.toCity || ''}`, o.bookingCode && `Buchungscode ${o.bookingCode}`, /^https?:/i.test(o.bookingLink || '') && o.bookingLink].filter(Boolean).join('\n');
           ev.push({ uid: 'hs-' + id, iso: st.iso, allDay: true, title: `Storno-Frist: ${nm}`, desc, alarm: true });
           if (st.d >= 3) ev.push({ uid: 'hsv-' + id, iso: isoAdd(st.iso, -3), allDay: true, title: `Noch 3 Tage kostenlos stornierbar: ${nm}`, desc, alarm: true });
         });

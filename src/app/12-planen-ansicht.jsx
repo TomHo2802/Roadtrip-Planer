@@ -830,7 +830,7 @@
                 <dl className="sp3-dl">
                   {(h.checkIn || h.checkOut) && <div><dt>Check-in / -out</dt><dd>{[h.checkIn, h.checkOut].filter(Boolean).join(' / ')}</dd></div>}
                   {rtNum(h.priceNewEur) > 0 && <div><dt>Preis</dt><dd>{formatEur(h.priceNewEur)}{h.priceUsd ? ` · $${h.priceUsd}` : ''}</dd></div>}
-                  {rtNoCancel(h) || rtIsFlex(h) ? <div><dt>Storno</dt><dd>{rtCancelTxt(h)}</dd></div> : h.cancelUntil && <div><dt>Storno bis</dt><dd>{(() => { const i = rtDeIso(h.cancelUntil); return i ? `${i.slice(8)}.${i.slice(5, 7)}.${i.slice(0, 4)}` : h.cancelUntil; })()}</dd></div>}
+                  {rtNoCancel(h) || rtIsFlex(h) ? <div><dt>Storno</dt><dd>{rtCancelTxt(h)}</dd></div> : h.cancelUntil && <div><dt>Storno bis</dt><dd>{(() => { const i = rtDeIso(h.cancelUntil); return i ? `${i.slice(8)}.${i.slice(5, 7)}.${i.slice(0, 4)}` : h.cancelUntil; })()}{rtRealTxt(h) && <span className="sp3-mute" data-hotel-real>{rtRealTxt(h)}</span>}</dd></div>}
                   {h.rooms && <div data-hotel-rooms><dt>Zimmer</dt><dd>{h.rooms}</dd></div>}
                   {h.roomPlan && <div data-hotel-roomplan><dt>Wer schläft wo</dt><dd>{h.roomPlan}</dd></div>}
                   {h.creditCard && <div><dt>Karte</dt><dd><RtCardChip name={h.creditCard} cards={trip.creditCards} /></dd></div>}

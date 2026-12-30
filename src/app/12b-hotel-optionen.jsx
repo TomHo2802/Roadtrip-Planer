@@ -11,7 +11,12 @@
     /* v217: abgehakte Stornierungen merken, damit die PDF im Ordner sie nicht wieder einträgt */
     const rtGoneAdd = (s, o) => [...((s && s.hotelGone) || []), { code: String(o.bookingCode || '').replace(/[^a-z0-9]/gi, '').toLowerCase(), document: (o.driveDocument || {}).id || '' }].filter((x) => x.code || x.document).slice(-20);
     const rtDocLink = (h) => (h && h.driveDocument && /^[\w-]{10,}$/.test(h.driveDocument.id || '') ? <a className="sp3-chipb" data-hotel-doc href={`https://drive.google.com/file/d/${h.driveDocument.id}/view`} target="_blank" rel="noopener noreferrer">Bestätigung ↗</a> : null);
-    const rtCancelTxt = (h) => { if (rtIsFlex(h)) return 'jederzeit kostenlos stornierbar'; if (rtNoCancel(h)) return 'nicht kostenlos stornierbar'; const st = rtStorno(h); return st ? st.txt : 'Stornofrist fehlt'; };
+    /* Sicherheitsabstand: ausgelesene Stornofristen werden 3 Tage früher eingetragen, das echte Datum steht in cancelReal */
+    const RT_SAFE_DAYS = 3;
+    const rtSafeCancel = (h) => { const r = rtDeIso(h.cancelUntil || ''); return r ? { ...h, cancelReal: r, cancelUntil: isoAdd(r, -RT_SAFE_DAYS) } : h; };
+    const rtRealTxt = (h) => (h && h.cancelReal && rtDeIso(h.cancelUntil || '') && rtDeIso(h.cancelUntil) !== h.cancelReal ? `laut Bestätigung bis ${rtDm(h.cancelReal)}` : '');
+    const rtCancelTxt = (h) => [rtCancelTxt0(h), rtRealTxt(h)].filter(Boolean).join(' · ');
+    const rtCancelTxt0 = (h) => { if (rtIsFlex(h)) return 'jederzeit kostenlos stornierbar'; if (rtNoCancel(h)) return 'nicht kostenlos stornierbar'; const st = rtStorno(h); return st ? st.txt : 'Stornofrist fehlt'; };
     const rtHotelsSame = (a, b) => { const c = (x) => String((x && x.bookingCode) || '').replace(/[^a-z0-9]/gi, '').toLowerCase(); if (c(a) && c(b)) return c(a) === c(b); return rtNormName(a && a.name) === rtNormName(b && b.name) && !!rtNormName(a && a.name); };
     /* alle gebuchten Hotels der Reise mit Frist, dringendste zuerst */
     const rtHotelBookings = (trip) => {
@@ -83,7 +88,8 @@
         put('breakfast', yes(x.fruehstueck_inklusive)); put('parking', yes(x.parkplatz_vorhanden)); put('prepaid', yes(x.schon_bezahlt));
         put('rooms', str(x.zimmer, 200)); put('bookingCode', str(x.buchungscode, 60)); const u = str(x.buchungslink, 600); if (/^https:\/\//i.test(u)) h.bookingLink = u; put('remarks', str(x.hinweise, 600));
         const miss = [['address', 'Adresse'], ['priceNewEur', 'Preis in €'], ['cancelUntil', 'Stornofrist'], ['bookingCode', 'Buchungscode'], ['checkIn', 'Check-in'], ['checkOut', 'Check-out'], ['breakfast', 'Frühstück'], ['parking', 'Parkplatz']].filter(([k]) => !h[k]).map((q) => q[1]);
-        return { h, miss, notes };
+        if (rtDeIso(h.cancelUntil || '')) notes.push(`Stornofrist zur Sicherheit ${RT_SAFE_DAYS} Tage früher eingetragen, ${rtRealTxt(rtSafeCancel(h))}`);
+        return { h: rtSafeCancel(h), miss, notes };
       }).filter(Boolean);
       return items.length ? { items: items.slice(0, 12) } : { error: 'In der Antwort steht kein Hotel mit Namen.' };
     }
@@ -138,6 +144,7 @@
       ['priceOldEur', 'priceUsd'].forEach((k) => { if (v[k] !== undefined) o[k] = v[k] === '' ? '' : rtNum(v[k]); });
       o.priceNewEur = v.priceNewEur === '' ? '' : rtNum(v.priceNewEur);
       o.cancelUntil = v.cancelMode === 'flex' ? 'Flexibel' : v.cancelMode === 'none' ? 'Nicht stornierbar' : v.cancelUntil;
+      if (o.cancelReal && o.cancelUntil !== old.cancelUntil) delete o.cancelReal;
       ['breakfast', 'parking', 'prepaid'].forEach((k) => { const orig = old[k]; o[k] = v[k] === 'ja' ? (isPositiveValue(orig) ? orig : 'ja') : (orig && !isPositiveValue(orig) ? orig : 'nein'); });
       return o;
     };
