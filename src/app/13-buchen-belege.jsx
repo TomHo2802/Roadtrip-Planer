@@ -137,6 +137,7 @@
             <RtIcsButton trip={trip} />
           </div>
           <RtCancelBoard trip={trip} save={save} goStage={goStage} />
+          <div className="rt3-cols"><RtHotelDrive trip={trip} save={save} goStage={goStage} /></div>
           <div className="rt3-cols">
           {groups.map((g) => { const L = shown.filter((it) => it.grp === g); const all = items.filter((it) => it.grp === g); if (!all.length && g === 'Hotels') return null; return (
             <section key={g} aria-label={g} className="sp3-sec">

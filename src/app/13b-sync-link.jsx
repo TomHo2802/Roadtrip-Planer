@@ -52,6 +52,7 @@
     const rtScriptText = (writeKey) => `// Roadtrip-Planer: Abgleich zwischen Geräten. Einmal einfügen, speichern und als Web-App bereitstellen.
 var WRITE_KEY = '${writeKey}';
 var FILE = 'roadtrip-sync.json';
+var HOTEL_FOLDER = 'Hotel Buchungsbestätigungen'; // PDFs aus diesem Ordner darf nur das Planer-Gerät lesen, nie der Lese-Link
 // Diese Felder bekommen Mitreisende nie zu sehen (Buchungscodes, Karten, Preise, Belege ...):
 var BLOCK = /code|card|price|cost|paid|charge|split|amount|budget|pnr|confirm|ticket|booking|iban|passport|insur|payment|invoice|receipt|document/i;
 function doGet(e) { return out_(handle_((e && e.parameter) || {})); }
@@ -59,6 +60,7 @@ function doPost(e) { var b = {}; try { b = JSON.parse(e.postData.contents); } ca
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function file_() { var it = DriveApp.getFilesByName(FILE); return it.hasNext() ? it.next() : DriveApp.createFile(FILE, JSON.stringify({ version: 0, payload: null }), 'application/json'); }
 function load_() { try { var o = JSON.parse(file_().getBlob().getDataAsString()); return { version: Number(o.version) || 0, payload: o.payload || null }; } catch (x) { return { version: 0, payload: null }; } }
+function hotelFolder_() { var it = DriveApp.getFoldersByName(HOTEL_FOLDER); while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) return f; } return null; }
 function strip_(v) { if (Array.isArray(v)) return v.map(strip_); if (v && typeof v === 'object') { var o = {}; for (var k in v) { if (!BLOCK.test(k)) o[k] = strip_(v[k]); } return o; } return v; }
 function readView_(p) { if (!p) return null; var o = {}; ['meta', 'participants', 'stages', 'flights', 'rentalCars'].forEach(function (k) { if (p[k] !== undefined) o[k] = strip_(p[k]); }); return o; }
 function touch_(p, role) {
@@ -83,6 +85,8 @@ function handle_(p) {
   if (a === 'devices') { var d = {}; try { d = JSON.parse(props.getProperty('DEVICES') || '{}'); } catch (x) {} return { ok: true, now: Date.now(), devices: Object.keys(d).map(function (id) { return { id: id, n: d[id].n, r: d[id].r, t: d[id].t }; }) }; }
   if (a === 'removeDevice') { var e = {}; try { e = JSON.parse(props.getProperty('DEVICES') || '{}'); } catch (x) {} delete e[String(p.value || '')]; props.setProperty('DEVICES', JSON.stringify(e)); return { ok: true }; }
   if (a === 'setReadKey') { props.setProperty('READ_KEY', String(p.value || '')); return { ok: true }; }
+  if (a === 'hotelFiles') { var fo = hotelFolder_(); if (!fo) return { ok: true, folder: false, files: [] }; var L = [], it = fo.getFiles(); while (it.hasNext() && L.length < 60) { var f = it.next(); if (!f.isTrashed()) L.push({ id: f.getId(), name: f.getName(), type: f.getMimeType(), upd: f.getLastUpdated().getTime() }); } return { ok: true, folder: true, files: L }; }
+  if (a === 'hotelFile') { var fd = hotelFolder_(), ff = fd && fd.getFiles(), hit = null; while (ff && ff.hasNext()) { var g = ff.next(); if (g.getId() === String(p.id) && !g.isTrashed()) { hit = g; break; } } if (!hit) return { ok: false, message: 'Datei nicht im Ordner' }; if (hit.getSize() > 8000000) return { ok: false, message: 'Datei zu groß: ' + hit.getName() }; return { ok: true, data: Utilities.base64Encode(hit.getBlob().getBytes()) }; }
   if (a === 'write') {
     var lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {

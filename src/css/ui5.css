@@ -620,3 +620,6 @@ html[data-view="phone"] .v18-mhead .rt-ver:not(#rt-x){margin-left:0;display:bloc
 .rt2-map .mk2.sm.hopt:not(#rt-x){width:26px;height:26px;border-radius:50%;background:#E3F4EA;border:2px dashed #15803D;color:#14532D;display:flex;align-items:center;justify-content:center}
 .rt-ld.hopt{background:#E3F4EA;border:2px dashed #15803D}
 .rt2-map .mk2.sm.hopt:not(#rt-x) svg,.rt2-map .mk2.sm.hopt:not(#rt-x) svg *{stroke:#14532D!important}
+/* v217: Bestätigungen aus Drive */
+.rt-hb-l{display:flex;gap:12px;align-items:flex-start;min-height:44px;font-size:14px;color:var(--u-ink);cursor:pointer}
+.rt-hb-l input{flex:0 0 22px;width:22px;height:22px;margin:2px 0 0}

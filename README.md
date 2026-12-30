@@ -872,3 +872,8 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 - „Aus Buchung ausfüllen“: Auftrag kopieren, Buchungsbestätigung in der Claude-App anhängen, Antwort einfügen. Eine Buchung füllt das Formular, mehrere werden zusammen eingetragen.
 - Kürzeres Hotelformular: Name, Preis, Buchungscode, Stornierung, Status; der Rest liegt unter „Weitere Angaben“. Hotelname aus der Liste wählen füllt Adresse und GPS.
 - „Andere Hotels suchen“ überschreibt ein gebuchtes Hotel nicht mehr, sondern merkt das neue als Option vor.
+
+## v217
+- Buchen → „Bestätigungen prüfen“: liest die PDFs aus dem Drive-Ordner „Hotel Buchungsbestätigungen“ (deutsche Booking.com-Bestätigungen, ohne Claude), vergleicht sie mit den Hotels und trägt neue nach Bestätigung ein. Favoriten bleiben Favoriten, neue Hotels werden Option oder, wenn die Etappe noch keins hat, Favorit.
+- Abweichungen werden angezeigt und nur mit Häkchen übernommen, leere Felder ergänzt. Fehlt eine PDF im Ordner, fragt die App nach: behalten, noch stornieren, entfernen oder später.
+- Braucht einmalig das neue Google-Script (Aktionen `hotelFiles`, `hotelFile`, nur mit Schreibschlüssel). pdf.js 4.10.38 (Apache 2.0) liegt in `pdfjs/` und wird erst beim Prüfen geladen.

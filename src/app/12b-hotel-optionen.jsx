@@ -8,6 +8,9 @@
     const rtOptTodo = (s) => rtOptAll(s).filter((o) => o.toCancel);
     const rtIsFlex = (h) => /flexibel/i.test((h && h.cancelUntil) || '');
     const rtNoCancel = (h) => /nicht (kostenlos )?stornierbar/i.test((h && h.cancelUntil) || '');
+    /* v217: abgehakte Stornierungen merken, damit die PDF im Ordner sie nicht wieder einträgt */
+    const rtGoneAdd = (s, o) => [...((s && s.hotelGone) || []), { code: String(o.bookingCode || '').replace(/[^a-z0-9]/gi, '').toLowerCase(), document: (o.driveDocument || {}).id || '' }].filter((x) => x.code || x.document).slice(-20);
+    const rtDocLink = (h) => (h && h.driveDocument && /^[\w-]{10,}$/.test(h.driveDocument.id || '') ? <a className="sp3-chipb" data-hotel-doc href={`https://drive.google.com/file/d/${h.driveDocument.id}/view`} target="_blank" rel="noopener noreferrer">Bestätigung ↗</a> : null);
     const rtCancelTxt = (h) => { if (rtIsFlex(h)) return 'jederzeit kostenlos stornierbar'; if (rtNoCancel(h)) return 'nicht kostenlos stornierbar'; const st = rtStorno(h); return st ? st.txt : 'Stornofrist fehlt'; };
     const rtHotelsSame = (a, b) => { const c = (x) => String((x && x.bookingCode) || '').replace(/[^a-z0-9]/gi, '').toLowerCase(); if (c(a) && c(b)) return c(a) === c(b); return rtNormName(a && a.name) === rtNormName(b && b.name) && !!rtNormName(a && a.name); };
     /* alle gebuchten Hotels der Reise mit Frist, dringendste zuerst */
@@ -206,14 +209,14 @@
       const drop = (o, t) => put((s) => ({ hotelOptions: rest(s, o.oid) }), '', t);
       const decide = () => { const gone = open.filter((o) => !rtBooked('hotel', o, trip)).length, bk = open.length - gone; put((s) => ({ hotelOptions: (s.hotelOptions || []).filter((o) => o.toCancel || rtBooked('hotel', o, trip)).map((o) => ({ ...o, toCancel: true })) }), '', bk ? `Festgelegt auf „${fav.name}“. ${bk === 1 ? 'Eine Buchung ist' : `${bk} Buchungen sind`} noch zu stornieren.` : `Festgelegt auf „${fav.name}“`); };
       const first = rtHotelBookings({ ...trip, stages: [stage] }).find((x) => !x.todo && x.d != null && x.d >= 0);
-      const link = (o) => (rtLinkOk(o.bookingLink) ? <a className="sp3-chipb" href={o.bookingLink} target="_blank" rel="noopener noreferrer">Buchung ↗</a> : null);
+      const link = (o) => <>{rtLinkOk(o.bookingLink) && <a className="sp3-chipb" href={o.bookingLink} target="_blank" rel="noopener noreferrer">Buchung ↗</a>}{rtDocLink(o)}</>;
       const diff = (o) => { const a = fav ? rtNum(fav.priceNewEur) : 0, b = rtNum(o.priceNewEur); if (!a || !b || a === b) return ''; const d = Math.round(Math.abs(a - b) * 100) / 100; return `${formatEur(d)} ${b < a ? 'günstiger' : 'teurer'} als der Favorit`; };
       return (<>
         {n >= 2 && <div data-ho-multi role="status" className="sp3-warn"><div><b>{n} Hotels für diese Etappe gebucht.</b>{first ? ` Erste Stornofrist: ${rtDm(first.st.iso)}, „${first.h.name}“${first.d <= 30 ? ` (noch ${first.d} ${first.d === 1 ? 'Tag' : 'Tage'})` : ''}.` : ''}</div></div>}
         {todo.length > 0 && <section data-ho-todo aria-label="Noch stornieren" className="sp3-card rt-ho-todo">
           <h2 className="sp3-h2">Noch stornieren</h2>
           <p className="sp3-hint">Die App storniert nicht selbst. Beim Anbieter stornieren, danach hier abhaken.</p>
-          {todo.map((o) => { const st = rtStorno(o); return <div key={o.oid} data-ho-cancel className="rt-ho"><span><b>{o.name}</b><span className="sp3-mute">{[o.priceNewEur ? formatEur(o.priceNewEur) : '', o.bookingCode ? `Code ${o.bookingCode}` : ''].filter(Boolean).join(' · ')}</span><span className={!st || st.warn || st.past ? 'sp3-stw' : 'sp3-mute'}>{rtCancelTxt(o)}</span></span><div className="sp3-acts v18-edit-only">{link(o)}<button type="button" data-ho-cancelled className="sp3-btn sm pri" onClick={() => drop(o, `„${o.name}“ als storniert abgehakt`)}>✓ Ist storniert</button><button type="button" data-ho-keep className="sp3-chipb" onClick={() => mark(o, false)}>Doch behalten</button></div></div>; })}
+          {todo.map((o) => { const st = rtStorno(o); return <div key={o.oid} data-ho-cancel className="rt-ho"><span><b>{o.name}</b><span className="sp3-mute">{[o.priceNewEur ? formatEur(o.priceNewEur) : '', o.bookingCode ? `Code ${o.bookingCode}` : ''].filter(Boolean).join(' · ')}</span><span className={!st || st.warn || st.past ? 'sp3-stw' : 'sp3-mute'}>{rtCancelTxt(o)}</span></span><div className="sp3-acts v18-edit-only">{link(o)}<button type="button" data-ho-cancelled className="sp3-btn sm pri" onClick={() => put((s) => ({ hotelOptions: rest(s, o.oid), hotelGone: rtGoneAdd(s, o) }), '', `„${o.name}“ als storniert abgehakt`)}>✓ Ist storniert</button><button type="button" data-ho-keep className="sp3-chipb" onClick={() => mark(o, false)}>Doch behalten</button></div></div>; })}
         </section>}
         {open.length > 0 && <section data-ho-list aria-label="Weitere Optionen" className="sp3-card">
           <div className="sp3-line"><h2 className="sp3-h2 sp3-grow">Weitere Optionen</h2><span className="sp3-mute">{open.length}</span></div>
@@ -240,7 +243,7 @@
       const todo = B.filter((x) => x.todo); const multi = new Set(((trip && trip.stages) || []).filter((s) => rtActiveCount(s, trip) >= 2).map((s) => s.id));
       const L = B.filter((x) => !x.todo && ((x.st && !x.st.past) || (multi.has(x.s.id) && !rtIsFlex(x.h)))).concat(cars).sort((a, b) => (a.d == null ? 9e4 : a.d < 0 ? 8e4 : a.d) - (b.d == null ? 9e4 : b.d < 0 ? 8e4 : b.d));
       if (!L.length && !todo.length) return null;
-      const done = (x) => { const before = trip; save({ ...trip, stages: trip.stages.map((s) => (s.id === x.s.id ? { ...s, hotelOptions: (s.hotelOptions || []).filter((o) => o.oid !== x.h.oid) } : s)) }, ''); rtUndo(`„${x.h.name}“ als storniert abgehakt`, before); };
+      const done = (x) => { const before = trip; save({ ...trip, stages: trip.stages.map((s) => (s.id === x.s.id ? { ...s, hotelOptions: (s.hotelOptions || []).filter((o) => o.oid !== x.h.oid), hotelGone: rtGoneAdd(s, x.h) } : s)) }, ''); rtUndo(`„${x.h.name}“ als storniert abgehakt`, before); };
       const row = (x) => <div key={x.k} data-cb-row className="rt-cb"><button type="button" data-readonly-allow className="rt-cb-b" disabled={!!x.car} onClick={() => goStage(x.s)}><b>{x.h.name}</b><span className="sp3-mute">{x.car ? 'Mietwagen' : `${String(x.s.toCity || '').split(',')[0]} · ${x.fav ? 'Favorit' : 'Option'}${multi.has(x.s.id) && !x.todo ? ' · mehrfach gebucht' : ''}`}{x.h.bookingCode && x.todo ? ` · Code ${x.h.bookingCode}` : ''}</span></button><span className={!x.st || x.st.warn || x.st.past ? 'sp3-stw' : 'sp3-mute'}>{rtCancelTxt(x.h)}</span>{x.todo && <button type="button" className="sp3-btn sm v18-edit-only" data-cb-done onClick={() => done(x)}>✓ Ist storniert</button>}</div>;
       const shown = all ? L : L.slice(0, 5);
       return (
