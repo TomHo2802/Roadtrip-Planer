@@ -39,17 +39,18 @@
       return [
         'Lies aus meiner Hotel-Buchungsbestätigung die Daten aus. Die Bestätigung hänge ich an (Screenshot, PDF) oder füge sie unten als Text ein. Es können auch mehrere Buchungen sein.',
         `Zum Abgleich: Etappe ${city || '(Ort offen)'}${range && range.a ? `, Anreise ${range.a}, Abreise ${range.d}` : ''}.`,
-        'Falls ich nichts angehängt habe und du auf mein E-Mail-Postfach zugreifen kannst, suche dort die gültigen (nicht stornierten) Buchungsbestätigungen für diesen Ort und Zeitraum.',
+        'Falls ich nichts angehängt habe: Suche in meinem Google Drive (z. B. Ordner „Hotel Buchungsbestätigungen“) und in meinem E-Mail-Postfach, soweit du Zugriff hast, nach gültigen (nicht stornierten) Bestätigungen für diesen Ort und Zeitraum.',
         'Regeln:',
         '- Nur übernehmen, was wirklich in der Bestätigung steht. Was fehlt, ist null. Nichts schätzen oder ergänzen.',
-        '- Datum immer als JJJJ-MM-TT, Uhrzeit als HH:MM (24 Stunden).',
+        '- Datum immer als JJJJ-MM-TT, Uhrzeit als HH:MM (24 Stunden). Fehlt das Jahr, bestimme es aus Wochentag und Reisezeitraum.',
         '- "preis_gesamt" ist der Gesamtpreis für den ganzen Aufenthalt mit Steuern und Gebühren, "waehrung" als Kürzel (EUR, USD).',
-        '- "kostenlos_stornierbar_bis" ist der letzte Tag, an dem ich kostenlos stornieren kann. Endet die Frist vor 12 Uhr mittags, nimm den Tag davor.',
+        '- "kostenlos_stornierbar_bis" ist der letzte Tag, an dem ich kostenlos stornieren kann. Endet die Frist vor 12 Uhr mittags, nimm den Tag davor. Steht dort nur „bis X Tage vor Anreise“, rechne das Datum aus und nimm im Zweifel den früheren Tag; den Originalwortlaut schreibst du in "hinweise".',
+        '- "gps" nur, wenn Koordinaten in der Bestätigung stehen, umgerechnet in Dezimalgrad als "36.59090,-121.89587". "preis_usd" nur, wenn zusätzlich ein Betrag in US-Dollar genannt ist.',
         '- "stornierung" ist "frist", "jederzeit", "nicht_moeglich" oder null.',
-        '- Keine Kreditkartennummern ausgeben.',
+        '- Keine Kreditkartennummern und keine PIN ausgeben.',
         'Antworte ausschließlich mit einem JSON-Codeblock in genau diesem Format:',
         '```json',
-        '{"hotels":[{"name":"","adresse":"","anreise":"2027-10-18","abreise":"2027-10-20","checkin_ab":"15:00","checkout_bis":"11:00","preis_gesamt":0,"waehrung":"EUR","stornierung":"frist","kostenlos_stornierbar_bis":"2027-10-10","fruehstueck_inklusive":null,"parkplatz_vorhanden":null,"schon_bezahlt":null,"zimmer":"","buchungscode":"","buchungslink":null,"hinweise":""}]}',
+        '{"hotels":[{"name":"","adresse":"","gps":null,"anreise":"2027-10-18","abreise":"2027-10-20","checkin_ab":"15:00","checkout_bis":"11:00","preis_gesamt":0,"waehrung":"EUR","preis_usd":null,"stornierung":"frist","kostenlos_stornierbar_bis":"2027-10-10","fruehstueck_inklusive":null,"parkplatz_vorhanden":null,"schon_bezahlt":null,"zimmer":"","buchungscode":"","buchungslink":null,"hinweise":""}]}',
         '```',
       ].join('\n');
     }
@@ -65,6 +66,7 @@
         if (!x || typeof x !== 'object') return null; const name = str(x.name, 120); if (!name) return null;
         const h = { name, booked: 'ja' }, notes = [], put = (k, v) => { if (v !== '' && v != null) h[k] = v; };
         put('address', str(x.adresse, 240)); put('stayFrom', day(x.anreise)); put('stayTo', day(x.abreise)); put('checkIn', hm(x.checkin_ab)); put('checkOut', hm(x.checkout_bis));
+        { const g = parseGps(str(x.gps, 60)); if (g && Math.abs(g[0]) <= 90 && Math.abs(g[1]) <= 180) h.gps = `${g[0].toFixed(5)}, ${g[1].toFixed(5)}`; } if (num(x.preis_usd)) h.priceUsd = num(x.preis_usd);
         const p = num(x.preis_gesamt), cur = (str(x.waehrung, 8).toUpperCase() || 'EUR').replace('€', 'EUR').replace('US$', 'USD').replace('$', 'USD');
         if (p) {
           if (cur === 'EUR') h.priceNewEur = p;
@@ -101,7 +103,7 @@
       };
       const all = async () => {
         const L = list.filter((x) => !x.dup), out = [];
-        for (let i = 0; i < L.length; i++) { setBusy(`Adresse ${i + 1} von ${L.length} wird gesucht …`); const g = navigator.onLine ? await rtHotelGeo(L[i].h, stage) : {}; out.push({ ...L[i].h, ...(g.gps ? { gps: g.gps } : {}) }); }
+        for (let i = 0; i < L.length; i++) { setBusy(`Adresse ${i + 1} von ${L.length} wird gesucht …`); const g = navigator.onLine ? await rtHotelGeo(L[i].h, stage) : {}; out.push({ ...L[i].h, ...(!L[i].h.gps && g.gps ? { gps: g.gps } : {}) }); }
         setBusy(''); onMany(out);
       };
       if (!open) return <div className="sp3-acts v18-edit-only"><button type="button" data-hi-open className="sp3-btn soft" onClick={() => { setOpen(true); setMsg(''); }}>Aus Buchung ausfüllen</button></div>;
@@ -143,7 +145,7 @@
       const [geo, setGeo] = useState('');
       const fill = async (it) => {
         const f = box.current && box.current.querySelector('[data-sp-form]'); const cur = f ? rtHotelFromForm(spRead(f), st.h) : (st.h || {});
-        const moved = it.h.address && it.h.address !== cur.address; const nh = { ...cur, ...it.h, ...(moved ? { gps: '' } : {}) };
+        const moved = it.h.address && it.h.address !== cur.address; const nh = { ...cur, ...it.h, ...(moved && !it.h.gps ? { gps: '' } : {}) };
         setSt({ n: st.n + 1, h: nh, info: it }); setGeo(''); setTimeout(() => { const e = box.current && box.current.querySelector('[data-hi-done]'); if (e) e.scrollIntoView({ block: 'center' }); }, 60);
         if (nh.gps || !navigator.onLine) return; setGeo('Adresse wird auf der Karte gesucht …'); const g = await rtHotelGeo(nh, stage); if (!alive.current) return;
         const el = box.current && box.current.querySelector('[data-sp-form] [name="gps"]'); if (g.gps && el && !el.value.trim()) el.value = g.gps; setGeo(g.gps ? 'Position auf der Karte gefunden.' : g.warn ? `⚠ ${g.warn}` : 'Position nicht gefunden. Bitte die Adresse unter „Weitere Angaben“ aus der Liste wählen.');
