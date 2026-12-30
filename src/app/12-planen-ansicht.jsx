@@ -223,6 +223,7 @@
       ((trip && trip.stages) || []).forEach((s, si) => {
         (s.localAttractions || []).forEach((a, ai) => { const g = parseGps(a.gps || ''); if (!g) { noGps++; return; } const why = [!String(a.name || '').trim() ? 'Name' : '', !String(a.time || '').trim() ? 'Uhrzeit' : ''].filter(Boolean); const nn = Math.max(1, parseInt(s.nights, 10) || 1); const dd = Math.min(nn, Math.max(1, a.day ? parseInt(a.day, 10) || 1 : (ai % nn) + 1)); extra.push({ g, kind: 'act', row: 'act:' + ai, tab: 'do', id: s.id, name: a.name || 'Aktion', ok: !why.length, why, day: dd, dayCol: nn >= 2 ? rtDayColor(dd) : '' }); });
         ((s.routeToHotel || {}).stopsOnWay || []).forEach((a, ai) => { const g = parseGps(a.gps || ''); if (!g) { noGps++; return; } const why = [!String(a.name || '').trim() ? 'Name' : '', !String(a.time || '').trim() ? 'Zeitpunkt' : ''].filter(Boolean); extra.push({ g, kind: 'stop', n: (si + 1) + String.fromCharCode(97 + ai), row: 'stop:' + ai, tab: 'way', id: s.id, name: a.name || 'Stopp', ok: !why.length, why }); });
+        if (stageId && !pickKind) rtOptOpen(s).forEach((o) => { const g = parseGps(o.gps || ''); if (g) extra.push({ g, kind: 'hopt', row: 'hopt:' + o.oid, tab: 'hotel', id: s.id, name: `Option: ${o.name}${rtNum(o.priceNewEur) > 0 ? ', ' + formatEur(o.priceNewEur) : ''}`, ok: true, why: [] }); });
       });
       const TR = ['out', 'back'].filter((k) => !onlyKind || k === onlyKind).map((k) => ({ k, ...rtTravelMapPts(trip, k) })).map((t) => ({ ...t, pts: t.pts.filter((q) => !pts.some((p) => haversineM(p.g, q.g) < 150)) }));
       const [foc, setFoc] = useState(null); useEffect(() => { const f = (ev) => { const d = ev.detail || {}; setFoc(d.row ? { id: d.stageId, row: d.row } : null); }; window.addEventListener('rt-map-focus', f); return () => window.removeEventListener('rt-map-focus', f); }, []);
@@ -259,7 +260,7 @@
         TR.forEach((t) => {
           t.pts.forEach((q) => L.marker(q.g, { title: q.ok ? q.label : `${q.label} (Uhrzeit fehlt)`, zIndexOffset: -100, icon: L.divIcon({ className: '', html: `<div class="mk2 tr ${q.ok ? 'ok' : 'bad'}" data-map-travel="${t.k}" data-map-ico="${rtIcoOf(q.type)}">${rtIcoSvg(rtIcoOf(q.type), 16)}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }).on('click', () => jump(RT_TRAVEL_ID[t.k], 'way', q.row)).addTo(grp.current));
         });
-        extra.forEach((e) => { const isSel = !!(foc && foc.id === e.id && foc.row === e.row); L.marker(e.g, { title: e.ok ? e.name : `${e.name} (fehlt: ${e.why.join(', ')})`, zIndexOffset: isSel ? 1000 : -50, draggable: !!pickKind && !document.documentElement.hasAttribute('data-roadtrip-readonly'), icon: L.divIcon({ className: '', html: `<div class="mk2 sm ${isSel ? 'sel ' : ''}${e.kind} ${e.kind === 'stop' ? 'rs' : (e.ok ? 'ok' : 'bad')}" data-map-${e.kind}${e.dayCol ? ` data-day="${e.day}" style="background:${e.dayCol};border-color:#fff;color:#fff"` : ''}>${e.kind === 'act' ? '★' : (e.n || '')}</div>`, iconSize: e.kind === 'stop' ? [26, 18] : [18, 18], iconAnchor: e.kind === 'stop' ? [13, 9] : [9, 9] }) }).on('click', () => jump(e.id, e.tab, e.row)).on('dragend', (ev) => { const q = ev.target.getLatLng(); window.dispatchEvent(new CustomEvent('rt-map-move', { detail: { stageId: e.id, row: e.row, lat: +q.lat.toFixed(5), lon: +q.lng.toFixed(5) } })); }).addTo(grp.current); });
+        extra.forEach((e) => { const isSel = !!(foc && foc.id === e.id && foc.row === e.row); L.marker(e.g, { title: e.ok ? e.name : `${e.name} (fehlt: ${e.why.join(', ')})`, zIndexOffset: isSel ? 1000 : -50, draggable: !!pickKind && !document.documentElement.hasAttribute('data-roadtrip-readonly'), icon: L.divIcon({ className: '', html: `<div class="mk2 sm ${isSel ? 'sel ' : ''}${e.kind} ${e.kind === 'stop' ? 'rs' : (e.ok ? 'ok' : 'bad')}" data-map-${e.kind}${e.dayCol ? ` data-day="${e.day}" style="background:${e.dayCol};border-color:#fff;color:#fff"` : ''}>${e.kind === 'act' ? '★' : e.kind === 'hopt' ? rtIcoSvg('hotel', 14) : (e.n || '')}</div>`, iconSize: e.kind === 'stop' ? [26, 18] : e.kind === 'hopt' ? [26, 26] : [18, 18], iconAnchor: e.kind === 'stop' ? [13, 9] : e.kind === 'hopt' ? [13, 13] : [9, 9] }) }).on('click', () => jump(e.id, e.tab, e.row)).on('dragend', (ev) => { const q = ev.target.getLatLng(); window.dispatchEvent(new CustomEvent('rt-map-move', { detail: { stageId: e.id, row: e.row, lat: +q.lat.toFixed(5), lon: +q.lng.toFixed(5) } })); }).addTo(grp.current); });
         pts.forEach((p) => { if (p.ret) return; L.marker(p.g, { title: p.miss ? `${p.name} (fehlt: ${p.why.join(', ')})` : p.name, zIndexOffset: 100, icon: L.divIcon({ className: '', html: `<div class="mk2 hot ${p.hot ? 'ok' : 'yel'}" data-map-stage="${p.i + 1}" data-map-ico="hotel" data-hotel-set="${p.hot ? 1 : 0}">${rtIcoSvg('hotel', 17)}<b>${p.i + 1}</b></div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).on('click', () => jump(p.id, p.why && p.why.includes('Hotel') ? 'hotel' : p.why && p.why.includes('Strecke') ? 'way' : 'hotel', null)).addTo(grp.current); });
         const drawHint = () => { if (!hint.current) return; hint.current.clearLayers(); TR.forEach((t) => { if (!t.ref || !t.anchor) return; const a = map.latLngToContainerPoint(t.anchor), r = map.latLngToContainerPoint(t.ref); const dx = r.x - a.x, dy = r.y - a.y, len = Math.hypot(dx, dy); if (len < 40) return; const f = Math.min(1, 90 / len); const end = map.containerPointToLatLng(L.point(a.x + dx * f, a.y + dy * f)); L.polyline([t.anchor, end], { color: '#64748B', weight: 3, opacity: 0.9, dashArray: '2 8', lineCap: 'round', interactive: false }).addTo(hint.current); }); };
         const allG = [...pts.map((p) => p.g), ...extra.map((e) => e.g), ...TR.flatMap((t) => t.pts.map((q) => q.g))];
@@ -275,7 +276,7 @@
           {pickKind && tileErr && <p className="m-0 text-xs" data-map-tileerr style={{ color: '#B45309' }}>Die Kartenbilder laden gerade nicht (offline oder zu stark vergrößert). Der Klick zählt trotzdem, die Koordinaten stehen links im Formular. Mit − herauszoomen hilft meist.</p>}
           {pickKind && <><button type="button" data-map-pick aria-pressed={armed} onClick={() => { moved.current = true; if (tmpMk.current && mapRef.current) { try { mapRef.current.removeLayer(tmpMk.current); } catch (e) {} tmpMk.current = null; setPicked(null); } setArmed((v) => !v); }} className={`v18-btn v18-edit-only justify-center${armed ? ' pri' : ''}`}>{armed ? 'Tippe jetzt auf die Karte …' : (pickKind === 'act' ? 'Ort auf der Karte wählen (neue Aktion)' : 'Ort auf der Karte wählen (neuer Stopp)')}</button><p className="text-xs text-slate-600 m-0 v18-edit-only" data-map-pick-hint>Vorhandene Punkte lassen sich mit gedrückter Maustaste oder per Finger verschieben, die Koordinaten werden dabei übernommen.</p></>}
           <div ref={el} className="rt2-map" role="img" aria-label="Karte der Etappen. Ein Klick auf einen Punkt öffnet die Etappe." />
-          <p data-map-legend className="text-xs text-slate-700 m-0 flex flex-wrap gap-x-3 gap-y-1 items-center"><span><i className="rt-ld ok" /> Übernachtung mit Hotel</span><span><i className="rt-ld yel" /> Übernachtung, Hotel fehlt noch</span><span><i className="rt-ld rs" /> Stopp unterwegs (Zahl: Reihenfolge)</span><span><RtIco n="plane" /> Flughafen</span><span><RtIco n="car" /> Mietwagen</span><span>★ Aktion (Farbe = Tag)</span></p>
+          <p data-map-legend className="text-xs text-slate-700 m-0 flex flex-wrap gap-x-3 gap-y-1 items-center"><span><i className="rt-ld ok" /> Übernachtung mit Hotel</span><span><i className="rt-ld yel" /> Übernachtung, Hotel fehlt noch</span><span><i className="rt-ld rs" /> Stopp unterwegs (Zahl: Reihenfolge)</span><span><RtIco n="plane" /> Flughafen</span><span><RtIco n="car" /> Mietwagen</span><span>★ Aktion (Farbe = Tag)</span>{extra.some((e) => e.kind === 'hopt') && <span data-legend-hopt><i className="rt-ld hopt" /> Weitere Hotel-Option</span>}</p>
           {noGps > 0 && <p className="text-xs text-slate-600 m-0" data-map-nogps>{noGps === 1 ? '1 Aktion oder Stopp hat' : `${noGps} Aktionen oder Stopps haben`} noch keine Koordinaten und fehlt auf der Karte.</p>}
           {pts.length < ((trip && trip.stages) || []).length && <p className="text-xs text-slate-600 m-0">{((trip && trip.stages) || []).length - pts.length === 1 ? '1 Etappe hat' : `${((trip && trip.stages) || []).length - pts.length} Etappen haben`} noch keine Koordinaten und {((trip && trip.stages) || []).length - pts.length === 1 ? 'fehlt' : 'fehlen'} auf der Karte.</p>}
           {!pickKind && <button type="button" data-readonly-allow onClick={() => { const b = document.querySelector('[data-route-edit]'); if (b) b.click(); }} className="v18-btn v18-edit-only justify-center">Route auf der Karte bearbeiten</button>}
@@ -326,7 +327,7 @@
     }
 
     // kleines Formularfeld (ungesteuert, wird beim Speichern ausgelesen)
-    function SpF({ label, name, value, type, place, ph, rows, wide, opts, suffix, free, inTrip }) {
+    function SpF({ label, name, value, type, place, near, ph, rows, wide, opts, suffix, free, inTrip }) {
       const id = useRef('spf-' + Math.random().toString(36).slice(2)).current;
       if (type === 'time') return (<label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span><RtTimeIn name={name} value={value} suffix={suffix} /></label>);
       if (type === 'date') {
@@ -338,14 +339,14 @@
         <label htmlFor={id} className={`sp3-f${wide ? ' wide' : ''}`}><span>{label}</span>
           {opts ? <select id={id} name={name} defaultValue={value == null ? '' : String(value)}>{opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
             : rows ? <textarea id={id} name={name} rows={rows} defaultValue={value || ''} placeholder={ph || ''} />
-            : <input id={id} name={name} type={type === 'number' ? 'text' : (type || 'text')} inputMode={type === 'number' ? 'decimal' : undefined} defaultValue={value == null ? '' : String(value)} placeholder={ph || ''} data-place={place || undefined} autoComplete="off" />}
+            : <input id={id} name={name} type={type === 'number' ? 'text' : (type || 'text')} inputMode={type === 'number' ? 'decimal' : undefined} defaultValue={value == null ? '' : String(value)} placeholder={ph || ''} data-place={place || undefined} data-place-near={near || undefined} autoComplete="off" />}
         </label>
       );
     }
     const spRead = (form) => { const o = {}; Array.from(form.elements).forEach((el) => { if (el.name) o[el.name] = el.value.trim(); }); return o; };
     function SpForm({ title, onSave, onCancel, onDelete, delLabel, extra, children }) {
       const ref = useRef(null);
-      useEffect(() => { const f = ref.current && ref.current.querySelector('input,textarea,select'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }, []);
+      useEffect(() => { if (ref.current && ref.current.parentElement && ref.current.parentElement.querySelector('[data-hotel-import],[data-hi-done]')) return; const f = ref.current && ref.current.querySelector('input,textarea,select'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }, []);
       return (
         <form ref={ref} data-sp-form className="sp3-form" onSubmit={(e) => { e.preventDefault(); onSave(spRead(e.currentTarget)); }} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onCancel(); } }}>
           {title && <h3>{title}</h3>}
@@ -680,9 +681,11 @@
       const dndStops = rtUseDragSort(stops.length, reorderStop, !IS_READ_ONLY_COPY && edit === null);
       const moveStop_unused = (i, d) => { const j = i + d; if (j < 0 || j >= stops.length) return; put((s) => { const L = [...((s.routeToHotel || {}).stopsOnWay || [])]; const t = L[i]; L[i] = L[j]; L[j] = t; return { routeToHotel: { ...(s.routeToHotel || {}), stopsOnWay: L } }; }, 'Reihenfolge geändert'); setOpenRow('stop:' + j); };
       // --- Hotel
-      const rtHotelExtra = (v) => { const o = {}; ['bookingCode', 'bookingLink', 'hotelLink', 'rating', 'creditCard', 'chargeAnnounced', 'cardCharged', 'parkingGarageName', 'parkingGarageAddress', 'parkingGarageGps'].forEach((k) => { if (v[k] !== undefined) o[k] = v[k]; }); ['priceOldEur', 'priceUsd'].forEach((k) => { if (v[k] !== undefined) o[k] = v[k] === '' ? '' : rtNum(v[k]); }); return o; };
-      const hotelBase = () => ({ name: '', rating: '', address: '', gps: '', checkIn: '', checkOut: '', breakfast: '', parking: '', cancelUntil: '', priceOldEur: '', priceNewEur: '', priceUsd: '', prepaid: '', creditCard: '', paidBy: '', splitAmong: [], parkingGarageName: '', parkingGarageAddress: '', parkingGarageGps: '', remarks: '', chargeAnnounced: '', cardCharged: '' });
-      const saveHotel = (v) => { put((s) => ({ hotel: { ...hotelBase(), ...(s.hotel || {}), name: v.name, address: v.address, gps: v.gps, checkIn: v.checkIn, checkOut: v.checkOut, priceNewEur: v.priceNewEur === '' ? '' : rtNum(v.priceNewEur), cancelUntil: v.cancelMode === 'flex' ? 'Flexibel' : v.cancelUntil, rooms: v.rooms || '', roomPlan: v.roomPlan || '', remarks: v.remarks, ...['breakfast', 'parking', 'prepaid'].reduce((o, k) => { const orig = (s.hotel || {})[k]; o[k] = v[k] === 'ja' ? (isPositiveValue(orig) ? orig : 'ja') : (orig && !isPositiveValue(orig) ? orig : 'nein'); return o; }, {}), ...rtHotelExtra(v) } }), `Hotel „${v.name || 'ohne Namen'}“ gespeichert`); setEdit(null); };
+      const hRange = rtStageStarts(stages, trip.meta)[idx] || null, hOpts = stage.hotelOptions || [];
+      const optEdit = /^hopt:/.test(edit || '') ? edit.slice(5) : '', optOld = optEdit && optEdit !== 'new' ? hOpts.find((o) => o.oid === optEdit) : null;
+      const saveHotel = (o) => { put(() => ({ hotel: o }), `Hotel „${o.name}“ gespeichert`); setEdit(null); };
+      const saveOpt = (o) => { put((s) => ({ hotelOptions: optOld ? (s.hotelOptions || []).map((x) => (x.oid === optOld.oid ? { ...o, oid: x.oid, toCancel: x.toCancel } : x)) : [...(s.hotelOptions || []), { ...o, oid: rtOid() }] }), `„${o.name}“ als Option gespeichert`); setEdit(null); };
+      const addBookings = (L) => { if (!L.length) return; put((s) => { const free = !rtHasName(s.hotel); return { ...(free ? { hotel: { ...RT_HOTEL_BASE, ...L[0] } } : {}), hotelOptions: [...(s.hotelOptions || []), ...L.slice(free ? 1 : 0).map((o) => ({ ...RT_HOTEL_BASE, ...o, oid: rtOid() }))] }; }, '', L.length === 1 ? `„${L[0].name}“ eingetragen` : `${L.length} Buchungen eingetragen`); setEdit(null); };
       const toggleHotel = (k) => put((s) => ({ hotel: { ...(s.hotel || {}), [k]: isPositiveValue((s.hotel || {})[k]) ? 'nein' : 'ja' } }), '');
       const delHotel = () => { const nm = h && h.name; put(() => ({ hotel: null }), '', `Hotel „${nm || 'ohne Namen'}“ entfernt`); setEdit(null); };
       // --- Aktionen
@@ -815,53 +818,19 @@
 
           {tabNow === 'hotel' && <div data-sp-tab="hotel" className="sp3-body">
             {edit === 'hotel' ? (
-              <section aria-label="Hotel bearbeiten" className="sp3-card">
-                <SpForm title={hasHotel ? 'Hotel bearbeiten' : 'Hotel eintragen'} onSave={saveHotel} onCancel={() => setEdit(null)} onDelete={h ? delHotel : null} delLabel="Hotel entfernen">
-                  <SpF label="Name" name="name" value={h && h.name} wide />
-                  <SpF label="Adresse" name="address" value={h && h.address} place="addr" wide />
-                  <SpF label="GPS" name="gps" value={h && h.gps} ph="GPS-Koordinaten (z. B. 47.27, 11.40)" />
-                  <SpF label="Preis € (gesamt)" name="priceNewEur" value={h && h.priceNewEur} type="number" />
-                  <SpF label="Check-in" name="checkIn" type="time" suffix=" Uhr" value={h && h.checkIn} />
-                  <SpF label="Check-out" name="checkOut" type="time" suffix=" Uhr" value={h && h.checkOut} />
-                  <SpF label="Stornierung" name="cancelMode" value={h && /flexibel/i.test(h.cancelUntil || '') ? 'flex' : 'date'} opts={[['date', 'Mit Frist (Datum rechts)'], ['flex', 'Flexibel, jederzeit kostenlos']]} />
-                  <SpF label="Kostenlos stornierbar bis" name="cancelUntil" type="date" value={h && h.cancelUntil} />
-                  <SpF label="Frühstück" name="breakfast" value={isPositiveValue(h && h.breakfast) ? 'ja' : 'nein'} opts={[['ja', 'inklusive'], ['nein', 'nein']]} />
-                  <SpF label="Parkplatz" name="parking" value={isPositiveValue(h && h.parking) ? 'ja' : 'nein'} opts={[['ja', 'vorhanden'], ['nein', 'nein']]} />
-                  <SpF label="Vorab bezahlt" name="prepaid" value={isPositiveValue(h && h.prepaid) ? 'ja' : 'nein'} opts={[['ja', 'ja, schon bezahlt'], ['nein', 'nein, Zahlung vor Ort']]} />
-                  <SpF label="Zimmer und Betten" name="rooms" value={h && h.rooms} ph="z. B. 2 Doppelzimmer, 1 Zustellbett" wide />
-                  <SpF label="Wer schläft wo" name="roomPlan" value={h && h.roomPlan} ph="z. B. Zimmer 1: Anna und Ben, Zimmer 2: Chris und Dana" rows={2} wide />
-                  <SpF label="Bemerkungen" name="remarks" value={h && h.remarks} rows={3} wide />
-                  <details className="wide sp3-more" data-hotel-extra open={!!(h && (h.bookingCode || h.bookingLink || h.hotelLink || h.rating || h.priceOldEur || h.priceUsd || h.creditCard || h.chargeAnnounced || h.cardCharged || h.parkingGarageName))}>
-                    <summary className="font-semibold text-sm py-2 cursor-pointer">Weitere Angaben: Buchung, Preise, Karte, Parkhaus</summary>
-                    <div className="sp3-grid">
-                      <SpF label="Buchungscode" name="bookingCode" value={h && h.bookingCode} />
-                      <SpF label="Bewertung" name="rating" value={h && h.rating} />
-                      <SpF label="Buchungslink" name="bookingLink" value={h && h.bookingLink} wide />
-                      <SpF label="Hotel-Link" name="hotelLink" value={h && h.hotelLink} wide />
-                      <SpF label="Preis ursprünglich €" name="priceOldEur" value={h && h.priceOldEur} type="number" />
-                      <SpF label="Preis $" name="priceUsd" value={h && h.priceUsd} type="number" />
-                      <SpF label="Kreditkarte" name="creditCard" value={h && h.creditCard} opts={[['', '— keine —']].concat((trip.creditCards || []).map((c) => [c.name, c.name + rtCard4(c)])).concat(h && h.creditCard && !(trip.creditCards || []).some((c) => c.name === h.creditCard) ? [[h.creditCard, h.creditCard]] : [])} />
-                      <span />
-                      <SpF label="Abbuchung angekündigt" name="chargeAnnounced" type="date" free value={h && h.chargeAnnounced} />
-                      <SpF label="Abbuchung am (Karte)" name="cardCharged" type="date" free value={h && h.cardCharged} />
-                      <SpF label="Parkhaus / Parkplatz" name="parkingGarageName" value={h && h.parkingGarageName} wide />
-                      <SpF label="Parkhaus Adresse" name="parkingGarageAddress" value={h && h.parkingGarageAddress} place="addr" wide />
-                      <SpF label="Parkhaus GPS" name="parkingGarageGps" value={h && h.parkingGarageGps} />
-                    </div>
-                  </details>
-                  <p className="sp3-hint wide">Frühstück, Parkplatz und Vorab bezahlt kannst du hier setzen oder auf der Hotelkarte mit einem Tipp umschalten.</p>
-                </SpForm>
-              </section>
+              <RtHotelForm key="fav" trip={trip} stage={stage} range={hRange} value={h} isNew={!hasHotel} others={hOpts} title={hasHotel ? 'Hotel bearbeiten' : 'Hotel eintragen'} onSave={saveHotel} onMany={addBookings} onCancel={() => setEdit(null)} onDelete={hasHotel ? delHotel : null} delLabel="Hotel entfernen" />
+            ) : optEdit ? (
+              <RtHotelForm key={edit} trip={trip} stage={stage} range={hRange} value={optOld} isNew={!optOld} others={[h, ...hOpts].filter((o) => rtHasName(o) && o !== optOld)} title={optOld ? 'Option bearbeiten' : 'Weitere Buchung'} onSave={saveOpt} onMany={addBookings} onCancel={() => setEdit(null)} />
             ) : hasHotel ? (
               <section aria-label="Hotel" className="sp3-card">
                 <div className="sp3-line top">
-                  <span className="sp3-grow"><h2 className="sp3-h2">{h.name}</h2>{h.address && <span className="sp3-mute">{h.address}</span>}</span>
+                  <span className="sp3-grow">{rtOptOpen(stage).length > 0 && <span className="rt-favl" data-ho-favlabel>★ Favorit</span>}<h2 className="sp3-h2">{h.name}</h2>{h.address && <span className="sp3-mute">{h.address}</span>}</span>
                   {(() => { const bk = rtBooked('hotel', h, trip); const chip = bk ? <span className="sp3-chip ok">gebucht</span> : <span className="sp3-chip miss">nicht gebucht</span>; return IS_READ_ONLY_COPY ? chip : <button type="button" data-hotel-booked aria-pressed={bk} title="Antippen zum Umschalten" onClick={() => put((s) => ({ hotel: { ...(s.hotel || {}), booked: bk ? 'nein' : 'ja' } }), bk ? 'Hotel als offen markiert' : 'Hotel als gebucht markiert')} className="bg-transparent border-0 p-0 cursor-pointer">{chip}</button>; })()}
                 </div>
                 <dl className="sp3-dl">
                   {(h.checkIn || h.checkOut) && <div><dt>Check-in / -out</dt><dd>{[h.checkIn, h.checkOut].filter(Boolean).join(' / ')}</dd></div>}
                   {rtNum(h.priceNewEur) > 0 && <div><dt>Preis</dt><dd>{formatEur(h.priceNewEur)}{h.priceUsd ? ` · $${h.priceUsd}` : ''}</dd></div>}
-                  {h.cancelUntil && <div><dt>Storno bis</dt><dd>{(() => { const i = rtDeIso(h.cancelUntil); return i ? `${i.slice(8)}.${i.slice(5, 7)}.${i.slice(0, 4)}` : h.cancelUntil; })()}</dd></div>}
+                  {rtNoCancel(h) || rtIsFlex(h) ? <div><dt>Storno</dt><dd>{rtCancelTxt(h)}</dd></div> : h.cancelUntil && <div><dt>Storno bis</dt><dd>{(() => { const i = rtDeIso(h.cancelUntil); return i ? `${i.slice(8)}.${i.slice(5, 7)}.${i.slice(0, 4)}` : h.cancelUntil; })()}</dd></div>}
                   {h.rooms && <div data-hotel-rooms><dt>Zimmer</dt><dd>{h.rooms}</dd></div>}
                   {h.roomPlan && <div data-hotel-roomplan><dt>Wer schläft wo</dt><dd>{h.roomPlan}</dd></div>}
                   {h.creditCard && <div><dt>Karte</dt><dd><RtCardChip name={h.creditCard} cards={trip.creditCards} /></dd></div>}
@@ -872,6 +841,7 @@
                   {[['breakfast', 'Frühstück'], ['parking', 'Parkplatz'], ['prepaid', 'Vorab bezahlt']].map(([k, l]) => { const on = isPositiveValue(h[k]); return <button key={k} type="button" data-hotel-toggle={k} data-on={on ? '1' : '0'} aria-pressed={on} className={`v18-edit-only sp3-tgc ${on ? 'on' : 'off'}`} onClick={() => toggleHotel(k)}>{on ? '✓ ' : '✕ '}{l}</button>; })}
                 </div>
                 {h.remarks && <SpMore text={h.remarks} />}
+                {rtStayWarn(h, hRange) && <p className="sp3-stw" data-hotel-stay>⚠ {rtStayWarn(h, hRange)}</p>}
                 <div className="sp3-acts">
                   <SpMaps gps={h.gps} address={h.address} name={h.name} label="Navigation" />
                   {(() => { const g = parseGps(h.gps || ''), dd = asDates(stage), q = [h.name, String(h.address || '').split(',').pop().replace(/^\s*\d+\s*/, '').trim()].filter(Boolean).join(', '); const bk = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}${dd ? `&checkin=${dd.ci}&checkout=${dd.co}` : ''}&group_adults=${Math.max(1, (trip.participants || []).length || 2)}&no_rooms=1&lang=de${g ? `&dest_type=latlong&latitude=${g[0]}&longitude=${g[1]}` : ''}`; const gg = g ? `https://www.google.com/maps/search/${encodeURIComponent(h.name || '')}/@${g[0]},${g[1]},17z` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`; const L = [['Booking', bk], ['Google', gg]]; if (/^https?:/i.test(h.bookingLink || '')) L.push(['Buchung', h.bookingLink]); if (/^https?:/i.test(h.hotelLink || '')) L.push(['Website', h.hotelLink]); return L.map(([l, u]) => <a key={l} className="sp3-chipb" data-hotel-link={l} href={u} target="_blank" rel="noopener noreferrer">{l} ↗</a>); })()}
@@ -885,10 +855,11 @@
                 <p className="sp3-txt">Für {nights === 1 ? 'die Nacht' : `die ${nights} Nächte`} ab {rtSpDate(stage.dateRange).split(' – ')[0]} ist noch keine Unterkunft eingetragen.</p>
                 <div className="sp3-acts v18-edit-only">
                   <button type="button" data-sp-hotel-find className="sp3-btn pri grow" onClick={() => openAssist('hotel')}>Hotels in der Nähe zeigen</button>
-                  <button type="button" data-sp-edit-hotel className="sp3-btn soft" onClick={() => setEdit('hotel')}>Eintragen</button>
+                  <button type="button" data-sp-edit-hotel className="sp3-btn soft" onClick={() => setEdit('hotel')}>Buchung eintragen</button>
                 </div>
               </section>
             )}
+            {edit !== 'hotel' && !optEdit && <RtHotelOptions trip={trip} stage={stage} range={hRange} put={put} selRow={selRow} pickRow={pickRow} onEdit={(oid) => setEdit('hopt:' + oid)} onNew={() => setEdit('hopt:new')} />}
             {assist('hotel')}
           </div>}
 

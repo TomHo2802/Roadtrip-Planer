@@ -70,7 +70,12 @@
       stages.forEach((s, i) => {
         const r = ranges[i]; if (!r) return; const h = s.hotel || {};
         if (h.name && r.end > r.start) ev.push({ uid: 'h-' + s.id, iso: r.start, end: r.end, allDay: true, title: `Hotel: ${h.name}`, desc: [`Etappe ${i + 1}: ${s.fromCity || ''} → ${s.toCity || ''}`, h.checkIn && `Check-in ${h.checkIn}`, h.checkOut && `Check-out ${h.checkOut}`, rtBooked('hotel', h) ? 'gebucht' : 'noch nicht gebucht'].filter(Boolean).join('\n'), loc: h.address });
-        const st = rtStorno(h); if (h.name && st && !st.past) ev.push({ uid: 'hs-' + s.id, iso: st.iso, allDay: true, title: `Storno-Frist: ${h.name}`, desc: 'Letzter Tag für eine kostenlose Stornierung.', alarm: true });
+        [h, ...rtOptAll(s)].forEach((o) => { /* v216: Fristen aller Buchungen, dazu eine Erinnerung drei Tage vorher */
+          const st = rtStorno(o); if (!o.name || !st || st.past || (o.oid && !rtBooked('hotel', o, trip))) return; const id = o.oid || s.id, nm = `${o.name}${o.toCancel ? ' (noch stornieren)' : o.oid ? ' (Option)' : ''}`;
+          const desc = [`Letzter Tag für eine kostenlose Stornierung: ${rtDm(st.iso)}`, `Etappe ${i + 1}: ${s.toCity || ''}`, o.bookingCode && `Buchungscode ${o.bookingCode}`, /^https?:/i.test(o.bookingLink || '') && o.bookingLink].filter(Boolean).join('\n');
+          ev.push({ uid: 'hs-' + id, iso: st.iso, allDay: true, title: `Storno-Frist: ${nm}`, desc, alarm: true });
+          if (st.d >= 3) ev.push({ uid: 'hsv-' + id, iso: isoAdd(st.iso, -3), allDay: true, title: `Noch 3 Tage kostenlos stornierbar: ${nm}`, desc, alarm: true });
+        });
         (s.localAttractions || []).forEach((a) => { if (a.name && /^\d{4}-\d{2}-\d{2}$/.test(a.resBy || '') && !rtActDone(a) && rtDaysTo(a.resBy) >= 0) ev.push({ uid: 'res-' + a.id, iso: a.resBy, allDay: true, title: `Reservierung nötig: ${a.name}`, desc: `Etappe ${i + 1}: ${s.toCity || ''}`, alarm: true }); });
         const nc = Math.max(1, parseInt(s.nights, 10) || 1);
         (s.localAttractions || []).forEach((a, k) => { const hm = rtHm(a.time); if (!hm || !a.name) return; const d = Math.min(nc, Math.max(1, a.day ? parseInt(a.day, 10) || 1 : (k % nc) + 1)); ev.push({ uid: 'a-' + (a.id || s.id + '-' + k), iso: isoAdd(r.start, d - 1), hm, min: 120, title: a.name, desc: [a.category, a.booked && `Buchung: ${a.booked}`, a.notes].filter(Boolean).join('\n'), loc: a.address }); });
@@ -109,11 +114,10 @@
       const items = [];
       (trip.flights || []).filter(rtFlightFilled).forEach((f) => items.push({ k: 'fl:' + f.id, kind: 'flight', grp: 'Flüge', icon: 'plane', o: f, title: [f.direction, [f.airline, f.flightNumber].filter(Boolean).join(' ')].filter(Boolean).join(': ') || 'Flug', sub: [f.departureDate, rtHm(f.departureTime), [f.from, f.to].filter(Boolean).join(' → ')].filter(Boolean).join(' · '), price: Number(f.priceNewEur) || 0 }));
       (trip.rentalCars || []).filter(rtCarFilled).forEach((c) => items.push({ k: 'car:' + c.id, kind: 'car', grp: 'Mietwagen', icon: 'car', o: c, title: c.provider || 'Mietwagen', sub: [c.pickupDate && `${c.pickupDate} – ${c.dropoffDate || '?'}`, c.carClass].filter(Boolean).join(' · '), price: Number(c.priceNewEur) || 0 }));
-      stages.forEach((s, i) => { if (rtIsRet(stages, i)) return; const h = s.hotel || null; const has = !!(h && String(h.name || '').trim()); items.push({ k: 'h:' + s.id, kind: 'hotel', grp: 'Hotels', icon: 'bed', o: has ? h : null, s, i, title: has ? h.name : 'Hotel fehlt noch', sub: `Etappe ${i + 1} · ${s.toCity || '?'} · ${rtSpDate(s.dateRange)}`, price: has ? rtHotelPrice(h) : 0, missing: !has }); });
+      stages.forEach((s, i) => { if (rtIsRet(stages, i)) return; const h = s.hotel || null; const has = !!(h && String(h.name || '').trim()); items.push({ k: 'h:' + s.id, kind: 'hotel', grp: 'Hotels', icon: 'bed', o: has ? h : null, s, i, title: has ? h.name : 'Hotel fehlt noch', sub: `Etappe ${i + 1} · ${s.toCity || '?'} · ${rtSpDate(s.dateRange)}${rtOptOpen(s).length ? ` · + ${rtOptOpen(s).length} ${rtOptOpen(s).length === 1 ? 'Option' : 'Optionen'}` : ''}`, price: has ? rtHotelPrice(h) : 0, missing: !has }); });
       items.forEach((it) => { it.ok = !it.missing && rtBooked(it.kind, it.o, trip); it.st = it.o ? rtStorno(it.o) : null; });
       const shown = only ? items.filter((it) => !it.ok) : items;
       const nOk = items.filter((it) => it.ok).length, sum = items.reduce((a, it) => a + (it.ok ? it.price : 0), 0);
-      const warn = items.filter((it) => it.st && it.st.warn);
       const setBooked = (it, v) => {
         const val = v ? 'ja' : 'nein';
         if (it.kind === 'flight') save({ ...trip, flights: (trip.flights || []).map((x) => (x.id === it.o.id ? { ...x, booked: val } : x)) }, v ? 'Flug als gebucht markiert' : 'Flug als offen markiert');
@@ -128,11 +132,11 @@
             <div className="sp3-tile"><b>{sum ? rtEur(sum) : '–'}</b><small>gebuchte Summe</small></div>
             <div className={`sp3-tile${items.length - nOk ? ' miss' : ''}`}><b>{items.length - nOk}</b><small>noch offen</small></div>
           </div>
-          {warn.length > 0 && <div role="status" data-book-warn className="sp3-warn">{warn.map((it) => <div key={it.k}><b>{it.title}:</b> {it.st.txt}</div>)}</div>}
           <div className="sp3-acts">
             <div className="sp3-seg2" role="group" aria-label="Anzeige"><button type="button" data-readonly-allow aria-pressed={!only} onClick={() => setOnly(false)}>Alle</button><button type="button" data-readonly-allow data-book-only aria-pressed={only} onClick={() => setOnly(true)}>Nur offene</button></div>
             <RtIcsButton trip={trip} />
           </div>
+          <RtCancelBoard trip={trip} save={save} goStage={goStage} />
           <div className="rt3-cols">
           {groups.map((g) => { const L = shown.filter((it) => it.grp === g); const all = items.filter((it) => it.grp === g); if (!all.length && g === 'Hotels') return null; return (
             <section key={g} aria-label={g} className="sp3-sec">

@@ -6,17 +6,20 @@
       try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
       try { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); document.body.removeChild(t); return !!ok; } catch (e) { return false; }
     };
-    /* Liest die Antwort von Claude: JSON im Codeblock, nackt oder als Liste. Gibt { items } oder { error } zurück. */
-    function rtAiParse(text) {
+    /* JSON aus einer Claude-Antwort lesen: Codeblock, nackt oder als Liste. Gibt das Objekt oder { error } zurück. */
+    function rtAiJson(text) {
       let s = String(text || '').trim(); if (!s) return { error: 'Das Feld ist leer.' };
       const fence = /```(?:json)?\s*([\s\S]*?)```/i.exec(s); if (fence) s = fence[1].trim();
       const a = s.indexOf('{'), b = s.lastIndexOf('}'), c = s.indexOf('['), d = s.lastIndexOf(']');
-      let raw = null;
-      const tryParse = (x) => { try { return JSON.parse(x); } catch (e) { return null; } };
-      raw = tryParse(s);
+      const tryParse = (x) => { for (const y of [x, x.replace(/[\u201C\u201D\u201E]/g, '"')]) { try { const o = JSON.parse(y); if (o && typeof o === 'object') return o; } catch (e) {} } return null; };
+      let raw = tryParse(s);
       if (!raw && a >= 0 && b > a) raw = tryParse(s.slice(a, b + 1));
       if (!raw && c >= 0 && d > c) raw = tryParse(s.slice(c, d + 1));
-      if (!raw) return { error: 'Format nicht erkannt. Bitte die ganze Antwort von Claude kopieren (mit den geschweiften Klammern) oder Claude bitten, nur den JSON-Block zu senden.' };
+      return raw || { error: 'Format nicht erkannt. Bitte die ganze Antwort von Claude kopieren (mit den geschweiften Klammern) oder Claude bitten, nur den JSON-Block zu senden.' };
+    }
+    /* Liest Ausflugs- und Stopp-Vorschläge. Gibt { items } oder { error } zurück. */
+    function rtAiParse(text) {
+      const raw = rtAiJson(text); if (raw.error) return raw;
       const arr = Array.isArray(raw) ? raw : (raw.vorschlaege || raw.vorschläge || raw.items || raw.ideen || []);
       if (!Array.isArray(arr) || !arr.length) return { error: 'Keine Vorschläge in der Antwort gefunden.' };
       const num = (v) => { const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(',', '.')); return Number.isFinite(n) ? n : null; };

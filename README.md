@@ -865,3 +865,10 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 ## v215
 - Vor Ort, „Alle Tage“: Aktionen lassen sich am Griff ziehen, in der Reihenfolge und über die Tage hinweg. Beim Loslassen unter einer Tagesüberschrift wechselt die Aktion in diesen Tag (auch in einen noch leeren Tag). Innerhalb eines Tages gilt jetzt deine Reihenfolge, nicht mehr die Uhrzeit.
 - Jeder Tag hat eine Farbe (Punkt an der Überschrift, Nummernfeld in der Liste). Die ★-Punkte der Aktionen in der Karte haben dieselbe Farbe.
+
+## v216
+- Mehrere Hotels pro Etappe: Favorit (`stage.hotel`, zählt für Route, Tagesplan, Budget) und weitere Optionen (`stage.hotelOptions`). „Zum Favoriten machen“ tauscht, „Auf … festlegen“ schiebt die übrigen Buchungen nach „Noch stornieren“, bis sie als storniert abgehakt sind.
+- Stornofristen aller Buchungen gesammelt unter Buchen, im Planungsstand und im Kalender-Export (Frist und Erinnerung drei Tage vorher). Hinweise bei Mehrfachbuchung und wenn das gebuchte Datum nicht zur Etappe passt.
+- „Aus Buchung ausfüllen“: Auftrag kopieren, Buchungsbestätigung in der Claude-App anhängen, Antwort einfügen. Eine Buchung füllt das Formular, mehrere werden zusammen eingetragen.
+- Kürzeres Hotelformular: Name, Preis, Buchungscode, Stornierung, Status; der Rest liegt unter „Weitere Angaben“. Hotelname aus der Liste wählen füllt Adresse und GPS.
+- „Andere Hotels suchen“ überschreibt ein gebuchtes Hotel nicht mehr, sondern merkt das neue als Option vor.

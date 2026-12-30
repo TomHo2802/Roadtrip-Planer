@@ -614,7 +614,8 @@
     }
     const RT_AC = { ul: null, input: null, items: [], idx: -1, seq: 0, timer: null, cache: {}, skip: false };
     const rtAcOk = (el) => !!(el && el.matches && el.matches('input[data-place]') && !el.disabled && !el.readOnly);
-    async function rtAcFetch(q, mode, bias) {
+    async function rtAcFetch(q, mode0, bias) {
+      const mode = mode0 === 'hotel' ? 'addr' : mode0;
       const ck = `${mode}|${q.toLowerCase()}|${bias ? bias.map((x) => x.toFixed(1)).join(',') : ''}`; if (RT_AC.cache[ck]) return RT_AC.cache[ck];
       let items = [];
       try {
@@ -660,6 +661,9 @@
     }
     function rtAcApply(el, it) {
       const mode = el.getAttribute('data-place') || 'city';
+      if (mode === 'hotel') { /* v216: Hotelname wählen füllt Adresse und GPS */
+        RT_AC.skip = true; if (it.name && !/^(Adresse|Straße)$/.test(it.kind || '') && it.name !== String(it.value || '').split(',')[0]) rtAcSet(el, it.name); const f = el.closest('form'); if (f) { [['address', it.value], ['gps', `${it.gps[0].toFixed(5)}, ${it.gps[1].toFixed(5)}`]].forEach(([k, v]) => { const x = f.querySelector(`[name="${k}"]`); if (x && v) rtAcSet(x, v); }); } RT_AC.skip = false; rtAcHide(); RT_AC.items = []; return;
+      }
       if (mode !== 'addr') rtPickPut(it.value, it.gps); else { try { localStorage.setItem('rt_place_last_v1', JSON.stringify(it.gps)); } catch (e) {} }
       RT_AC.skip = true; rtAcSet(el, it.value); RT_AC.skip = false; rtAcHide(); RT_AC.items = [];
       if (mode === 'addr') setTimeout(() => { const g = rtAcGpsField(el); if (g && !g.disabled && !g.readOnly) { RT_AC.skip = true; rtAcSet(g, `${it.gps[0].toFixed(5)},${it.gps[1].toFixed(5)}`); RT_AC.skip = false; } }, 80);
@@ -751,7 +755,7 @@
       window.RtOrt.attach({
         selector: 'input[data-place]',
         opts: async (el) => {
-          const mode = el.getAttribute('data-place') || 'city', nearTxt = (el.getAttribute('data-place-near') || '').trim(), cur = el.value.trim();
+          const mode0 = el.getAttribute('data-place') || 'city', mode = mode0 === 'hotel' ? 'addr' : mode0, nearTxt = (el.getAttribute('data-place-near') || '').trim(), cur = el.value.trim();
           let near = null; if (nearTxt) { near = parseGps(nearTxt) || rtPickGet(nearTxt) || (window.__rtTripGeo || {})[rtNormName(nearTxt)] || null; if (!near) { try { near = await sfGeocode(nearTxt); } catch (e) { near = null; } } }
           let gps = null; if (mode === 'addr') { const gf = rtAcGpsField(el); gps = gf ? parseGps(gf.value || '') : null; } else if (cur) gps = rtPickGet(cur) || (window.__rtTripGeo || {})[rtNormName(cur)] || null;
           let center = null; try { const l = JSON.parse(localStorage.getItem('rt_place_last_v1') || 'null'); if (Array.isArray(l)) center = l; } catch (e) {}
@@ -805,7 +809,7 @@
     };
     const rtDeadlines = (trip) => {
       const L = [], fmt = (i) => `${+i.slice(8, 10)}. ${RT_MO[+i.slice(5, 7) - 1]}`; const add = (k, iso, t, go) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return; const d = rtDaysTo(iso); L.push({ k, iso, d, t, fmt: fmt(iso), go }); };
-      ((trip && trip.stages) || []).forEach((s) => { const h = s.hotel || {}; if (h.name && h.cancelUntil) { const st = rtStorno(h); if (st && !st.past) add('hs-' + s.id, st.iso, `Storno-Frist Hotel ${h.name}`, { stage: s.id, step: 'hotel' }); } (s.localAttractions || []).forEach((a) => { if (a.resBy && !rtActDone(a)) add('res-' + a.id, a.resBy, `Reservierung „${a.name}“`, { stage: s.id, step: 'do' }); }); });
+      ((trip && trip.stages) || []).forEach((s) => { const h = s.hotel || {}; if (h.name && h.cancelUntil) { const st = rtStorno(h); if (st && !st.past) add('hs-' + s.id, st.iso, `Storno-Frist Hotel ${h.name}`, { stage: s.id, step: 'hotel' }); } rtOptAll(s).forEach((o) => { const st = rtBooked('hotel', o, trip) ? rtStorno(o) : null; if (st && !st.past) add('ho-' + o.oid, st.iso, `${o.toCancel ? 'Noch stornieren' : 'Storno-Frist Option'}: ${o.name}`, { stage: s.id, step: 'hotel' }); }); (s.localAttractions || []).forEach((a) => { if (a.resBy && !rtActDone(a)) add('res-' + a.id, a.resBy, `Reservierung „${a.name}“`, { stage: s.id, step: 'do' }); }); });
       ((trip && trip.rentalCars) || []).filter(rtCarFilled).forEach((c, i) => { const st = rtStorno(c); if (st && !st.past) add('cs-' + i, st.iso, `Storno-Frist Mietwagen ${c.provider || ''}`.trim(), 'basics'); });
       ((trip && trip.checklist) || []).forEach((c) => { if (c.due && !c.done) add('ck-' + c.id, c.due, c.text, 'ustools'); });
       return L.sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0)).slice(0, 6);
@@ -837,6 +841,7 @@
           stg.forEach((s, i) => { const m = /^\s*(\d{1,2})\.(\d{1,2})\./.exec(String(s.dateRange || '')); if (m && sts[i]) { const a = sts[i].a; if (+m[1] !== +a.slice(8, 10) || +m[2] !== +a.slice(5, 7)) L.push({ k: 'dr-' + s.id, warn: 1, t: `Etappe ${i + 1} (${String(s.toCity || '').split(',')[0]}): Angezeigtes Datum „${s.dateRange}“ passt nicht zum Beginn am ${fmt(a)}.`, go: s.id }); } });
         }
       } catch (e) {}
+      try { L.push(...rtHotelChecks(trip)); } catch (e) {} /* v216 */
       try { /* v140: offene Reservierungen und Ruhetage */
         const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         ((trip && trip.stages) || []).forEach((s) => (s.localAttractions || []).forEach((a) => { if (/^\d{4}-\d{2}-\d{2}$/.test(a.resBy || '') && !rtActDone(a)) { const d = rtDayDiff(a.resBy, today); L.push({ k: `res-${a.id}`, warn: d <= 14 ? 1 : 0, t: d < 0 ? `Reservierung für „${a.name}“ war bis ${fmt(a.resBy)} nötig und ist noch offen.` : `Reservierung für „${a.name}“ bis ${fmt(a.resBy)} noch offen (in ${d} ${d === 1 ? 'Tag' : 'Tagen'}).`, go: { stage: s.id, step: 'do' } }); } }));

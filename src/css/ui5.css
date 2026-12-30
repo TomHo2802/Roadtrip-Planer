@@ -598,3 +598,25 @@ html[data-view="phone"] .v18-mhead .rt-ver:not(#rt-x){margin-left:0;display:bloc
 .sp3-dayh .sp3-dayempty{font-weight:400;color:#64748b}
 .sp3-act-row .sp3-lead,[data-act-row] .sp3-lead{min-width:30px;text-align:center}
 .rt2-map .mk2.sm.act[data-day]{box-shadow:0 1px 4px rgba(0,0,0,.45)}
+/* v216: Hotel-Optionen, Stornofristen, Ausfüllen aus der Buchung */
+.rt-ho{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--u-line)}
+.rt-ho b,.rt-ho .sp3-mute{overflow-wrap:anywhere}
+.rt-ho>span>b,.rt-ho .sp3-grow>b{color:var(--u-ink);font-size:15px}
+.rt-ho .sp3-mute,.rt-ho .sp3-stw{display:block}
+.rt-ho .sp3-mute.rt-inl{display:inline}
+.rt-ho.sel{box-shadow:inset 3px 0 0 var(--u-acc);padding-left:10px}
+.rt-favl{display:block;font-size:12px;font-weight:700;color:var(--u-ok)}
+.rt-ho-todo{border:2px solid var(--u-miss)!important}
+.rt-hi{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:var(--u-bg);border:1px solid var(--u-line);margin-bottom:14px}
+.rt-hi-h{margin:0;font:700 16px "Space Grotesk",Inter,sans-serif;color:var(--u-ink)}
+.rt-hi-step{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--u-ink)}
+.rt-hi-step>b{flex:0 0 24px;height:24px;border-radius:50%;background:var(--u-acc);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.rt-hi-ok{margin-bottom:14px}
+.rt-cb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;border-top:1px solid var(--u-line)}
+.rt-cb:first-child{border-top:0}
+.rt-cb-b{flex:1 1 170px;min-height:44px;text-align:left;background:transparent;border:0;padding:0;cursor:pointer;font:inherit;color:var(--u-ink)}
+.rt-cb-b b,.rt-cb-b span{display:block;overflow-wrap:anywhere}
+.rt-cb-b:disabled{cursor:default}
+.rt2-map .mk2.sm.hopt:not(#rt-x){width:26px;height:26px;border-radius:50%;background:#E3F4EA;border:2px dashed #15803D;color:#14532D;display:flex;align-items:center;justify-content:center}
+.rt-ld.hopt{background:#E3F4EA;border:2px dashed #15803D}
+.rt2-map .mk2.sm.hopt:not(#rt-x) svg,.rt2-map .mk2.sm.hopt:not(#rt-x) svg *{stroke:#14532D!important}

@@ -901,6 +901,7 @@ Quelle: ${lt.url}` : '') }] } });
       };
 
       const handleSetStageHotel = (stageId, h, name) => {
+        const s0 = (tripData.stages || []).find((s) => s.id === stageId); if (s0 && rtHasName(s0.hotel) && rtBooked('hotel', s0.hotel, tripData) && !rtHotelsSame(s0.hotel, { name })) { saveTripData({ ...tripData, stages: tripData.stages.map((s) => (s.id !== stageId ? s : { ...s, hotelOptions: [...(s.hotelOptions || []), { ...emptyHotel(), ...h, booked: 'nein', oid: rtOid() }] })) }, `„${name}“ als Option vorgemerkt`); return; } /* v216 */
         const st = (tripData.stages || []).map((s) => s.id !== stageId ? s : { ...s, hotel: { ...emptyHotel(), ...(s.hotel || {}), ...h } });
         saveTripData({ ...tripData, stages: st }, `Hotel „${name}“ übernommen`);
       };
@@ -927,7 +928,7 @@ Quelle: ${lt.url}` : '') }] } });
         saveTripData({ ...tripData, stages: rtRechain(stages, tripData.meta, (old[0] || {}).fromCity, idxs) }, 'Reihenfolge geändert. Daten und Startorte angepasst, Strecken bitte neu ermitteln.');
       };
       const stageDnd = rtUseDragSort((tripData.stages || []).length, moveStageTo, !IS_READ_ONLY_COPY && !openStageId);
-      const rtDelStage = (stage, sIdx) => { if (rtGuardFix((tripData.stages || []).filter((x) => x.id !== stage.id), tripData.meta)) return; const before = tripData; confirmDeleteEntity({ type: 'stage', id: stage.id }); rtUndo(`Etappe ${sIdx + 1} (${stage.toCity || 'ohne Ziel'}) gelöscht`, before); };
+      const rtDelStage = (stage, sIdx) => { if (rtGuardFix((tripData.stages || []).filter((x) => x.id !== stage.id), tripData.meta)) return; const before = tripData; confirmDeleteEntity({ type: 'stage', id: stage.id }); { const nb = rtHotelBookings({ ...tripData, stages: [stage] }).length; rtUndo(`Etappe ${sIdx + 1} (${stage.toCity || 'ohne Ziel'}) gelöscht${nb ? `. Achtung: ${nb === 1 ? 'Dort war 1 Hotel' : `Dort waren ${nb} Hotels`} gebucht, bitte beim Anbieter stornieren` : ''}`, before); } };
       const confirmDeleteEntity = async (direct) => {
         const dcm = direct && direct.type ? direct : deleteConfirmModal; if (!dcm) return;
         const { type, id } = dcm;
