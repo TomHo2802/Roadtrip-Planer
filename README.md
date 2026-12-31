@@ -878,3 +878,7 @@ Durchlauf mit leerer Reise, alle gefundenen Punkte behoben:
 - Abweichungen werden angezeigt und nur mit Häkchen übernommen, leere Felder ergänzt. Fehlt eine PDF im Ordner, fragt die App nach: behalten, noch stornieren, entfernen oder später.
 - Braucht einmalig das neue Google-Script (Aktionen `hotelFiles`, `hotelFile`, nur mit Schreibschlüssel). pdf.js 4.10.38 (Apache 2.0) liegt in `pdfjs/` und wird erst beim Prüfen geladen.
 - Ausgelesene Stornofristen (PDF und „Aus Buchung ausfüllen“) werden zur Sicherheit 3 Tage früher eingetragen (`RT_SAFE_DAYS`), das echte Datum steht als `cancelReal` daneben. Von Hand eingetragene Fristen bleiben unverändert.
+
+## v218
+- Bestätigungen prüfen: liest jetzt auch Ferienwohnungen von Booking.com (Spalte „WOHNEINHEITEN“, Stornogebühren in US$) und Fristen wie „bis 16:00 Uhr am Tag vor der Anreise“.
+- Bemerkungen nennen zusätzlich Parkkosten, Anzahlung, vorab eingezogene Kaution und Gebühren, die nicht im Gesamtpreis stecken.
